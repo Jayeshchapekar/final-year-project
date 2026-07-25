@@ -3,13 +3,32 @@ AgriConnect — FastAPI Backend Entry Point
 Run with: uvicorn main:app --reload
 Docs at:  http://localhost:8000/docs
 """
+import logging
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.config import settings
+from app.core.database import engine, Base
 from app.api import auth
+
+logger = logging.getLogger(__name__)
+
+
+# ── lifespan (startup / shutdown) ─────────────────────────────────────────────
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Startup: create all tables if they don't exist
+    Base.metadata.create_all(bind=engine)
+    logger.info("Database tables created / verified.")
+    yield
+    # Shutdown: cleanup if needed
+    logger.info("Application shutting down.")
+
 
 app = FastAPI(
     title=settings.APP_NAME,
@@ -17,6 +36,7 @@ app = FastAPI(
     version="1.0.0",
     docs_url="/docs",
     redoc_url="/redoc",
+    lifespan=lifespan,
 )
 
 # ── CORS (allow React frontend to call this API) ──────────────────────────────
@@ -32,11 +52,14 @@ app.add_middleware(
 
 @app.exception_handler(SQLAlchemyError)
 async def db_error_handler(request: Request, exc: SQLAlchemyError):
+    logger.error(f"Database error: {exc}")
     return JSONResponse(status_code=500, content={"detail": "Database error. Please try again."})
 
 @app.exception_handler(Exception)
 async def general_error_handler(request: Request, exc: Exception):
-    return JSONResponse(status_code=500, content={"detail": str(exc)})
+    logger.error(f"Unhandled error: {exc}")
+    detail = str(exc) if settings.DEBUG else "An unexpected error occurred. Please try again."
+    return JSONResponse(status_code=500, content={"detail": detail})
 
 # ── routers ───────────────────────────────────────────────────────────────────
 

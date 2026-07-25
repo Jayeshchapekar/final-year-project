@@ -6,7 +6,7 @@ import uuid
 from sqlalchemy import (
     Column, String, Integer, BigInteger, Text, DateTime,
     Date, Enum, Boolean, DECIMAL, ForeignKey, TIMESTAMP,
-    func, tinyint
+    func
 )
 from sqlalchemy.orm import relationship
 from app.core.database import Base
@@ -48,7 +48,7 @@ class User(Base):
 
     # relationships
     roles               = relationship("UserRole", back_populates="user")
-    documents           = relationship("UserDocument", back_populates="user")
+    documents           = relationship("UserDocument", back_populates="user", foreign_keys="[UserDocument.user_id]")
 
 
 # ── roles & permissions ───────────────────────────────────────────────────────
@@ -808,3 +808,32 @@ class Dispute(Base):
     resolved_at         = Column(DateTime)
     created_at          = Column(TIMESTAMP, server_default=func.now())
     updated_at          = Column(TIMESTAMP, server_default=func.now(), onupdate=func.now())
+
+
+# ── OTP verification ─────────────────────────────────────────────────────────
+
+class OTPVerification(Base):
+    __tablename__ = "otp_verifications"
+
+    id          = Column(Integer, primary_key=True, autoincrement=True)
+    phone       = Column(String(20), nullable=False, index=True)
+    otp         = Column(String(10), nullable=False)
+    purpose     = Column(Enum("REGISTER", "LOGIN", "RESET_PASSWORD"), nullable=False, default="LOGIN")
+    is_used     = Column(Boolean, nullable=False, default=False)
+    attempts    = Column(Integer, nullable=False, default=0)
+    expires_at  = Column(DateTime, nullable=False)
+    created_at  = Column(TIMESTAMP, server_default=func.now())
+
+
+# ── token blacklist (for logout) ──────────────────────────────────────────────
+
+class TokenBlacklist(Base):
+    __tablename__ = "token_blacklist"
+
+    id           = Column(Integer, primary_key=True, autoincrement=True)
+    token_jti    = Column(String(36), nullable=False, unique=True, index=True)
+    user_id      = Column(String(36), ForeignKey("users.id"), nullable=False)
+    token_type   = Column(Enum("ACCESS", "REFRESH"), nullable=False)
+    expires_at   = Column(DateTime, nullable=False)
+    blacklisted_at = Column(TIMESTAMP, server_default=func.now())
+

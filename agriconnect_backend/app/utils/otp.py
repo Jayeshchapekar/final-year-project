@@ -1,36 +1,73 @@
 """
-OTP service — stores OTPs in MySQL otp_verifications table (or a simple dict for dev).
+OTP service — stores OTPs in the otp_verifications table.
 Uses Fast2SMS free API for sending SMS in India.
+Includes rate limiting: max 5 OTP requests per phone per hour.
 """
 import httpx
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from sqlalchemy.orm import Session
-from app.core.config import settings
+from sqlalchemy import func as sa_func
 
-# In-memory OTP store for development (replace with DB table in production)
-_otp_store: dict[str, dict] = {}
+from app.core.config import settings
+from app.models.models import OTPVerification
 
 OTP_EXPIRY_MINUTES = 10
+MAX_OTP_PER_HOUR = 5
 
 
-def store_otp(phone: str, otp: str) -> None:
-    _otp_store[phone] = {
-        "otp": otp,
-        "expires_at": datetime.utcnow() + timedelta(minutes=OTP_EXPIRY_MINUTES),
-    }
+def store_otp(phone: str, otp: str, purpose: str, db: Session) -> None:
+    """Store OTP in the database. Invalidates any previous unused OTPs for the same phone."""
+    # Mark all previous unused OTPs for this phone as used
+    db.query(OTPVerification).filter(
+        OTPVerification.phone == phone,
+        OTPVerification.is_used == False,
+    ).update({"is_used": True})
+
+    # Create new OTP record
+    otp_record = OTPVerification(
+        phone=phone,
+        otp=otp,
+        purpose=purpose,
+        expires_at=datetime.now(timezone.utc) + timedelta(minutes=OTP_EXPIRY_MINUTES),
+    )
+    db.add(otp_record)
+    db.commit()
 
 
-def verify_otp(phone: str, otp: str) -> bool:
-    record = _otp_store.get(phone)
+def verify_otp(phone: str, otp: str, db: Session) -> bool:
+    """Verify OTP from the database. Returns True if valid."""
+    record = db.query(OTPVerification).filter(
+        OTPVerification.phone == phone,
+        OTPVerification.otp == otp,
+        OTPVerification.is_used == False,
+    ).order_by(OTPVerification.created_at.desc()).first()
+
     if not record:
         return False
-    if datetime.utcnow() > record["expires_at"]:
-        _otp_store.pop(phone, None)
+
+    if datetime.now(timezone.utc) > record.expires_at.replace(tzinfo=timezone.utc):
+        record.is_used = True
+        db.commit()
         return False
-    if record["otp"] != otp:
-        return False
-    _otp_store.pop(phone, None)   # one-time use
+
+    # Mark as used (one-time use)
+    record.is_used = True
+    record.attempts += 1
+    db.commit()
     return True
+
+
+def check_otp_rate_limit(phone: str, db: Session) -> bool:
+    """Check if a phone number has exceeded OTP rate limit.
+    Returns True if rate limit is exceeded (too many requests).
+    """
+    one_hour_ago = datetime.now(timezone.utc) - timedelta(hours=1)
+    count = db.query(sa_func.count(OTPVerification.id)).filter(
+        OTPVerification.phone == phone,
+        OTPVerification.created_at >= one_hour_ago,
+    ).scalar()
+
+    return count >= MAX_OTP_PER_HOUR
 
 
 async def send_otp_sms(phone: str, otp: str) -> bool:

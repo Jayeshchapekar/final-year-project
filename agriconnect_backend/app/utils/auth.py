@@ -1,30 +1,30 @@
 import random
 import string
-from datetime import datetime, timedelta
+import uuid
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 
+import bcrypt
 from jose import JWTError, jwt
-from passlib.context import CryptContext
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.database import get_db
-from app.models.models import User, UserRole, Role
+from app.models.models import User, UserRole, Role, TokenBlacklist
 
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 bearer_scheme = HTTPBearer()
 
 
 # ── password helpers ──────────────────────────────────────────────────────────
 
 def hash_password(password: str) -> str:
-    return pwd_context.hash(password)
+    return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
 
 
 def verify_password(plain: str, hashed: str) -> bool:
-    return pwd_context.verify(plain, hashed)
+    return bcrypt.checkpw(plain.encode("utf-8"), hashed.encode("utf-8"))
 
 
 # ── OTP helpers ───────────────────────────────────────────────────────────────
@@ -37,8 +37,24 @@ def generate_otp(length: int = 6) -> str:
 
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:
     to_encode = data.copy()
-    expire = datetime.utcnow() + (expires_delta or timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES))
-    to_encode.update({"exp": expire})
+    expire = datetime.now(timezone.utc) + (expires_delta or timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES))
+    to_encode.update({
+        "exp": expire,
+        "jti": str(uuid.uuid4()),
+        "type": "access",
+    })
+    return jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
+
+
+def create_refresh_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:
+    """Create a longer-lived refresh token (default 7 days)."""
+    to_encode = data.copy()
+    expire = datetime.now(timezone.utc) + (expires_delta or timedelta(days=7))
+    to_encode.update({
+        "exp": expire,
+        "jti": str(uuid.uuid4()),
+        "type": "refresh",
+    })
     return jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
 
 
@@ -53,6 +69,28 @@ def decode_token(token: str) -> dict:
         )
 
 
+def is_token_blacklisted(jti: str, db: Session) -> bool:
+    """Check if a token JTI has been blacklisted (logged out)."""
+    return db.query(TokenBlacklist).filter(TokenBlacklist.token_jti == jti).first() is not None
+
+
+def blacklist_token(token: str, user_id: str, db: Session) -> None:
+    """Add a token to the blacklist (for logout)."""
+    payload = decode_token(token)
+    jti = payload.get("jti")
+    token_type = payload.get("type", "access").upper()
+    exp = datetime.fromtimestamp(payload["exp"], tz=timezone.utc)
+
+    blacklisted = TokenBlacklist(
+        token_jti=jti,
+        user_id=user_id,
+        token_type=token_type,
+        expires_at=exp,
+    )
+    db.add(blacklisted)
+    db.commit()
+
+
 # ── current user dependency ───────────────────────────────────────────────────
 
 def get_current_user(
@@ -60,6 +98,16 @@ def get_current_user(
     db: Session = Depends(get_db),
 ) -> User:
     payload = decode_token(credentials.credentials)
+
+    # Check token type
+    if payload.get("type") != "access":
+        raise HTTPException(status_code=401, detail="Invalid token type. Use access token.")
+
+    # Check if token is blacklisted
+    jti = payload.get("jti")
+    if jti and is_token_blacklisted(jti, db):
+        raise HTTPException(status_code=401, detail="Token has been revoked. Please login again.")
+
     user_id: str = payload.get("sub")
     if not user_id:
         raise HTTPException(status_code=401, detail="Invalid token payload")
