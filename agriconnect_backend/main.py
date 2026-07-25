@@ -1,0 +1,63 @@
+"""
+AgriConnect — FastAPI Backend Entry Point
+Run with: uvicorn main:app --reload
+Docs at:  http://localhost:8000/docs
+"""
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.exc import SQLAlchemyError
+
+from app.core.config import settings
+from app.api import auth
+
+app = FastAPI(
+    title=settings.APP_NAME,
+    description="Backend API for AgriConnect — Digital Agriculture Platform",
+    version="1.0.0",
+    docs_url="/docs",
+    redoc_url="/redoc",
+)
+
+# ── CORS (allow React frontend to call this API) ──────────────────────────────
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173", "http://localhost:3000"],  # add prod URL later
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# ── global error handlers ─────────────────────────────────────────────────────
+
+@app.exception_handler(SQLAlchemyError)
+async def db_error_handler(request: Request, exc: SQLAlchemyError):
+    return JSONResponse(status_code=500, content={"detail": "Database error. Please try again."})
+
+@app.exception_handler(Exception)
+async def general_error_handler(request: Request, exc: Exception):
+    return JSONResponse(status_code=500, content={"detail": str(exc)})
+
+# ── routers ───────────────────────────────────────────────────────────────────
+
+app.include_router(auth.router, prefix="/api/v1")
+# Add more routers here as you build each module:
+# app.include_router(equipment.router, prefix="/api/v1")
+# app.include_router(marketplace.router, prefix="/api/v1")
+# app.include_router(bookings.router, prefix="/api/v1")
+# app.include_router(payments.router, prefix="/api/v1")
+# app.include_router(crops.router, prefix="/api/v1")
+# app.include_router(chat.router, prefix="/api/v1")
+# app.include_router(weather.router, prefix="/api/v1")
+# app.include_router(reviews.router, prefix="/api/v1")
+# app.include_router(admin.router, prefix="/api/v1")
+
+# ── health check ──────────────────────────────────────────────────────────────
+
+@app.get("/", tags=["Health"])
+def root():
+    return {"status": "ok", "app": settings.APP_NAME, "version": "1.0.0"}
+
+@app.get("/health", tags=["Health"])
+def health():
+    return {"status": "healthy"}
