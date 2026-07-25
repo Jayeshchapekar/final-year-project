@@ -48,7 +48,11 @@ class User(Base):
 
     # relationships
     roles               = relationship("UserRole", back_populates="user")
-    documents           = relationship("UserDocument", back_populates="user", foreign_keys="[UserDocument.user_id]")
+    # `UserDocument` declares the actual foreign key column (`user_id`). The
+    # previous code used a quoted string including brackets which raises an
+    # import/runtime error. Keep the child-side foreign_keys and keep this side
+    # a normal relationship reference.
+    documents           = relationship("UserDocument", back_populates="user")
 
 
 # ── roles & permissions ───────────────────────────────────────────────────────

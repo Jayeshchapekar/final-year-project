@@ -1,6 +1,7 @@
 """
 Cloudinary helper — setup and image upload utilities.
 """
+import io
 import cloudinary
 import cloudinary.uploader
 from fastapi import UploadFile, HTTPException
@@ -21,22 +22,19 @@ def configure_cloudinary():
 async def upload_image(file: UploadFile, folder: str = "agriconnect") -> str:
     """Upload an image to Cloudinary and return the secure URL.
 
-    Args:
-        file: The uploaded file from FastAPI
-        folder: Cloudinary folder to organize images
-
-    Returns:
-        The secure URL of the uploaded image
+    This reads the uploaded bytes and wraps them in a BytesIO stream when
+    calling the Cloudinary uploader. Passing raw bytes directly can be
+    unreliable; a file-like `BytesIO` is accepted by the uploader.
     """
     # Validate file type
     allowed_types = ["image/jpeg", "image/png", "image/webp", "image/jpg"]
     if file.content_type not in allowed_types:
         raise HTTPException(
             status_code=400,
-            detail=f"Invalid file type: {file.content_type}. Allowed: JPEG, PNG, WebP"
+            detail=f"Invalid file type: {file.content_type}. Allowed: JPEG, PNG, WebP",
         )
 
-    # Validate file size (max 5MB)
+    # Read contents and validate file size (max 5MB)
     contents = await file.read()
     if len(contents) > 5 * 1024 * 1024:
         raise HTTPException(status_code=400, detail="File too large. Maximum size is 5MB.")
@@ -44,8 +42,9 @@ async def upload_image(file: UploadFile, folder: str = "agriconnect") -> str:
     configure_cloudinary()
 
     try:
+        stream = io.BytesIO(contents)
         result = cloudinary.uploader.upload(
-            contents,
+            stream,
             folder=folder,
             resource_type="image",
             transformation=[
@@ -53,6 +52,6 @@ async def upload_image(file: UploadFile, folder: str = "agriconnect") -> str:
                 {"quality": "auto", "fetch_format": "auto"},
             ],
         )
-        return result["secure_url"]
+        return result.get("secure_url")
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Image upload failed: {str(e)}")
