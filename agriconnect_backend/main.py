@@ -13,7 +13,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.config import settings
 from app.core.database import engine, Base
-from app.api import auth
+from app.api import auth, equipment
 
 logger = logging.getLogger(__name__)
 
@@ -65,7 +65,7 @@ async def general_error_handler(request: Request, exc: Exception):
 
 app.include_router(auth.router, prefix="/api/v1")
 # Add more routers here as you build each module:
-# app.include_router(equipment.router, prefix="/api/v1")
+app.include_router(equipment.router)
 # app.include_router(marketplace.router, prefix="/api/v1")
 # app.include_router(bookings.router, prefix="/api/v1")
 # app.include_router(payments.router, prefix="/api/v1")

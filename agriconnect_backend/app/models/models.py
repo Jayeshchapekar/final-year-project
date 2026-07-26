@@ -52,7 +52,7 @@ class User(Base):
     # previous code used a quoted string including brackets which raises an
     # import/runtime error. Keep the child-side foreign_keys and keep this side
     # a normal relationship reference.
-    documents           = relationship("UserDocument", back_populates="user")
+    documents           = relationship("UserDocument", back_populates="user", foreign_keys="[UserDocument.user_id]")
 
 
 # ── roles & permissions ───────────────────────────────────────────────────────
@@ -181,7 +181,7 @@ class Service(Base):
     id           = Column(String(36), primary_key=True, default=new_uuid)
     service_name = Column(String(100), nullable=False)
     service_code = Column(String(50), nullable=False, unique=True)
-    service_unit = Column(Enum("PER_ACRE", "PER_HOUR", "PER_DAY"), nullable=False)
+    service_unit = Column(Enum("PER_ACRE", "PER_HOUR", "PER_DAY", "PER_TRIP"), nullable=False)
     description  = Column(Text)
     is_active    = Column(Boolean, nullable=False, default=True)
     created_at   = Column(TIMESTAMP, server_default=func.now(), nullable=False)
@@ -270,7 +270,7 @@ class Booking(Base):
     booking_start       = Column(DateTime, nullable=False)
     booking_end         = Column(DateTime, nullable=False)
     booked_price        = Column(DECIMAL(10, 2), nullable=False)
-    pricing_unit        = Column(Enum("PER_ACRE", "PER_HOUR", "PER_DAY"), nullable=False)
+    pricing_unit        = Column(Enum("PER_ACRE", "PER_HOUR", "PER_DAY", "PER_TRIP"), nullable=False)
     booking_status      = Column(Enum("PENDING", "CONFIRMED", "IN_PROGRESS", "COMPLETED", "CANCELLED", "REJECTED"), nullable=False, default="PENDING")
     operator_selected   = Column(Boolean, nullable=False, default=False)
     operator_charge     = Column(DECIMAL(10, 2), nullable=False, default=0)
