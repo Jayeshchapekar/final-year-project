@@ -19,6 +19,7 @@ from app.core.config import settings
 from app.models import models
 from app.payments import schemas, constants
 from app.payments.constants import (
+    ReferenceType,
     PaymentStatus,
     TransactionStatus,
     InvoiceStatus,
@@ -74,6 +75,35 @@ def create_razorpay_order(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Payee user not found.",
         )
+
+    # Security: Validate amount and ownership against reference entity if it exists
+    if data.reference_type == ReferenceType.EQUIPMENT_BOOKING.value:
+        booking = db.query(models.Booking).filter(models.Booking.id == str(data.reference_id)).first()
+        if booking:
+            if booking.equipment and booking.equipment.owner_id != data.payee_id:
+                raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Payee does not match equipment owner.")
+            if Decimal(str(booking.booked_price + (booking.operator_charge or 0))) != data.amount:
+                raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Payment amount does not match booking total price.")
+        elif not settings.DEBUG:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reference booking entity not found.")
+    elif data.reference_type in (ReferenceType.MARKETPLACE_ORDER.value, "PRODUCT_ORDER"):
+        order = db.query(models.Order).filter(models.Order.order_id == data.reference_id).first()
+        if order:
+            if order.seller_id != data.payee_id:
+                raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Payee does not match order seller.")
+            if Decimal(str(order.total_amount)) != data.amount:
+                raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Payment amount does not match order total amount.")
+        elif not settings.DEBUG:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reference order entity not found.")
+    elif data.reference_type == ReferenceType.CROP_TRANSACTION.value:
+        crop_tx = db.query(models.CropTransaction).filter(models.CropTransaction.transaction_id == data.reference_id).first()
+        if crop_tx:
+            if crop_tx.listing and crop_tx.listing.seller_id != data.payee_id:
+                raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Payee does not match listing seller.")
+            if Decimal(str(crop_tx.total_amount)) != data.amount:
+                raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Payment amount does not match transaction total amount.")
+        elif not settings.DEBUG:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reference crop transaction entity not found.")
 
     amount_in_paise = int(data.amount * 100)
     client = _get_razorpay_client()
@@ -153,6 +183,43 @@ def create_razorpay_order(
     )
 
 
+def _mark_payment_successful(
+    db: Session,
+    payment: models.Payment,
+    gateway_tx_id: str,
+    payment_time: datetime,
+) -> None:
+    """Helper to transition Payment and associated Transaction/Order state upon capture."""
+    if payment.payment_status == PaymentStatus.SUCCESS.value:
+        return
+    payment.payment_status = PaymentStatus.SUCCESS.value
+    payment.gateway_transaction_id = gateway_tx_id
+    payment.payment_date = payment_time
+
+    # Update associated transaction
+    transaction = db.query(models.Transaction).filter(
+        models.Transaction.payment_id == payment.payment_id
+    ).first()
+    if transaction:
+        transaction.transaction_status = TransactionStatus.SETTLED.value
+        transaction.settlement_date = payment_time
+
+    # Update reference entity payment status if applicable
+    if payment.reference_type in (ReferenceType.MARKETPLACE_ORDER.value, "PRODUCT_ORDER"):
+        order = db.query(models.Order).filter(
+            models.Order.order_id == payment.reference_id
+        ).first()
+        if order:
+            order.payment_status = "PAID"
+    elif payment.reference_type == ReferenceType.CROP_TRANSACTION.value:
+        crop_tx = db.query(models.CropTransaction).filter(
+            models.CropTransaction.transaction_id == payment.reference_id
+        ).first()
+        if crop_tx:
+            crop_tx.payment_status = "PAID"
+            crop_tx.transaction_status = "COMPLETED"
+
+
 def verify_razorpay_signature(
     db: Session,
     data: schemas.RazorpayVerifyRequest,
@@ -196,17 +263,20 @@ def verify_razorpay_signature(
         except Exception:
             is_valid = False
     else:
-        # Mock/Dev verification
-        if settings.DEBUG or not settings.RAZORPAY_KEY_SECRET or data.razorpay_signature.startswith("mock_"):
+        # Security: Mock verification strictly gated behind settings.DEBUG
+        if settings.DEBUG and (not settings.RAZORPAY_KEY_SECRET or data.razorpay_signature.startswith("mock_")):
             is_valid = True
-        else:
+        elif settings.RAZORPAY_KEY_SECRET:
             msg = f"{data.razorpay_order_id}|{data.razorpay_payment_id}"
             expected_sig = hmac.new(
                 settings.RAZORPAY_KEY_SECRET.encode(),
                 msg.encode(),
                 hashlib.sha256
             ).hexdigest()
-            is_valid = (expected_sig == data.razorpay_signature)
+            # Security: Use constant-time comparison to prevent timing attacks
+            is_valid = hmac.compare_digest(expected_sig, data.razorpay_signature)
+        else:
+            is_valid = False
 
     if not is_valid:
         payment.payment_status = PaymentStatus.FAILED.value
@@ -217,32 +287,7 @@ def verify_razorpay_signature(
         )
 
     now = datetime.now(timezone.utc)
-    payment.payment_status = PaymentStatus.SUCCESS.value
-    payment.gateway_transaction_id = data.razorpay_payment_id
-    payment.payment_date = now
-
-    # Update associated transaction
-    transaction = db.query(models.Transaction).filter(
-        models.Transaction.payment_id == payment.payment_id
-    ).first()
-    if transaction:
-        transaction.transaction_status = TransactionStatus.SETTLED.value
-        transaction.settlement_date = now
-
-    # Update reference entity payment status if applicable
-    if payment.reference_type == "MARKETPLACE_ORDER" or payment.reference_type == "PRODUCT_ORDER":
-        order = db.query(models.Order).filter(
-            models.Order.order_id == payment.reference_id
-        ).first()
-        if order:
-            order.payment_status = "PAID"
-    elif payment.reference_type == "CROP_TRANSACTION":
-        crop_tx = db.query(models.CropTransaction).filter(
-            models.CropTransaction.transaction_id == payment.reference_id
-        ).first()
-        if crop_tx:
-            crop_tx.payment_status = "PAID"
-            crop_tx.transaction_status = "COMPLETED"
+    _mark_payment_successful(db, payment, data.razorpay_payment_id, now)
 
     db.commit()
     db.refresh(payment)
@@ -447,8 +492,8 @@ def request_refund(
             detail="Refunds can only be requested for successful payments.",
         )
 
-    if payment.payer_id != current_user.id and payment.payee_id != current_user.id:
-        raise HTTPException(status_code=403, detail="Not authorized for this payment.")
+    if payment.payer_id != current_user.id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only the payer can request a refund for this payment.")
 
     if data.refund_amount > payment.amount:
         raise HTTPException(
@@ -510,18 +555,24 @@ def handle_razorpay_webhook(
 ) -> dict:
     """
     Process incoming Razorpay webhook events.
-    Verifies X-Razorpay-Signature header if webhook secret is configured.
+    Verifies X-Razorpay-Signature header using constant-time HMAC SHA-256 comparison.
     """
     secret = settings.RAZORPAY_KEY_SECRET or "mock_secret"
-    if not settings.DEBUG and settings.RAZORPAY_KEY_SECRET:
+    if settings.DEBUG and (not settings.RAZORPAY_KEY_SECRET or signature.startswith("mock_")):
+        pass  # Allow mock webhook in debug mode
+    elif settings.RAZORPAY_KEY_SECRET:
+        if not signature:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Missing X-Razorpay-Signature header.")
         payload_body = json.dumps(payload, separators=(',', ':'))
         expected_sig = hmac.new(
             secret.encode(),
             payload_body.encode(),
             hashlib.sha256
         ).hexdigest()
-        if expected_sig != signature and not signature.startswith("mock_"):
-            raise HTTPException(status_code=400, detail="Invalid webhook signature.")
+        if not hmac.compare_digest(expected_sig, signature):
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid webhook signature.")
+    else:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Webhook signature verification failed.")
 
     event = payload.get("event")
     payload_data = payload.get("payload", {})
@@ -536,9 +587,7 @@ def handle_razorpay_webhook(
                 models.Payment.gateway_order_id == rzp_order_id
             ).first()
             if payment and payment.payment_status != PaymentStatus.SUCCESS.value:
-                payment.payment_status = PaymentStatus.SUCCESS.value
-                payment.gateway_transaction_id = rzp_pay_id
-                payment.payment_date = datetime.now(timezone.utc)
+                _mark_payment_successful(db, payment, rzp_pay_id or "webhook_capture", datetime.now(timezone.utc))
                 db.commit()
 
     elif event == "payment.failed":

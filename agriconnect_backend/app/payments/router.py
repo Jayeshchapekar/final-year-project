@@ -129,5 +129,5 @@ async def razorpay_webhook(
     except Exception:
         payload = {}
 
-    sig = x_razorpay_signature or "mock_signature"
+    sig = x_razorpay_signature or ""
     return service.handle_razorpay_webhook(db, payload, sig)
