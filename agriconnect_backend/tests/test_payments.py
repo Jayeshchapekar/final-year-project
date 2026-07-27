@@ -234,6 +234,10 @@ if invoice_id:
     r = requests.get(f"{BASE}/api/v1/payments/invoices/{invoice_id}", headers=payer_headers)
     test("Get invoice details (Payer)", r, 200)
 
+    # Security Test: Verify duplicate invoice check prevents duplicate generation (400 Bad Request)
+    r = requests.post(f"{BASE}/api/v1/payments/invoices", json=inv_payload, headers=payee_headers)
+    test("Prevent duplicate invoice generation (should fail 400)", r, 400)
+
 # ── Step 6: Request Refund & Webhooks ─────────────────────────────────────────
 print("\n--- Step 6: Request Refund & Webhook Test ---")
 if payment_id:
@@ -247,6 +251,12 @@ if payment_id:
     if test("Request partial refund", r, 201):
         ref_data = r.json()
         print(f"       Refund ID #{ref_data['refund_id']} requested: INR {ref_data['refund_amount']} ({ref_data['refund_status']})")
+
+    # Security Test: Prevent cumulative refund limit exploitation (500 + 1200 = 1700 > 1500, should fail 400)
+    over_ref = ref_payload.copy()
+    over_ref["refund_amount"] = "1200.00"
+    r = requests.post(f"{BASE}/api/v1/payments/refunds", json=over_ref, headers=payer_headers)
+    test("Prevent cumulative over-refunding (should fail 400)", r, 400)
 
     r = requests.get(f"{BASE}/api/v1/payments/refunds/my", headers=payer_headers)
     test("List my refund requests", r, 200)

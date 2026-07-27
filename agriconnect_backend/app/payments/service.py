@@ -9,10 +9,10 @@ import uuid
 import random
 import string
 from datetime import datetime, timezone
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
 from typing import Optional, List, Tuple
 from sqlalchemy.orm import Session
-from sqlalchemy import or_, and_, desc
+from sqlalchemy import or_, and_, desc, func
 from fastapi import HTTPException, status
 
 from app.core.config import settings
@@ -153,10 +153,10 @@ def create_razorpay_order(
     db.flush()  # Get payment_id
 
     # Calculate platform commission and create PENDING transaction
-    gross_amount = data.amount
+    gross_amount = data.amount.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
     comm_pct = Decimal(str(PLATFORM_COMMISSION_PERCENTAGE))
-    platform_comm = (gross_amount * comm_pct) / Decimal("100.00")
-    net_amt = gross_amount - platform_comm
+    platform_comm = ((gross_amount * comm_pct) / Decimal("100.00")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    net_amt = (gross_amount - platform_comm).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
     transaction = models.Transaction(
         payment_id=payment.payment_id,
@@ -385,21 +385,27 @@ def generate_invoice(
 
     # Verify authorization
     if payment.payer_id != current_user.id and payment.payee_id != current_user.id:
-        raise HTTPException(status_code=403, detail="Not authorized for this payment.")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized for this payment.")
+
+    # Security: Prevent duplicate tax invoice generation for a single completed payment
+    existing_inv = db.query(models.Invoice).filter(
+        models.Invoice.payment_id == data.payment_id,
+        models.Invoice.invoice_status != InvoiceStatus.CANCELLED.value
+    ).first()
+    if existing_inv:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="An active invoice already exists for this payment.")
 
     subtotal = Decimal("0.00")
     total_tax = Decimal("0.00")
     total_discount = Decimal("0.00")
 
     for item in data.items:
-        line_base = item.quantity * item.unit_price
-        line_after_disc = line_base - item.discount_amount
-        if line_after_disc < 0:
-            line_after_disc = Decimal("0.00")
-        item_tax = (line_after_disc * item.tax_percentage) / Decimal("100.00")
+        line_base = (item.quantity * item.unit_price).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        line_after_disc = max(Decimal("0.00"), line_base - item.discount_amount)
+        item_tax = ((line_after_disc * item.tax_percentage) / Decimal("100.00")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
         
         subtotal += line_base
-        total_discount += item.discount_amount
+        total_discount += item.discount_amount.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
         total_tax += item_tax
 
     total_amt = (subtotal - total_discount) + total_tax
@@ -429,9 +435,9 @@ def generate_invoice(
     db.flush()
 
     for item in data.items:
-        line_base = item.quantity * item.unit_price
+        line_base = (item.quantity * item.unit_price).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
         line_after_disc = max(Decimal("0.00"), line_base - item.discount_amount)
-        item_tax = (line_after_disc * item.tax_percentage) / Decimal("100.00")
+        item_tax = ((line_after_disc * item.tax_percentage) / Decimal("100.00")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
         line_total = line_after_disc + item_tax
 
         inv_item = models.InvoiceItem(
@@ -441,7 +447,7 @@ def generate_invoice(
             quantity=item.quantity,
             unit=item.unit,
             unit_price=item.unit_price,
-            discount_amount=item.discount_amount,
+            discount_amount=item.discount_amount.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP),
             tax_percentage=item.tax_percentage,
             tax_amount=item_tax,
             line_total=line_total,
@@ -495,10 +501,16 @@ def request_refund(
     if payment.payer_id != current_user.id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only the payer can request a refund for this payment.")
 
-    if data.refund_amount > payment.amount:
+    # Security: Prevent cumulative refund exploitation (over-refunding via multiple requests)
+    existing_refunds_total = db.query(func.sum(models.Refund.refund_amount)).filter(
+        models.Refund.payment_id == payment.payment_id,
+        models.Refund.refund_status.in_([RefundStatus.REQUESTED.value, RefundStatus.PROCESSING.value, RefundStatus.COMPLETED.value])
+    ).scalar() or Decimal("0.00")
+
+    if existing_refunds_total + data.refund_amount > payment.amount:
         raise HTTPException(
-            status_code=400,
-            detail="Refund amount cannot exceed total payment amount.",
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Cumulative refund amount ({existing_refunds_total + data.refund_amount}) exceeds original payment amount ({payment.amount}).",
         )
 
     transaction = db.query(models.Transaction).filter(
