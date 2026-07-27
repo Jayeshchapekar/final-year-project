@@ -18,13 +18,6 @@ Equipment Rental API — complete module.
     POST   /{id}/availability      → add slot (owner only)
     GET    /{id}/availability      → list slots
     DELETE /availability/{slot_id} → remove slot (owner only)
-
-  Bookings:
-    POST   /{id}/book              → book equipment (auth)
-    GET    /bookings/my            → my bookings (as renter)
-    GET    /bookings/received      → bookings on my equipment (as owner)
-    GET    /bookings/{id}          → booking details + history
-    PUT    /bookings/{id}/status   → update booking status (owner/renter)
 """
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
 from sqlalchemy.orm import Session
@@ -167,75 +160,3 @@ def delete_availability(
     services.delete_availability(db, availability_id, owner_id=current_user.id)
     return {"message": "Availability slot removed"}
 
-
-# ── Bookings ──────────────────────────────────────────────────────────────────
-
-@router.post("/{equipment_id}/book", response_model=schemas.BookingResponse)
-def book_equipment(
-    equipment_id: str,
-    data: schemas.BookingCreate,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
-):
-    if equipment_id != data.equipment_id:
-        raise HTTPException(status_code=400, detail="Equipment ID mismatch")
-    return services.book_equipment(db, data, user_id=current_user.id)
-
-@router.get("/bookings/my", response_model=List[schemas.BookingResponse])
-def list_my_bookings(
-    skip: int = 0, limit: int = 100,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
-):
-    """Bookings I have made as a renter."""
-    return services.list_my_bookings(db, user_id=current_user.id, skip=skip, limit=limit)
-
-@router.get("/bookings/received", response_model=List[schemas.BookingResponse])
-def list_owner_bookings(
-    skip: int = 0, limit: int = 100,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
-):
-    """Bookings received for my equipment (as an owner)."""
-    return services.list_owner_bookings(db, owner_id=current_user.id, skip=skip, limit=limit)
-
-@router.get("/bookings/{booking_id}", response_model=schemas.BookingDetailResponse)
-def get_booking(
-    booking_id: str,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
-):
-    """Get booking details including full status history."""
-    booking = services.get_booking(db, booking_id)
-
-    # Only the renter or the equipment owner can view booking details
-    equipment = db.query(Equipment).filter(Equipment.id == booking.equipment_id).first()
-    if booking.user_id != current_user.id and equipment.owner_id != current_user.id:
-        raise HTTPException(status_code=403, detail="Not authorized to view this booking")
-
-    return booking
-
-@router.put("/bookings/{booking_id}/status", response_model=schemas.BookingResponse)
-def update_booking_status(
-    booking_id: str,
-    data: schemas.BookingStatusUpdate,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
-):
-    """
-    Update booking status.
-    - Owner can: CONFIRM, REJECT, mark IN_PROGRESS, COMPLETE
-    - Renter can: CANCEL
-    """
-    booking = services.get_booking(db, booking_id)
-    equipment = db.query(Equipment).filter(Equipment.id == booking.equipment_id).first()
-
-    is_owner = (equipment.owner_id == current_user.id)
-    is_renter = (booking.user_id == current_user.id)
-
-    if not is_owner and not is_renter:
-        raise HTTPException(status_code=403, detail="Not authorized to update this booking")
-
-    return services.update_booking_status(
-        db, booking_id, data, user_id=current_user.id, is_owner=is_owner
-    )
