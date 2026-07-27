@@ -12,15 +12,22 @@ conn = pymysql.connect(
 )
 cur = conn.cursor()
 
-phones = ("9000000001", "9000000002", "9100000001", "9100000002", "9200000001", "9200000002")
-cur.execute("DELETE FROM otp_verifications WHERE phone IN (%s, %s, %s, %s, %s, %s)", phones)
+phones = ("9000000001", "9000000002", "9100000001", "9100000002", "9200000001", "9200000002", "9300000001", "9300000002")
+cur.execute("DELETE FROM otp_verifications WHERE phone IN (%s, %s, %s, %s, %s, %s, %s, %s)", phones)
 
 # Get user IDs
-cur.execute("SELECT id FROM users WHERE phone IN (%s, %s, %s, %s, %s, %s)", phones)
+cur.execute("SELECT id FROM users WHERE phone IN (%s, %s, %s, %s, %s, %s, %s, %s)", phones)
 user_ids = [row[0] for row in cur.fetchall()]
 
 if user_ids:
     placeholders = ",".join(["%s"] * len(user_ids))
+
+    # Delete payment module data
+    cur.execute(f"DELETE FROM refunds WHERE payment_id IN (SELECT payment_id FROM payments WHERE payer_id IN ({placeholders}) OR payee_id IN ({placeholders}))", user_ids + user_ids)
+    cur.execute(f"DELETE FROM invoice_items WHERE invoice_id IN (SELECT invoice_id FROM invoices WHERE customer_id IN ({placeholders}) OR seller_id IN ({placeholders}))", user_ids + user_ids)
+    cur.execute(f"DELETE FROM invoices WHERE customer_id IN ({placeholders}) OR seller_id IN ({placeholders})", user_ids + user_ids)
+    cur.execute(f"DELETE FROM transactions WHERE payer_id IN ({placeholders}) OR receiver_id IN ({placeholders})", user_ids + user_ids)
+    cur.execute(f"DELETE FROM payments WHERE payer_id IN ({placeholders}) OR payee_id IN ({placeholders})", user_ids + user_ids)
 
     # Delete booking status history
     cur.execute(f"DELETE FROM booking_status_history WHERE booking_id IN (SELECT id FROM bookings WHERE user_id IN ({placeholders}))", user_ids)

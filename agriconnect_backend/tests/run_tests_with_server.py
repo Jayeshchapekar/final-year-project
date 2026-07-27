@@ -34,7 +34,12 @@ try:
     print("="*50)
     res_mp = subprocess.run([sys.executable, os.path.join(base_dir, "test_marketplace.py")], capture_output=False)
 
-    if res_eq.returncode != 0 or res_bk.returncode != 0 or res_mp.returncode != 0:
+    print("\n" + "="*50)
+    print("RUNNING test_payments.py")
+    print("="*50)
+    res_pay = subprocess.run([sys.executable, os.path.join(base_dir, "test_payments.py")], capture_output=False)
+
+    if res_eq.returncode != 0 or res_bk.returncode != 0 or res_mp.returncode != 0 or res_pay.returncode != 0:
         print("\n[FAIL] Some tests failed!")
         sys.exit(1)
     else:
