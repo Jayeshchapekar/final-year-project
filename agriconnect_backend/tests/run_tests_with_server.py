@@ -49,18 +49,24 @@ try:
     print("="*50)
     res_weather = subprocess.run([sys.executable, os.path.join(base_dir, "test_weather.py")], capture_output=False)
 
+    print("\n" + "="*50)
+    print("RUNNING MASTER INTEGRATION TEST: test_full_integration.py")
+    print("="*50)
+    res_integration = subprocess.run([sys.executable, os.path.join(base_dir, "test_full_integration.py")], capture_output=False)
+
     if (
         res_eq.returncode != 0 or
         res_bk.returncode != 0 or
         res_mp.returncode != 0 or
         res_pay.returncode != 0 or
         res_chat.returncode != 0 or
-        res_weather.returncode != 0
+        res_weather.returncode != 0 or
+        res_integration.returncode != 0
     ):
         print("\n[FAIL] Some tests failed!")
         sys.exit(1)
     else:
-        print("\n[SUCCESS] All tests passed successfully!")
+        print("\n[SUCCESS] All unit & integration tests passed successfully!")
 
 finally:
     print("\nShutting down server...")
