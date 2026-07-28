@@ -750,6 +750,8 @@ class Review(Base):
     updated_at       = Column(TIMESTAMP, server_default=func.now(), onupdate=func.now())
 
     replies          = relationship("ReviewReply", back_populates="review")
+    reviewer         = relationship("User", foreign_keys=[reviewer_id])
+    reviewed_user    = relationship("User", foreign_keys=[reviewed_user_id])
 
 
 class ReviewReply(Base):
@@ -769,6 +771,7 @@ class ReviewReply(Base):
     updated_at      = Column(TIMESTAMP, server_default=func.now(), onupdate=func.now())
 
     review          = relationship("Review", back_populates="replies")
+    replier         = relationship("User", foreign_keys=[replied_by])
 
 
 # ── notifications ─────────────────────────────────────────────────────────────

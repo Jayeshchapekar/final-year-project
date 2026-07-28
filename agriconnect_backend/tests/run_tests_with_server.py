@@ -50,6 +50,11 @@ try:
     res_weather = subprocess.run([sys.executable, os.path.join(base_dir, "test_weather.py")], capture_output=False)
 
     print("\n" + "="*50)
+    print("RUNNING test_reviews.py")
+    print("="*50)
+    res_reviews = subprocess.run([sys.executable, os.path.join(base_dir, "test_reviews.py")], capture_output=False)
+
+    print("\n" + "="*50)
     print("RUNNING MASTER INTEGRATION TEST: test_full_integration.py")
     print("="*50)
     res_integration = subprocess.run([sys.executable, os.path.join(base_dir, "test_full_integration.py")], capture_output=False)
@@ -61,6 +66,7 @@ try:
         res_pay.returncode != 0 or
         res_chat.returncode != 0 or
         res_weather.returncode != 0 or
+        res_reviews.returncode != 0 or
         res_integration.returncode != 0
     ):
         print("\n[FAIL] Some tests failed!")

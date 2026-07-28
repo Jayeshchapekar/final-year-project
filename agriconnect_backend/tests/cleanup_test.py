@@ -1,4 +1,4 @@
-"""Clean up test data before running equipment, payments, and chat tests."""
+"""Clean up test data before running test suites."""
 import pymysql
 from dotenv import dotenv_values
 
@@ -15,7 +15,7 @@ cur = conn.cursor()
 phones = (
     "9000000001", "9000000002", "9100000001", "9100000002",
     "9200000001", "9200000002", "9300000001", "9300000002", "9300000003",
-    "9400000001", "9400000002", "9400000003"
+    "9400000001", "9400000002", "9400000003", "9600000001", "9600000002"
 )
 placeholders_phones = ",".join(["%s"] * len(phones))
 cur.execute(f"DELETE FROM otp_verifications WHERE phone IN ({placeholders_phones})", phones)
@@ -26,6 +26,11 @@ user_ids = [row[0] for row in cur.fetchall()]
 
 if user_ids:
     placeholders = ",".join(["%s"] * len(user_ids))
+
+    # Delete reviews & notifications module data
+    cur.execute(f"DELETE FROM review_replies WHERE replied_by IN ({placeholders})", user_ids)
+    cur.execute(f"DELETE FROM reviews WHERE reviewer_id IN ({placeholders}) OR reviewed_user_id IN ({placeholders})", user_ids + user_ids)
+    cur.execute(f"DELETE FROM notifications WHERE user_id IN ({placeholders}) OR created_by IN ({placeholders})", user_ids + user_ids)
 
     # Delete chat module data
     cur.execute(f"DELETE FROM message_attachments WHERE uploaded_by IN ({placeholders})", user_ids)
@@ -68,7 +73,8 @@ cur.execute("DELETE FROM equipment_pricing WHERE equipment_id IN (SELECT id FROM
 cur.execute("DELETE FROM equipment WHERE equipment_name IN ('Mahindra 575 DI', 'John Deere 5310')")
 cur.execute("DELETE FROM equipment_categories WHERE category_code IN ('TRACTOR', 'HARVESTER')")
 cur.execute("DELETE FROM services WHERE service_code IN ('PLOWING', 'HARVESTING')")
+cur.execute("DELETE FROM product_categories WHERE category_name = 'Review Test Category'")
 
 conn.commit()
-print(f"Cleaned up {len(user_ids)} test users and related chat/payment/equipment data")
+print(f"Cleaned up {len(user_ids)} test users and related data")
 conn.close()
