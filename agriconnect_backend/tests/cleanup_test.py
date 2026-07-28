@@ -1,4 +1,4 @@
-"""Clean up test data before running equipment tests."""
+"""Clean up test data before running equipment, payments, and chat tests."""
 import pymysql
 from dotenv import dotenv_values
 
@@ -12,15 +12,26 @@ conn = pymysql.connect(
 )
 cur = conn.cursor()
 
-phones = ("9000000001", "9000000002", "9100000001", "9100000002", "9200000001", "9200000002", "9300000001", "9300000002")
-cur.execute("DELETE FROM otp_verifications WHERE phone IN (%s, %s, %s, %s, %s, %s, %s, %s)", phones)
+phones = (
+    "9000000001", "9000000002", "9100000001", "9100000002",
+    "9200000001", "9200000002", "9300000001", "9300000002", "9300000003",
+    "9400000001", "9400000002", "9400000003"
+)
+placeholders_phones = ",".join(["%s"] * len(phones))
+cur.execute(f"DELETE FROM otp_verifications WHERE phone IN ({placeholders_phones})", phones)
 
 # Get user IDs
-cur.execute("SELECT id FROM users WHERE phone IN (%s, %s, %s, %s, %s, %s, %s, %s)", phones)
+cur.execute(f"SELECT id FROM users WHERE phone IN ({placeholders_phones})", phones)
 user_ids = [row[0] for row in cur.fetchall()]
 
 if user_ids:
     placeholders = ",".join(["%s"] * len(user_ids))
+
+    # Delete chat module data
+    cur.execute(f"DELETE FROM message_attachments WHERE uploaded_by IN ({placeholders})", user_ids)
+    cur.execute(f"DELETE FROM messages WHERE sender_id IN ({placeholders})", user_ids)
+    cur.execute(f"DELETE FROM conversation_participants WHERE user_id IN ({placeholders})", user_ids)
+    cur.execute(f"DELETE FROM conversations WHERE created_by IN ({placeholders})", user_ids)
 
     # Delete payment module data
     cur.execute(f"DELETE FROM refunds WHERE payment_id IN (SELECT payment_id FROM payments WHERE payer_id IN ({placeholders}) OR payee_id IN ({placeholders}))", user_ids + user_ids)
@@ -59,5 +70,5 @@ cur.execute("DELETE FROM equipment_categories WHERE category_code IN ('TRACTOR',
 cur.execute("DELETE FROM services WHERE service_code IN ('PLOWING', 'HARVESTING')")
 
 conn.commit()
-print(f"Cleaned up {len(user_ids)} test users and related data")
+print(f"Cleaned up {len(user_ids)} test users and related chat/payment/equipment data")
 conn.close()
