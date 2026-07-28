@@ -279,6 +279,7 @@ class Booking(Base):
     updated_at          = Column(TIMESTAMP, server_default=func.now(), onupdate=func.now(), nullable=False)
 
     status_history      = relationship("BookingStatusHistory", back_populates="booking")
+    equipment           = relationship("Equipment", foreign_keys=[equipment_id])
 
 
 class BookingStatusHistory(Base):
@@ -642,6 +643,8 @@ class CropTransaction(Base):
     notes              = Column(Text)
     created_at         = Column(TIMESTAMP, server_default=func.now())
     updated_at         = Column(TIMESTAMP, server_default=func.now(), onupdate=func.now())
+
+    listing            = relationship("CropListing", foreign_keys=[listing_id])
 
 
 # ── chat ──────────────────────────────────────────────────────────────────────

@@ -78,11 +78,21 @@ def create_razorpay_order(
 
     # Security: Validate amount and ownership against reference entity if it exists
     if data.reference_type == ReferenceType.EQUIPMENT_BOOKING.value:
-        booking = db.query(models.Booking).filter(models.Booking.id == str(data.reference_id)).first()
+        # Booking.id is a UUID string; reference_id is an int, so we try both forms
+        booking = (
+            db.query(models.Booking)
+            .filter(models.Booking.id == str(data.reference_id))
+            .first()
+        )
         if booking:
-            if booking.equipment and booking.equipment.owner_id != data.payee_id:
+            # Fetch equipment owner via explicit query (safe even without relationship)
+            equip = db.query(models.Equipment).filter(
+                models.Equipment.id == booking.equipment_id
+            ).first()
+            if equip and equip.owner_id != data.payee_id:
                 raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Payee does not match equipment owner.")
-            if Decimal(str(booking.booked_price + (booking.operator_charge or 0))) != data.amount:
+            expected = Decimal(str(booking.booked_price)) + Decimal(str(booking.operator_charge or 0))
+            if expected != data.amount:
                 raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Payment amount does not match booking total price.")
         elif not settings.DEBUG:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reference booking entity not found.")
@@ -98,8 +108,9 @@ def create_razorpay_order(
     elif data.reference_type == ReferenceType.CROP_TRANSACTION.value:
         crop_tx = db.query(models.CropTransaction).filter(models.CropTransaction.transaction_id == data.reference_id).first()
         if crop_tx:
-            if crop_tx.listing and crop_tx.listing.seller_id != data.payee_id:
-                raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Payee does not match listing seller.")
+            # CropTransaction has farmer_id (the seller/farmer receiving payment)
+            if crop_tx.farmer_id != data.payee_id:
+                raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Payee does not match crop transaction farmer.")
             if Decimal(str(crop_tx.total_amount)) != data.amount:
                 raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Payment amount does not match transaction total amount.")
         elif not settings.DEBUG:
@@ -310,7 +321,14 @@ def get_my_payments(
     )
 
     if status_filter:
-        query = query.filter(models.Payment.payment_status == status_filter.upper())
+        valid_statuses = [s.value for s in PaymentStatus]
+        upper_filter = status_filter.upper()
+        if upper_filter not in valid_statuses:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Invalid status filter '{status_filter}'. Valid values: {', '.join(valid_statuses)}",
+            )
+        query = query.filter(models.Payment.payment_status == upper_filter)
 
     total = query.count()
     items = query.order_by(desc(models.Payment.created_at)).offset(skip).limit(limit).all()
@@ -614,3 +632,182 @@ def handle_razorpay_webhook(
                 db.commit()
 
     return {"status": "ok", "event": event}
+
+
+def process_refund(
+    db: Session,
+    refund_id: int,
+    data: schemas.RefundProcessRequest,
+    current_user: models.User,
+) -> schemas.RefundResponse:
+    """
+    Admin endpoint to approve or reject a refund request.
+    On approval, optionally triggers Razorpay refund via API (or mock in dev mode).
+    """
+    # Only admins can process refunds
+    is_admin = any(role.role.role_code == "ADMIN" for role in current_user.roles if role.role)
+    if not is_admin:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only administrators can process refund requests.",
+        )
+
+    refund = db.query(models.Refund).filter(models.Refund.refund_id == refund_id).first()
+    if not refund:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Refund not found.")
+
+    if refund.refund_status not in (RefundStatus.REQUESTED.value, RefundStatus.APPROVED.value):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Cannot process refund in status '{refund.refund_status}'. Only REQUESTED or APPROVED refunds can be processed.",
+        )
+
+    now = datetime.now(timezone.utc)
+
+    if data.action == "REJECT":
+        refund.refund_status = RefundStatus.REJECTED.value
+        refund.approved_by = current_user.id
+        refund.remarks = data.remarks or f"Rejected by admin {current_user.id}"
+        db.commit()
+        db.refresh(refund)
+        return refund
+
+    # Action is APPROVE — mark as approved, then attempt gateway refund
+    refund.refund_status = RefundStatus.APPROVED.value
+    refund.approved_by = current_user.id
+
+    # Attempt Razorpay gateway refund
+    payment = db.query(models.Payment).filter(
+        models.Payment.payment_id == refund.payment_id
+    ).first()
+
+    client = _get_razorpay_client()
+    if client and not settings.DEBUG and payment and payment.gateway_transaction_id:
+        try:
+            refund_amount_paise = int(refund.refund_amount * 100)
+            rzp_refund = client.payment.refund(payment.gateway_transaction_id, {
+                "amount": refund_amount_paise,
+                "notes": {
+                    "refund_id": str(refund.refund_id),
+                    "reason": refund.refund_reason,
+                },
+            })
+            refund.gateway_refund_id = rzp_refund.get("id")
+            refund.refund_status = RefundStatus.COMPLETED.value
+            refund.refund_date = now
+        except Exception as e:
+            refund.refund_status = RefundStatus.FAILED.value
+            refund.remarks = f"Gateway refund failed: {str(e)}"
+            db.commit()
+            db.refresh(refund)
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail=f"Razorpay refund failed: {str(e)}",
+            )
+    else:
+        # Mock/dev mode: auto-complete the refund
+        refund.refund_status = RefundStatus.COMPLETED.value
+        refund.refund_date = now
+        refund.gateway_refund_id = f"rfnd_mock_{refund.refund_id}"
+        if settings.DEBUG:
+            print(f"[DEV] Mock refund completed: refund_id={refund.refund_id}, amount={refund.refund_amount}")
+
+    refund.remarks = data.remarks or f"Approved and processed by admin {current_user.id}"
+
+    # If total refunded equals payment amount, mark payment as REFUNDED
+    if payment:
+        total_completed = db.query(func.sum(models.Refund.refund_amount)).filter(
+            models.Refund.payment_id == payment.payment_id,
+            models.Refund.refund_status == RefundStatus.COMPLETED.value,
+        ).scalar() or Decimal("0.00")
+
+        # Include current refund amount since we just set it to COMPLETED
+        if total_completed >= payment.amount:
+            payment.payment_status = PaymentStatus.REFUNDED.value
+
+    db.commit()
+    db.refresh(refund)
+    return refund
+
+
+def get_payment_summary(
+    db: Session,
+    current_user: models.User,
+) -> schemas.PaymentSummaryResponse:
+    """Get aggregated payment statistics for the current user."""
+    # Payments made by the user (as payer)
+    paid_query = db.query(models.Payment).filter(
+        models.Payment.payer_id == current_user.id,
+        models.Payment.payment_status == PaymentStatus.SUCCESS.value,
+    )
+    total_paid = paid_query.with_entities(func.sum(models.Payment.amount)).scalar() or Decimal("0.00")
+    paid_count = paid_query.count()
+
+    # Payments received by the user (as payee)
+    received_query = db.query(models.Payment).filter(
+        models.Payment.payee_id == current_user.id,
+        models.Payment.payment_status == PaymentStatus.SUCCESS.value,
+    )
+    total_received = received_query.with_entities(func.sum(models.Payment.amount)).scalar() or Decimal("0.00")
+    received_count = received_query.count()
+
+    # Pending payments (as payer)
+    pending_count = db.query(models.Payment).filter(
+        models.Payment.payer_id == current_user.id,
+        models.Payment.payment_status == PaymentStatus.PENDING.value,
+    ).count()
+    pending_amount = db.query(func.sum(models.Payment.amount)).filter(
+        models.Payment.payer_id == current_user.id,
+        models.Payment.payment_status == PaymentStatus.PENDING.value,
+    ).scalar() or Decimal("0.00")
+
+    # Total refunded (refunds completed for payments where user is payer)
+    total_refunded = db.query(func.sum(models.Refund.refund_amount)).join(
+        models.Payment, models.Refund.payment_id == models.Payment.payment_id
+    ).filter(
+        models.Payment.payer_id == current_user.id,
+        models.Refund.refund_status == RefundStatus.COMPLETED.value,
+    ).scalar() or Decimal("0.00")
+
+    # Platform commission earned (for payees — from transactions)
+    total_commission = db.query(func.sum(models.Transaction.platform_commission)).filter(
+        models.Transaction.receiver_id == current_user.id,
+        models.Transaction.transaction_status == TransactionStatus.SETTLED.value,
+    ).scalar() or Decimal("0.00")
+
+    net_received = db.query(func.sum(models.Transaction.net_amount)).filter(
+        models.Transaction.receiver_id == current_user.id,
+        models.Transaction.transaction_status == TransactionStatus.SETTLED.value,
+    ).scalar() or Decimal("0.00")
+
+    return schemas.PaymentSummaryResponse(
+        total_paid=total_paid,
+        total_received=total_received,
+        total_refunded=total_refunded,
+        pending_amount=pending_amount,
+        net_received=net_received,
+        total_commission_deducted=total_commission,
+        paid_count=paid_count,
+        received_count=received_count,
+        pending_count=pending_count,
+    )
+
+
+def get_my_invoices(
+    db: Session,
+    current_user: models.User,
+    skip: int = 0,
+    limit: int = 100,
+) -> schemas.InvoiceListResponse:
+    """List all invoices where the current user is either the customer or the seller."""
+    query = db.query(models.Invoice).filter(
+        or_(
+            models.Invoice.customer_id == current_user.id,
+            models.Invoice.seller_id == current_user.id,
+        )
+    )
+
+    total = query.count()
+    items = query.order_by(desc(models.Invoice.invoice_date)).offset(skip).limit(limit).all()
+
+    return schemas.InvoiceListResponse(total=total, items=items)

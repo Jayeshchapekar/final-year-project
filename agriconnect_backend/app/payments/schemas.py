@@ -186,3 +186,31 @@ class RefundResponse(BaseModel):
 class RefundListResponse(BaseModel):
     total: int
     items: List[RefundResponse]
+
+
+# ── Admin Refund Processing ──────────────────────────────────────────────────
+
+class RefundProcessRequest(BaseModel):
+    action: str = Field(..., description="APPROVE or REJECT")
+    remarks: Optional[str] = Field(None, description="Admin remarks for the refund decision")
+
+
+# ── Payment Summary ─────────────────────────────────────────────────────────
+
+class PaymentSummaryResponse(BaseModel):
+    total_paid: Decimal = Field(description="Total amount paid by the user (successful payments)")
+    total_received: Decimal = Field(description="Total amount received by the user (as payee)")
+    total_refunded: Decimal = Field(description="Total refund amount (completed refunds)")
+    pending_amount: Decimal = Field(description="Total pending payment amount")
+    net_received: Decimal = Field(description="Net amount received after platform commission")
+    total_commission_deducted: Decimal = Field(description="Total platform commission deducted")
+    paid_count: int = Field(description="Number of successful payments made")
+    received_count: int = Field(description="Number of successful payments received")
+    pending_count: int = Field(description="Number of pending payments")
+
+
+# ── Invoice List ─────────────────────────────────────────────────────────────
+
+class InvoiceListResponse(BaseModel):
+    total: int
+    items: List[InvoiceResponse]

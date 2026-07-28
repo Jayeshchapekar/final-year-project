@@ -40,6 +40,15 @@ def verify_payment_signature(
     return service.verify_razorpay_signature(db, data, current_user)
 
 
+@router.get("/summary", response_model=schemas.PaymentSummaryResponse)
+def get_payment_summary(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get aggregated payment statistics for the current user (total paid, received, refunded, pending)."""
+    return service.get_payment_summary(db, current_user)
+
+
 @router.get("/my", response_model=schemas.PaymentListResponse)
 def list_my_payments(
     status_filter: Optional[str] = Query(None, alias="status", description="Filter by payment status (PENDING, SUCCESS, FAILED)"),
@@ -61,6 +70,17 @@ def list_my_transactions(
 ):
     """List all settlement transactions for the current user."""
     return service.get_my_transactions(db, current_user, skip=skip, limit=limit)
+
+
+@router.get("/invoices/my", response_model=schemas.InvoiceListResponse)
+def list_my_invoices(
+    skip: int = Query(0, ge=0),
+    limit: int = Query(100, ge=1, le=500),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """List all invoices where the current user is either the customer or the seller."""
+    return service.get_my_invoices(db, current_user, skip=skip, limit=limit)
 
 
 @router.post("/invoices", response_model=schemas.InvoiceResponse, status_code=status.HTTP_201_CREATED)
@@ -102,6 +122,17 @@ def list_my_refunds(
 ):
     """List all refund requests associated with the current user."""
     return service.get_my_refunds(db, current_user, skip=skip, limit=limit)
+
+
+@router.put("/refunds/{refund_id}/process", response_model=schemas.RefundResponse)
+def process_refund(
+    refund_id: int,
+    data: schemas.RefundProcessRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Admin endpoint: Approve or reject a refund request. Triggers Razorpay refund on approval."""
+    return service.process_refund(db, refund_id, data, current_user)
 
 
 @router.get("/{payment_id}", response_model=schemas.PaymentResponse)
