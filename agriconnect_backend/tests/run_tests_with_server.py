@@ -44,12 +44,18 @@ try:
     print("="*50)
     res_chat = subprocess.run([sys.executable, os.path.join(base_dir, "test_chat.py")], capture_output=False)
 
+    print("\n" + "="*50)
+    print("RUNNING test_weather.py")
+    print("="*50)
+    res_weather = subprocess.run([sys.executable, os.path.join(base_dir, "test_weather.py")], capture_output=False)
+
     if (
         res_eq.returncode != 0 or
         res_bk.returncode != 0 or
         res_mp.returncode != 0 or
         res_pay.returncode != 0 or
-        res_chat.returncode != 0
+        res_chat.returncode != 0 or
+        res_weather.returncode != 0
     ):
         print("\n[FAIL] Some tests failed!")
         sys.exit(1)
