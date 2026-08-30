@@ -1,30 +1,32 @@
 import React from 'react';
 import { ShieldCheck, Truck, Headphones, CheckCircle2 } from 'lucide-react';
-
-const badges = [
-  {
-    icon: ShieldCheck,
-    title: '100% Escrow Protection',
-    description: 'Payments locked safely until equipment work or product delivery is fulfilled.',
-  },
-  {
-    icon: Truck,
-    title: 'Hyper-Local Delivery & Rental',
-    description: 'On-demand equipment dispatch and direct farm gate crop pickup.',
-  },
-  {
-    icon: CheckCircle2,
-    title: 'Verified Owners & Sellers',
-    description: 'Strict KYC document inspection and machinery condition checks.',
-  },
-  {
-    icon: Headphones,
-    title: '24/7 Farmer Support Helpline',
-    description: 'Toll-free helpline (1800-3000-2434) for instant booking and order help.',
-  },
-];
+import { useLanguageStore } from '../../context/useLanguageStore';
 
 export default function TrustBadges() {
+  const { t } = useLanguageStore();
+
+  const badges = [
+    {
+      icon: ShieldCheck,
+      title: t('badgeEscrowSafety'),
+      description: 'Payments locked safely until equipment work or product delivery is fulfilled.',
+    },
+    {
+      icon: Truck,
+      title: 'Hyper-Local Delivery & Rental',
+      description: 'On-demand equipment dispatch and direct farm gate crop pickup.',
+    },
+    {
+      icon: CheckCircle2,
+      title: t('badgeVerifiedOwners'),
+      description: 'Strict KYC document inspection and machinery condition checks.',
+    },
+    {
+      icon: Headphones,
+      title: t('badgeFastSupport'),
+      description: 'Toll-free helpline (1800-3000-2434) for instant booking and order help.',
+    },
+  ];
   return (
     <section className="py-10 bg-slate-50 border-t border-b border-slate-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

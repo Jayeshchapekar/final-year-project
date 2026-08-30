@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../context/useAuthStore';
 import { useCartStore } from '../../context/useCartStore';
+import { useLanguageStore } from '../../context/useLanguageStore';
 import CartDrawer from '../marketplace/CartDrawer';
 import NotificationsDrawer from './NotificationsDrawer';
 import { Tractor, User, LogOut, ShoppingBag, CloudSun, Calendar, Phone, Search, Globe, ChevronDown, PackageCheck, LayoutDashboard, CalendarCheck, Settings, ShoppingCart, Tag, Package, MessageSquare, TrendingUp, Shield, CreditCard, Star } from 'lucide-react';
@@ -9,7 +10,7 @@ import { Tractor, User, LogOut, ShoppingBag, CloudSun, Calendar, Phone, Search, 
 export default function Navbar() {
   const { user, isAuthenticated, logout, hasRole } = useAuthStore();
   const { itemCount, toggleCart } = useCartStore();
-  const [language, setLanguage] = useState('English');
+  const { language, setLanguage, t } = useLanguageStore();
   const [trackPhone, setTrackPhone] = useState('');
   const [ownerMenuOpen, setOwnerMenuOpen] = useState(false);
   const [sellerMenuOpen, setSellerMenuOpen] = useState(false);
@@ -32,15 +33,15 @@ export default function Navbar() {
           <div className="flex items-center gap-4">
             <span className="flex items-center gap-1.5 text-emerald-400 font-semibold">
               <Phone className="w-3.5 h-3.5" />
-              Kisan Helpline: <strong>1800-3000-2434</strong> (Toll Free)
+              {t('helpline')}: <strong>1800-3000-2434</strong> ({t('tollFree')})
             </span>
             <span className="text-slate-600">|</span>
             <Link to="/owner/register" className="hover:text-emerald-400 transition-colors">
-              List Your Equipment & Earn
+              {t('listEquipment')}
             </Link>
             <span className="text-slate-600">|</span>
             <Link to="/seller/register" className="hover:text-emerald-400 transition-colors">
-              Bulk Agri Order Inquiries
+              {t('bulkInquiries')}
             </Link>
           </div>
 
@@ -50,7 +51,7 @@ export default function Navbar() {
             <select
               value={language}
               onChange={(e) => setLanguage(e.target.value)}
-              className="bg-slate-800 text-slate-200 text-xs border border-slate-700 rounded px-1.5 py-0.5 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+              className="bg-slate-800 text-slate-200 text-xs border border-slate-700 rounded px-2 py-0.5 focus:outline-none focus:ring-1 focus:ring-emerald-500 font-medium cursor-pointer"
             >
               <option value="English">English</option>
               <option value="Hindi">हिंदी (Hindi)</option>
@@ -74,7 +75,7 @@ export default function Navbar() {
               AgriConnect
             </span>
             <span className="block text-[10px] uppercase tracking-widest text-emerald-600 font-semibold -mt-1">
-              Agri-Market & Shared Machinery
+              {t('tagline')}
             </span>
           </div>
         </Link>
@@ -85,7 +86,7 @@ export default function Navbar() {
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
             <input
               type="text"
-              placeholder="Search tractors, seeds, sprayers, pesticides..."
+              placeholder={t('searchPlaceholder')}
               className="w-full pl-9 pr-4 py-2 bg-slate-100/80 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all"
             />
           </div>
@@ -95,16 +96,16 @@ export default function Navbar() {
         <nav className="hidden md:flex items-center gap-5 text-xs font-semibold text-slate-700">
           <Link to="/equipment" className="hover:text-emerald-600 flex items-center gap-1 transition-colors">
             <Tractor className="w-4 h-4 text-emerald-500" />
-            Equipment Sharing
+            {t('navEquipment')}
           </Link>
           <Link to="/marketplace" className="hover:text-emerald-600 flex items-center gap-1 transition-colors">
             <ShoppingBag className="w-4 h-4 text-emerald-500" />
-            Agri-Marketplace
+            {t('navMarketplace')}
           </Link>
           <Link to="/crop-doctor" className="hover:text-emerald-600 flex items-center gap-1.5 transition-colors relative group">
             <span className="flex items-center gap-1">
               <span className="text-sm">🌿</span>
-              <span>Crop Doctor</span>
+              <span>{t('navCropDoctor')}</span>
             </span>
             <span className="px-1.5 py-0.2 rounded-full text-[9px] font-extrabold bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-xs animate-pulse">
               AI
@@ -112,15 +113,15 @@ export default function Navbar() {
           </Link>
           <Link to="/crop-calendar" className="hover:text-emerald-600 flex items-center gap-1 transition-colors">
             <CalendarCheck className="w-4 h-4 text-emerald-500" />
-            Crop Calendar
+            {t('navCropCalendar')}
           </Link>
           <Link to="/mandi" className="hover:text-emerald-600 flex items-center gap-1 transition-colors">
             <TrendingUp className="w-4 h-4 text-emerald-500" />
-            Mandi Rates &amp; Arbitrage
+            {t('navMandi')}
           </Link>
           <Link to="/weather" className="hover:text-emerald-600 flex items-center gap-1 transition-colors">
             <CloudSun className="w-4 h-4 text-emerald-500" />
-            Weather & Advisory
+            {t('navWeather')}
           </Link>
         </nav>
 
@@ -133,10 +134,10 @@ export default function Navbar() {
               <Link
                 to="/dashboard"
                 className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg border border-emerald-200 transition-colors"
-                title="Farmer Dashboard"
+                title={t('myDashboard')}
               >
                 <LayoutDashboard className="w-3.5 h-3.5" />
-                <span className="hidden lg:inline">My Dashboard</span>
+                <span className="hidden lg:inline">{t('myDashboard')}</span>
               </Link>
 
               {/* Owner Portal Dropdown — only for equipment owners */}
@@ -148,7 +149,7 @@ export default function Navbar() {
                     className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-violet-700 bg-violet-50 hover:bg-violet-100 rounded-lg border border-violet-200 transition-colors"
                   >
                     <LayoutDashboard className="w-3.5 h-3.5" />
-                    Owner Portal
+                    {t('ownerPortal')}
                     <ChevronDown className={`w-3 h-3 transition-transform ${ownerMenuOpen ? 'rotate-180' : ''}`} />
                   </button>
                   {ownerMenuOpen && (
@@ -157,19 +158,19 @@ export default function Navbar() {
                         to="/owner/dashboard"
                         className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition-colors"
                       >
-                        <LayoutDashboard className="w-3.5 h-3.5 text-emerald-500" /> Dashboard
+                        <LayoutDashboard className="w-3.5 h-3.5 text-emerald-500" /> {t('ownerDashboard')}
                       </Link>
                       <Link
                         to="/owner/equipment"
                         className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition-colors"
                       >
-                        <Tractor className="w-3.5 h-3.5 text-emerald-500" /> My Equipment
+                        <Tractor className="w-3.5 h-3.5 text-emerald-500" /> {t('myEquipment')}
                       </Link>
                       <Link
                         to="/owner/bookings/received"
                         className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition-colors"
                       >
-                        <CalendarCheck className="w-3.5 h-3.5 text-emerald-500" /> Received Bookings
+                        <CalendarCheck className="w-3.5 h-3.5 text-emerald-500" /> {t('receivedBookings')}
                       </Link>
                     </div>
                   )}
@@ -185,16 +186,16 @@ export default function Navbar() {
                     className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-orange-700 bg-orange-50 hover:bg-orange-100 rounded-lg border border-orange-200 transition-colors"
                   >
                     <Tag className="w-3.5 h-3.5" />
-                    Seller Portal
+                    {t('sellerPortal')}
                     <ChevronDown className={`w-3 h-3 transition-transform ${sellerMenuOpen ? 'rotate-180' : ''}`} />
                   </button>
                   {sellerMenuOpen && (
                     <div className="absolute right-0 top-full mt-1.5 w-52 bg-white rounded-2xl border border-slate-200 shadow-xl shadow-slate-200/60 overflow-hidden z-50">
                       <Link to="/seller/products" className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-orange-50 hover:text-orange-700 transition-colors">
-                        <Tag className="w-3.5 h-3.5 text-orange-500" /> My Products
+                        <Tag className="w-3.5 h-3.5 text-orange-500" /> {t('myProducts')}
                       </Link>
                       <Link to="/seller/orders" className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-orange-50 hover:text-orange-700 transition-colors">
-                        <Package className="w-3.5 h-3.5 text-orange-500" /> Received Orders
+                        <Package className="w-3.5 h-3.5 text-orange-500" /> {t('receivedOrders')}
                       </Link>
                     </div>
                   )}
@@ -206,10 +207,10 @@ export default function Navbar() {
                 <Link
                   to="/admin/dashboard"
                   className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg border border-indigo-200 transition-colors"
-                  title="Admin Control Panel"
+                  title={t('adminPanel')}
                 >
                   <Shield className="w-3.5 h-3.5" />
-                  <span className="hidden lg:inline">Admin Portal</span>
+                  <span className="hidden lg:inline">{t('adminPanel')}</span>
                 </Link>
               )}
 
@@ -217,8 +218,8 @@ export default function Navbar() {
               <button
                 onClick={toggleCart}
                 className="relative flex items-center justify-center w-9 h-9 rounded-xl text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 border border-slate-200 hover:border-emerald-200 transition-all"
-                title="Cart"
-                aria-label="Open cart"
+                title={t('cart')}
+                aria-label={t('cart')}
               >
                 <ShoppingCart className="w-4.5 h-4.5" />
                 {itemCount > 0 && (
@@ -233,10 +234,10 @@ export default function Navbar() {
               <Link
                 to="/chat"
                 className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 hover:text-emerald-700 rounded-lg border border-slate-200 transition-colors"
-                title="Messages"
+                title={t('directMessages')}
               >
                 <MessageSquare className="w-3.5 h-3.5 text-emerald-600" />
-                <span className="hidden sm:inline">Messages</span>
+                <span className="hidden sm:inline">{t('directMessages')}</span>
               </Link>
 
               <Link
@@ -244,25 +245,25 @@ export default function Navbar() {
                 className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg border border-emerald-200 transition-colors"
               >
                 <Calendar className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">My Bookings</span>
+                <span className="hidden sm:inline">{t('myBookings')}</span>
               </Link>
 
               <Link
                 to="/payments"
                 className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 hover:text-emerald-700 rounded-lg border border-slate-200 transition-colors"
-                title="Payments, Invoices & Refunds"
+                title={t('paymentsInvoices')}
               >
                 <CreditCard className="w-3.5 h-3.5 text-emerald-600" />
-                <span className="hidden md:inline">Payments</span>
+                <span className="hidden md:inline">{t('paymentsInvoices')}</span>
               </Link>
 
               <Link
                 to="/my-reviews"
                 className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 hover:text-amber-700 rounded-lg border border-slate-200 transition-colors"
-                title="My Reviews & Ratings"
+                title={t('myReviews')}
               >
                 <Star className="w-3.5 h-3.5 text-amber-500" />
-                <span className="hidden md:inline">My Reviews</span>
+                <span className="hidden md:inline">{t('myReviews')}</span>
               </Link>
               
               <div className="flex items-center gap-2 pl-2 border-l border-slate-200">
@@ -276,7 +277,7 @@ export default function Navbar() {
                 <button
                   onClick={handleLogout}
                   className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
-                  title="Logout"
+                  title={t('logOut')}
                 >
                   <LogOut className="w-4 h-4" />
                 </button>
@@ -288,13 +289,13 @@ export default function Navbar() {
                 to="/login"
                 className="px-3.5 py-1.5 text-xs font-semibold text-emerald-700 hover:text-emerald-800 transition-colors"
               >
-                Log In
+                {t('logIn')}
               </Link>
               <Link
                 to="/register"
                 className="px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-md shadow-emerald-600/20 transition-all hover:shadow-lg"
               >
-                Get Started
+                {t('getStarted')}
               </Link>
             </div>
           )}
