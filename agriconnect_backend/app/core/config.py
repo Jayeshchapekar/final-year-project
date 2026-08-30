@@ -29,6 +29,9 @@ class Settings(BaseSettings):
     # Weather
     OPENWEATHER_API_KEY: str = ""
 
+    # Agmarknet Mandi
+    AGMARKNET_API_KEY: str = ""
+
     # App
     APP_NAME: str = "AgriConnect"
     DEBUG: bool = True

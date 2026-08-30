@@ -847,3 +847,176 @@ class TokenBlacklist(Base):
     expires_at   = Column(DateTime, nullable=False)
     blacklisted_at = Column(TIMESTAMP, server_default=func.now())
 
+
+# ── AI Crop Doctor (Leaf Image Disease Diagnosis) ─────────────────────────────
+
+class CropDiagnosis(Base):
+    __tablename__ = "crop_diagnoses"
+
+    id                      = Column(Integer, primary_key=True, autoincrement=True)
+    user_id                 = Column(String(36), ForeignKey("users.id"), nullable=False)
+    crop_name               = Column(String(100), nullable=False)
+    image_url               = Column(String(500), nullable=False)
+    disease_name            = Column(String(150), nullable=False)
+    scientific_name         = Column(String(150))
+    confidence              = Column(DECIMAL(5, 2), nullable=False, default=0.0)
+    severity                = Column(Enum("LOW", "MEDIUM", "HIGH", "CRITICAL"), nullable=False, default="MEDIUM")
+    symptoms                = Column(Text)
+    organic_remedy          = Column(Text)
+    chemical_remedy         = Column(Text)
+    preventive_measures     = Column(Text)
+    recommended_product_ids = Column(String(255))
+    created_at              = Column(TIMESTAMP, server_default=func.now())
+    updated_at              = Column(TIMESTAMP, server_default=func.now(), onupdate=func.now())
+
+    user                    = relationship("User")
+
+
+# ── Kisan Vedika (Farmer Social Discussion Community) ─────────────────────────
+
+class VedikaPost(Base):
+    __tablename__ = "vedika_posts"
+
+    post_id             = Column(Integer, primary_key=True, autoincrement=True)
+    user_id             = Column(String(36), ForeignKey("users.id"), nullable=False)
+    title               = Column(String(255), nullable=False)
+    content             = Column(Text, nullable=False)
+    crop_tag            = Column(String(50))
+    image_url           = Column(String(500))
+    likes_count         = Column(Integer, nullable=False, default=0)
+    comments_count      = Column(Integer, nullable=False, default=0)
+    is_resolved         = Column(Boolean, nullable=False, default=False)
+    is_expert_verified  = Column(Boolean, nullable=False, default=False)
+    status              = Column(Enum("ACTIVE", "HIDDEN", "REPORTED"), nullable=False, default="ACTIVE")
+    created_at          = Column(TIMESTAMP, server_default=func.now())
+    updated_at          = Column(TIMESTAMP, server_default=func.now(), onupdate=func.now())
+
+    user                = relationship("User")
+    comments            = relationship("VedikaComment", back_populates="post", cascade="all, delete-orphan")
+    likes               = relationship("VedikaLike", back_populates="post", cascade="all, delete-orphan")
+
+
+class VedikaComment(Base):
+    __tablename__ = "vedika_comments"
+
+    comment_id          = Column(Integer, primary_key=True, autoincrement=True)
+    post_id             = Column(Integer, ForeignKey("vedika_posts.post_id"), nullable=False)
+    user_id             = Column(String(36), ForeignKey("users.id"), nullable=False)
+    comment_text        = Column(Text, nullable=False)
+    is_expert_answer    = Column(Boolean, nullable=False, default=False)
+    likes_count         = Column(Integer, nullable=False, default=0)
+    created_at          = Column(TIMESTAMP, server_default=func.now())
+    updated_at          = Column(TIMESTAMP, server_default=func.now(), onupdate=func.now())
+
+    post                = relationship("VedikaPost", back_populates="comments")
+    user                = relationship("User")
+
+
+class VedikaLike(Base):
+    __tablename__ = "vedika_likes"
+
+    like_id             = Column(Integer, primary_key=True, autoincrement=True)
+    post_id             = Column(Integer, ForeignKey("vedika_posts.post_id"), nullable=False)
+    user_id             = Column(String(36), ForeignKey("users.id"), nullable=False)
+    created_at          = Column(TIMESTAMP, server_default=func.now())
+
+    post                = relationship("VedikaPost", back_populates="likes")
+    user                = relationship("User")
+
+
+# ── Crop Stage Management & Advisory Spray Schedule ───────────────────────────
+
+class UserCropSchedule(Base):
+    __tablename__ = "user_crop_schedules"
+
+    schedule_id           = Column(Integer, primary_key=True, autoincrement=True)
+    user_id               = Column(String(36), ForeignKey("users.id"), nullable=False)
+    crop_name             = Column(String(100), nullable=False)
+    variety               = Column(String(100))
+    sowing_date           = Column(Date, nullable=False)
+    field_area_acres      = Column(DECIMAL(8, 2), nullable=False, default=1.0)
+    stage                 = Column(Enum("SOWING", "GERMINATION", "VEGETATIVE", "FLOWERING", "HARVESTING", "COMPLETED"), nullable=False, default="SOWING")
+    expected_harvest_date = Column(Date)
+    status                = Column(Enum("ACTIVE", "COMPLETED", "ABANDONED"), nullable=False, default="ACTIVE")
+    created_at            = Column(TIMESTAMP, server_default=func.now())
+    updated_at            = Column(TIMESTAMP, server_default=func.now(), onupdate=func.now())
+
+    user                  = relationship("User")
+    tasks                 = relationship("CropStageTask", back_populates="schedule", cascade="all, delete-orphan")
+
+
+class CropStageTask(Base):
+    __tablename__ = "crop_stage_tasks"
+
+    task_id                  = Column(Integer, primary_key=True, autoincrement=True)
+    schedule_id              = Column(Integer, ForeignKey("user_crop_schedules.schedule_id"), nullable=False)
+    day_offset               = Column(Integer, nullable=False)
+    task_title               = Column(String(255), nullable=False)
+    task_type                = Column(Enum("IRRIGATION", "FERTILIZER", "PESTICIDE", "WEEDING", "HARVESTING", "GENERAL"), nullable=False, default="GENERAL")
+    description              = Column(Text)
+    recommended_product_name = Column(String(150))
+    recommended_product_id   = Column(Integer, ForeignKey("products.product_id"), nullable=True)
+    dosage_instruction       = Column(String(255))
+    is_completed             = Column(Boolean, nullable=False, default=False)
+    completed_at             = Column(DateTime)
+    due_date                 = Column(Date)
+    created_at               = Column(TIMESTAMP, server_default=func.now())
+
+    schedule                 = relationship("UserCropSchedule", back_populates="tasks")
+    product                  = relationship("Product")
+
+
+# ── Crop Solution Kits (Bundles) & Farm Services ──────────────────────────────
+
+class ProductBundle(Base):
+    __tablename__ = "product_bundles"
+
+    bundle_id           = Column(Integer, primary_key=True, autoincrement=True)
+    bundle_name         = Column(String(150), nullable=False)
+    crop_name           = Column(String(100))
+    purpose             = Column(String(255))
+    description         = Column(Text)
+    discount_percentage = Column(DECIMAL(5, 2), nullable=False, default=0.0)
+    bundle_price        = Column(DECIMAL(10, 2), nullable=False)
+    original_price      = Column(DECIMAL(10, 2), nullable=False)
+    image_url           = Column(String(500))
+    is_active           = Column(Boolean, nullable=False, default=True)
+    created_at          = Column(TIMESTAMP, server_default=func.now())
+    updated_at          = Column(TIMESTAMP, server_default=func.now(), onupdate=func.now())
+
+    items               = relationship("BundleItem", back_populates="bundle", cascade="all, delete-orphan")
+
+
+class BundleItem(Base):
+    __tablename__ = "bundle_items"
+
+    bundle_item_id      = Column(Integer, primary_key=True, autoincrement=True)
+    bundle_id           = Column(Integer, ForeignKey("product_bundles.bundle_id"), nullable=False)
+    product_id          = Column(Integer, ForeignKey("products.product_id"), nullable=False)
+    quantity            = Column(Integer, nullable=False, default=1)
+    created_at          = Column(TIMESTAMP, server_default=func.now())
+
+    bundle              = relationship("ProductBundle", back_populates="items")
+    product             = relationship("Product")
+
+
+class FarmServiceBooking(Base):
+    __tablename__ = "farm_service_bookings"
+
+    booking_id          = Column(Integer, primary_key=True, autoincrement=True)
+    user_id             = Column(String(36), ForeignKey("users.id"), nullable=False)
+    service_type        = Column(Enum("SOIL_TESTING", "DRONE_SPRAYING", "CROP_INSURANCE", "AGRONOMIST_VISIT"), nullable=False)
+    farm_area_acres     = Column(DECIMAL(8, 2), nullable=False)
+    crop_type           = Column(String(100), nullable=False)
+    preferred_date      = Column(Date, nullable=False)
+    estimated_cost      = Column(DECIMAL(10, 2), nullable=False)
+    village_address     = Column(Text, nullable=False)
+    contact_number      = Column(String(20), nullable=False)
+    booking_status      = Column(Enum("PENDING", "CONFIRMED", "IN_PROGRESS", "COMPLETED", "CANCELLED"), nullable=False, default="PENDING")
+    notes               = Column(Text)
+    created_at          = Column(TIMESTAMP, server_default=func.now())
+    updated_at          = Column(TIMESTAMP, server_default=func.now(), onupdate=func.now())
+
+    user                = relationship("User")
+
+

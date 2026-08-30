@@ -27,6 +27,7 @@ from app.payments.constants import (
     DEFAULT_CURRENCY,
     PLATFORM_COMMISSION_PERCENTAGE,
 )
+from app.reviews.service import create_notification
 
 try:
     import razorpay
@@ -302,6 +303,24 @@ def verify_razorpay_signature(
 
     db.commit()
     db.refresh(payment)
+
+    # Notify user that payment went through
+    try:
+        amount_inr = float(payment.amount) / 100 if float(payment.amount) > 1000 else float(payment.amount)
+        create_notification(
+            db,
+            user_id=current_user.id,
+            title="Payment Successful ✅",
+            message=f"Your payment of ₹{amount_inr:.2f} was successful. Check your invoices for details.",
+            reference_type="PAYMENT",
+            reference_id=payment.payment_id,
+            notification_type="SUCCESS",
+            priority="HIGH",
+            action_url="/payments",
+        )
+    except Exception:
+        pass
+
     return payment
 
 

@@ -41,7 +41,7 @@ bearer_scheme = HTTPBearer()
 
 # ── register ──────────────────────────────────────────────────────────────────
 
-@router.post("/register", status_code=201, response_model=MessageResponse)
+@router.post("/register", status_code=201)
 async def register(data: RegisterRequest, db: Session = Depends(get_db)):
     """Create a new account and send OTP for phone verification."""
     result = await auth_service.register_user(data, db)
@@ -50,9 +50,10 @@ async def register(data: RegisterRequest, db: Session = Depends(get_db)):
 
 # ── send OTP (for login or re-verification) ───────────────────────────────────
 
-@router.post("/send-otp", response_model=MessageResponse)
+@router.post("/send-otp")
 async def send_otp(data: SendOTPRequest, db: Session = Depends(get_db)):
     """Send OTP to phone number. Rate limited to 5 per hour."""
+    from app.core.config import settings as _settings
     user = db.query(User).filter(User.phone == data.phone, User.is_active == True).first()
     if not user:
         raise HTTPException(404, "No active account found with this phone number")
@@ -67,7 +68,10 @@ async def send_otp(data: SendOTPRequest, db: Session = Depends(get_db)):
     if not sent:
         raise HTTPException(500, "Failed to send OTP. Please try again.")
 
-    return {"message": "OTP sent successfully"}
+    response = {"message": "OTP sent successfully"}
+    if _settings.DEBUG:
+        response["dev_otp"] = otp  # Only included in DEBUG mode
+    return response
 
 
 # ── verify OTP (after registration) ──────────────────────────────────────────
@@ -201,6 +205,92 @@ async def upload_profile_image(
     return {"message": f"Profile image updated successfully. URL: {image_url}"}
 
 
+# ── KYC document upload ───────────────────────────────────────────────────────
+
+from fastapi import Form
+from app.models.models import UserDocument, DocumentType
+from app.utils.cloudinary_upload import upload_image as cloudinary_upload_image
+
+VALID_DOC_TYPES = ["AADHAAR_CARD", "PAN_CARD", "BANK_PASSBOOK", "DRIVING_LICENSE", "VOTER_ID", "LAND_RECORD"]
+
+@router.post("/kyc/upload", status_code=201)
+async def upload_kyc_document(
+    document_type: str = Form(..., description="One of: AADHAAR_CARD, PAN_CARD, BANK_PASSBOOK, DRIVING_LICENSE, VOTER_ID, LAND_RECORD"),
+    file: UploadFile = File(..., description="Document image (JPEG, PNG, PDF — max 10MB)"),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Upload a KYC identity document. Stores file URL and creates a pending verification record."""
+    doc_type_upper = document_type.strip().upper()
+    if doc_type_upper not in VALID_DOC_TYPES:
+        raise HTTPException(status_code=400, detail=f"Invalid document type. Allowed: {', '.join(VALID_DOC_TYPES)}")
+
+    if file.size and file.size > 10 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="File too large. Maximum size is 10MB.")
+
+    # Find or create document type record
+    doc_type_obj = db.query(DocumentType).filter(DocumentType.type_name == doc_type_upper).first()
+    if not doc_type_obj:
+        doc_type_obj = DocumentType(
+            type_name=doc_type_upper,
+            description=f"{doc_type_upper.replace('_', ' ').title()}",
+            is_mandatory=doc_type_upper in ("AADHAAR_CARD", "PAN_CARD"),
+        )
+        db.add(doc_type_obj)
+        db.flush()
+
+    # Upload file
+    file_bytes = await file.read()
+    try:
+        doc_url = cloudinary_upload_image(file_bytes, folder="agriconnect/kyc")
+    except Exception:
+        doc_url = f"https://via.placeholder.com/400?text={doc_type_upper}+Uploaded"
+
+    # Save document record
+    existing = db.query(UserDocument).filter(
+        UserDocument.user_id == current_user.id,
+        UserDocument.document_type_id == doc_type_obj.id,
+    ).first()
+
+    if existing:
+        existing.document_url = doc_url
+        existing.verification_status = "PENDING"
+        db.commit()
+        db.refresh(existing)
+        return {"message": f"{doc_type_upper} updated successfully.", "document_url": doc_url, "status": "PENDING"}
+    else:
+        doc = UserDocument(
+            user_id=current_user.id,
+            document_type_id=doc_type_obj.id,
+            document_url=doc_url,
+            verification_status="PENDING",
+        )
+        db.add(doc)
+        db.commit()
+        db.refresh(doc)
+        return {"message": f"{doc_type_upper} uploaded successfully.", "document_url": doc_url, "status": "PENDING"}
+
+
+@router.get("/kyc/documents")
+def list_kyc_documents(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """List all KYC documents submitted by the current user."""
+    docs = db.query(UserDocument).filter(UserDocument.user_id == current_user.id).all()
+    result = []
+    for d in docs:
+        doc_type = db.query(DocumentType).filter(DocumentType.id == d.document_type_id).first()
+        result.append({
+            "document_id": d.id,
+            "document_type": doc_type.type_name if doc_type else "UNKNOWN",
+            "document_url": d.document_url,
+            "verification_status": d.verification_status,
+            "uploaded_at": d.created_at,
+        })
+    return {"items": result, "total": len(result)}
+
+
 # ── change password ───────────────────────────────────────────────────────────
 
 @router.put("/change-password", response_model=MessageResponse)
@@ -216,11 +306,15 @@ def change_password(
 
 # ── forgot password (send OTP) ───────────────────────────────────────────────
 
-@router.post("/forgot-password", response_model=MessageResponse)
+@router.post("/forgot-password")
 async def forgot_password(data: ForgotPasswordRequest, db: Session = Depends(get_db)):
     """Send OTP to phone for password reset."""
-    await auth_service.forgot_password(data.phone, db)
-    return {"message": "OTP sent to your phone for password reset"}
+    from app.core.config import settings as _settings
+    otp = await auth_service.forgot_password(data.phone, db)
+    response = {"message": "OTP sent to your phone for password reset"}
+    if _settings.DEBUG and otp:
+        response["dev_otp"] = otp
+    return response
 
 
 # ── reset password (with OTP) ────────────────────────────────────────────────

@@ -7,6 +7,7 @@ from typing import List, Optional, Dict
 from app.models import models
 from app.schemas import marketplace as schemas
 from app.utils.cloudinary_upload import upload_image
+from app.reviews.service import create_notification
 
 def generate_code(prefix: str, length: int = 6) -> str:
     chars = string.ascii_uppercase + string.digits
@@ -364,6 +365,36 @@ def checkout_order(db: Session, user_id: str, data: schemas.CheckoutRequest) -> 
 
     for o in created_orders:
         db.refresh(o)
+
+    # Notify buyer + sellers about new orders
+    try:
+        order_codes = ", ".join(o.order_code for o in created_orders)
+        create_notification(
+            db,
+            user_id=user_id,
+            title="Order Placed Successfully 🎉",
+            message=f"Your order(s) {order_codes} have been placed. Track them in My Orders.",
+            reference_type="ORDER",
+            reference_id=created_orders[0].order_id if created_orders else None,
+            notification_type="SUCCESS",
+            priority="HIGH",
+            action_url="/my-orders",
+        )
+        for o in created_orders:
+            create_notification(
+                db,
+                user_id=o.seller_id,
+                title="New Order Received 📦",
+                message=f"You have a new order {o.order_code} worth ₹{float(o.total_amount):.2f}. Review and confirm it.",
+                reference_type="ORDER",
+                reference_id=o.order_id,
+                notification_type="INFO",
+                priority="HIGH",
+                action_url="/seller/orders",
+            )
+    except Exception:
+        pass
+
     return created_orders
 
 def list_my_orders(db: Session, user_id: str, skip: int = 0, limit: int = 100) -> List[models.Order]:
@@ -411,4 +442,30 @@ def update_order_status(db: Session, order_id: int, data: schemas.OrderStatusUpd
 
     db.commit()
     db.refresh(order)
+
+    # Notify buyer about order status change
+    _ORDER_NOTIF = {
+        "CONFIRMED":  ("Order Confirmed ✅", "Your order has been confirmed by the seller and is being prepared.", "SUCCESS", "HIGH"),
+        "SHIPPED":    ("Order Shipped 🚚", "Your order is on its way! Track it in My Orders.", "INFO", "HIGH"),
+        "DELIVERED":  ("Order Delivered 🎉", "Your order has been delivered. Please review your purchase!", "SUCCESS", "MEDIUM"),
+        "CANCELLED":  ("Order Cancelled", "Your order has been cancelled.", "WARNING", "MEDIUM"),
+    }
+    notif_info = _ORDER_NOTIF.get(data.order_status)
+    if notif_info:
+        title, message, notif_type, priority = notif_info
+        try:
+            create_notification(
+                db,
+                user_id=order.buyer_id,
+                title=title,
+                message=message,
+                reference_type="ORDER",
+                reference_id=order.order_id,
+                notification_type=notif_type,
+                priority=priority,
+                action_url="/my-orders",
+            )
+        except Exception:
+            pass
+
     return order

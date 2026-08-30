@@ -2,11 +2,15 @@
 End-to-end test script for the Weather & Smart Crop Advisory module.
 Tests: Current Weather, 5-Day Forecast, Crop Advisories, Crop Suitability, and Security Boundary Sanitization.
 """
-import requests
-import json
+import os
 import sys
+import json
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-BASE = "http://127.0.0.1:8000"
+from fastapi.testclient import TestClient
+from main import app
+
+client = TestClient(app)
 
 errors = []
 passed = 0
@@ -30,24 +34,24 @@ print("=" * 60)
 
 # ── Step 1: Current Weather Endpoint Tests ────────────────────────────────────
 print("\n--- Step 1: Current Weather Endpoints ---")
-r = requests.get(f"{BASE}/api/v1/weather/current")
+r = client.get("/api/v1/weather/current")
 if test("Get default current weather (Shirpur)", r, 200):
     data = r.json()
     print(f"       City: {data['city']}, Temp: {data['temperature']}°C, Humidity: {data['humidity']}%, Condition: {data['condition']}")
 
-r = requests.get(f"{BASE}/api/v1/weather/current?city=Pune")
+r = client.get("/api/v1/weather/current?city=Pune")
 if test("Get current weather by city (Pune)", r, 200):
     data = r.json()
     print(f"       City: {data['city']}, Temp: {data['temperature']}°C")
 
-r = requests.get(f"{BASE}/api/v1/weather/current?lat=18.5204&lon=73.8567")
+r = client.get("/api/v1/weather/current?lat=18.5204&lon=73.8567")
 if test("Get current weather by GPS coordinates (lat, lon)", r, 200):
     data = r.json()
     print(f"       Coords: ({data['latitude']}, {data['longitude']}), Temp: {data['temperature']}°C")
 
 # ── Step 2: 5-Day Forecast Endpoint Tests ─────────────────────────────────────
 print("\n--- Step 2: 5-Day Weather Forecast Endpoints ---")
-r = requests.get(f"{BASE}/api/v1/weather/forecast?city=Delhi")
+r = client.get("/api/v1/weather/forecast?city=Delhi")
 if test("Get 5-day forecast (Delhi)", r, 200):
     data = r.json()
     days = data.get("forecast_days", [])
@@ -59,7 +63,7 @@ if test("Get 5-day forecast (Delhi)", r, 200):
 
 # ── Step 3: Smart Agricultural Crop Advisory Engine Tests ─────────────────────
 print("\n--- Step 3: Smart Agricultural Crop Advisory Engine ---")
-r = requests.get(f"{BASE}/api/v1/weather/advisory?city=Shirpur")
+r = client.get("/api/v1/weather/advisory?city=Shirpur")
 if test("Get smart crop advisories (Shirpur)", r, 200):
     data = r.json()
     advisories = data.get("advisories", [])
@@ -70,7 +74,7 @@ if test("Get smart crop advisories (Shirpur)", r, 200):
 # ── Step 4: Crop Suitability Evaluator Tests ─────────────────────────────────
 print("\n--- Step 4: Crop Suitability Evaluator ---")
 for crop in ["wheat", "rice", "cotton", "tomato"]:
-    r = requests.get(f"{BASE}/api/v1/weather/crops/{crop}/suitability?city=Shirpur")
+    r = client.get(f"/api/v1/weather/crops/{crop}/suitability?city=Shirpur")
     if test(f"Check suitability for {crop.capitalize()}", r, 200):
         data = r.json()
         print(f"       Crop: {data['crop_name']} -> Suitability: {data['suitability_level']} (Score: {data['suitability_score']}/100)")
@@ -79,19 +83,19 @@ for crop in ["wheat", "rice", "cotton", "tomato"]:
 print("\n--- Step 5: Security Boundary & Injection Validation ---")
 
 # Invalid latitude out of range
-r = requests.get(f"{BASE}/api/v1/weather/current?lat=999.0&lon=73.85")
+r = client.get("/api/v1/weather/current?lat=999.0&lon=73.85")
 test("Invalid latitude > 90° (should fail 400)", r, 400)
 
 # Invalid longitude out of range
-r = requests.get(f"{BASE}/api/v1/weather/current?lat=18.52&lon=999.0")
+r = client.get("/api/v1/weather/current?lat=18.52&lon=999.0")
 test("Invalid longitude > 180° (should fail 400)", r, 400)
 
 # Non-existent crop suitability
-r = requests.get(f"{BASE}/api/v1/weather/crops/unknown_crop_xyz/suitability")
+r = client.get("/api/v1/weather/crops/unknown_crop_xyz/suitability")
 test("Non-existent crop suitability (should fail 404)", r, 404)
 
 # Parameter Injection / XSS in city name
-r = requests.get(f"{BASE}/api/v1/weather/current?city=<script>alert('xss')</script>Shirpur")
+r = client.get("/api/v1/weather/current?city=<script>alert('xss')</script>Shirpur")
 if test("City parameter XSS injection attempt (sanitized)", r, 200):
     clean_city = r.json()["city"]
     print(f"       Sanitized city result: '{clean_city}'")

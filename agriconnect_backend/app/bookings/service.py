@@ -8,6 +8,7 @@ from fastapi import HTTPException, status
 from app.models import models
 from app.bookings import schemas
 from app.bookings.constants import VALID_TRANSITIONS, BookingStatus
+from app.reviews.service import create_notification
 
 
 def generate_code(prefix: str, length: int = 6) -> str:
@@ -125,6 +126,22 @@ def create_booking(db: Session, data: schemas.BookingCreate, user_id: str) -> mo
     # Log initial status in history
     _log_booking_status(db, booking.id, None, "PENDING", "USER", user_id, "Booking created", None)
 
+    # Notify the equipment owner about the new booking request
+    try:
+        create_notification(
+            db,
+            user_id=equipment.owner_id,
+            title="New Booking Request",
+            message=f"A farmer has requested to book your equipment ({equipment.name}). Booking code: {booking_code}.",
+            reference_type="BOOKING",
+            reference_id=None,
+            notification_type="INFO",
+            priority="HIGH",
+            action_url="/owner/bookings/received",
+        )
+    except Exception:
+        pass  # Never block a booking due to notification failure
+
     return booking
 
 
@@ -203,6 +220,34 @@ def update_booking_status(
     _log_booking_status(
         db, booking.id, previous_status, new_status, changed_by_role, user_id, data.remarks, data.reason_code
     )
+
+    # Dispatch real-time notification to the affected party
+    _STATUS_NOTIFICATION = {
+        "CONFIRMED":    ("Booking Confirmed! ✅", "Your equipment booking has been confirmed by the owner. Get ready!", "SUCCESS", "HIGH", "/my-bookings"),
+        "ACCEPTED":     ("Booking Accepted ✅", "The owner has accepted your booking request.", "SUCCESS", "HIGH", "/my-bookings"),
+        "REJECTED":     ("Booking Rejected", "Unfortunately, the owner could not accept your booking request.", "ERROR", "MEDIUM", "/my-bookings"),
+        "CANCELLED":    ("Booking Cancelled", "A booking has been cancelled.", "WARNING", "MEDIUM", "/my-bookings"),
+        "IN_PROGRESS":  ("Equipment Work Started 🚜", "Your booking is now in progress. Work has begun on your field!", "INFO", "MEDIUM", "/my-bookings"),
+        "COMPLETED":    ("Booking Completed 🎉", "Your booking is now complete. Please rate your experience!", "SUCCESS", "MEDIUM", "/my-bookings"),
+    }
+    notif_info = _STATUS_NOTIFICATION.get(new_status)
+    if notif_info:
+        title, message, notif_type, priority, action_url = notif_info
+        # Notify renter about status change
+        try:
+            create_notification(
+                db,
+                user_id=booking.user_id,
+                title=title,
+                message=message,
+                reference_type="BOOKING",
+                reference_id=None,
+                notification_type=notif_type,
+                priority=priority,
+                action_url=action_url,
+            )
+        except Exception:
+            pass
 
     return booking
 

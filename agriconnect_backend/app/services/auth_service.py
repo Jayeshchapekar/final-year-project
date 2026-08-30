@@ -207,8 +207,8 @@ def change_user_password(user: User, data: ChangePasswordRequest, db: Session) -
     db.commit()
 
 
-async def forgot_password(phone: str, db: Session) -> None:
-    """Send OTP for password reset."""
+async def forgot_password(phone: str, db: Session) -> str:
+    """Send OTP for password reset. Returns OTP for DEBUG logging."""
     user = db.query(User).filter(User.phone == phone, User.is_active == True).first()
     if not user:
         raise HTTPException(404, "No active account found with this phone number")
@@ -219,6 +219,7 @@ async def forgot_password(phone: str, db: Session) -> None:
     otp = generate_otp()
     store_otp(phone, otp, "RESET_PASSWORD", db)
     await send_otp_sms(phone, otp)
+    return otp
 
 
 def reset_password(data: ResetPasswordRequest, db: Session) -> None:

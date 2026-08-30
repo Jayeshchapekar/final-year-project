@@ -3,13 +3,19 @@ End-to-end test script for the standalone Payments & Razorpay Integration module
 Tests: Order Creation, Signature Verification, Payments/Transactions Listing,
        Invoices, Refunds, Admin Refund Processing, Payment Summary, and Webhooks.
 """
-import requests
-import json
+import os
 import sys
+import json
 import pymysql
 from dotenv import dotenv_values
+from fastapi.testclient import TestClient
 
-BASE = "http://127.0.0.1:8000"
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+from main import app
+
+client = TestClient(app)
+requests = client  # enables seamless client.post and client.get
+BASE = ""
 HEADERS = {"Content-Type": "application/json"}
 
 errors = []

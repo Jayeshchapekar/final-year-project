@@ -13,7 +13,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.config import settings
 from app.core.database import engine, Base
-from app.api import auth, equipment, marketplace, payments, chat, weather, reviews
+from app.api import auth, equipment, marketplace, payments, chat, weather, reviews, mandi, admin, crop_doctor, crop_calendar
 from app.bookings import router as bookings
 
 logger = logging.getLogger(__name__)
@@ -43,7 +43,13 @@ app = FastAPI(
 # ── CORS (allow React frontend to call this API) ──────────────────────────────
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://localhost:3000"],  # add prod URL later
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        "*"
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -72,8 +78,11 @@ app.include_router(payments.router, prefix="/api/v1")
 app.include_router(chat.router, prefix="/api/v1")
 app.include_router(weather.router, prefix="/api/v1")
 app.include_router(reviews.router, prefix="/api/v1")
+app.include_router(mandi.router)
+app.include_router(admin.router, prefix="/api/v1")
+app.include_router(crop_doctor.router, prefix="/api/v1")
+app.include_router(crop_calendar.router, prefix="/api/v1")
 # app.include_router(crops.router, prefix="/api/v1")
-# app.include_router(admin.router, prefix="/api/v1")
 
 # ── health check ──────────────────────────────────────────────────────────────
 
@@ -82,5 +91,6 @@ def root():
     return {"status": "ok", "app": settings.APP_NAME, "version": "1.0.0"}
 
 @app.get("/health", tags=["Health"])
+@app.get("/api/v1/health", tags=["Health"])
 def health():
     return {"status": "healthy"}
