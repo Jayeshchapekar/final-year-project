@@ -1,0 +1,424 @@
+import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  Tractor, ShieldCheck, Truck, Headphones, CheckCircle2,
+  Star, MapPin, ArrowRight,
+  TrendingUp, Users, Award,
+  Zap, BarChart2, CloudSun, ShoppingBag,
+  Sparkles, Globe2, Wheat, Quote, PhoneCall
+} from 'lucide-react';
+import HeroCarousel from '../components/home/HeroCarousel';
+import CategoryBar from '../components/home/CategoryBar';
+import TrustBadges from '../components/home/TrustBadges';
+
+// ─── Data ────────────────────────────────────────────────────────────────────
+
+const stats = [
+  { value: '12,000+', label: 'Farmers Empowered', icon: Users, color: 'text-emerald-600', bg: 'bg-emerald-50', border: 'border-emerald-100' },
+  { value: '3,400+', label: 'Equipment Listed', icon: Tractor, color: 'text-teal-600', bg: 'bg-teal-50', border: 'border-teal-100' },
+  { value: '₹4.2Cr+', label: 'Savings Generated', icon: TrendingUp, color: 'text-amber-600', bg: 'bg-amber-50', border: 'border-amber-100' },
+  { value: '18 States', label: 'Pan-India Reach', icon: Globe2, color: 'text-blue-600', bg: 'bg-blue-50', border: 'border-blue-100' },
+];
+
+const features = [
+  {
+    icon: Tractor,
+    title: 'Equipment Sharing',
+    description: 'Rent tractors, harvesters & sprayers from nearby verified owners at transparent hourly rates. No middlemen.',
+    link: '/equipment',
+    gradient: 'from-emerald-500 to-teal-500',
+    badge: 'Most Popular',
+    badgeColor: 'bg-emerald-100 text-emerald-700',
+  },
+  {
+    icon: ShoppingBag,
+    title: 'Agri Marketplace',
+    description: 'Buy certified seeds, fertilizers & crop-protection products directly from manufacturers. Escrow secured.',
+    link: '/marketplace',
+    gradient: 'from-amber-500 to-orange-500',
+    badge: 'New',
+    badgeColor: 'bg-amber-100 text-amber-700',
+  },
+  {
+    icon: BarChart2,
+    title: 'Live Mandi Prices',
+    description: 'Real-time APMC commodity rates across all state markets. Know the best price before you sell.',
+    link: '/mandi',
+    gradient: 'from-blue-500 to-indigo-500',
+    badge: 'Live',
+    badgeColor: 'bg-blue-100 text-blue-700',
+  },
+  {
+    icon: CloudSun,
+    title: 'Weather Advisory',
+    description: '7-day hyper-local sowing & harvest weather forecasts specific to your district and crop type.',
+    link: '/weather',
+    gradient: 'from-sky-500 to-cyan-500',
+    badge: 'AI Powered',
+    badgeColor: 'bg-sky-100 text-sky-700',
+  },
+];
+
+const steps = [
+  {
+    step: '01',
+    title: 'Create Your Profile',
+    description: 'Sign up as a farmer or equipment owner. Complete quick KYC verification with Aadhaar or PAN.',
+    icon: Users,
+    color: 'bg-emerald-600',
+  },
+  {
+    step: '02',
+    title: 'Browse or List',
+    description: 'Search available machinery nearby or list your own equipment with photos and rental pricing.',
+    icon: Tractor,
+    color: 'bg-teal-600',
+  },
+  {
+    step: '03',
+    title: 'Book Instantly',
+    description: 'Choose your rental slot, pay securely via escrow. Get sub-100ms confirmation on your phone.',
+    icon: CheckCircle2,
+    color: 'bg-amber-500',
+  },
+  {
+    step: '04',
+    title: 'Farm & Earn',
+    description: 'Farmers save up to 70% on machinery. Owners earn passive income from idle equipment.',
+    icon: TrendingUp,
+    color: 'bg-blue-600',
+  },
+];
+
+const testimonials = [
+  {
+    name: 'Rajesh Patel',
+    location: 'Anand, Gujarat',
+    avatar: 'R',
+    avatarColor: 'bg-emerald-600',
+    rating: 5,
+    text: 'AgriConnect saved me ₹80,000 this season! I rented a combine harvester for just ₹950/hour instead of buying one for ₹18 lakh. The booking was confirmed instantly on WhatsApp.',
+    tag: '🌾 Wheat Farmer',
+  },
+  {
+    name: 'Sunita Devi',
+    location: 'Nashik, Maharashtra',
+    avatar: 'S',
+    avatarColor: 'bg-teal-600',
+    rating: 5,
+    text: 'I listed my idle tractor and now earn ₹25,000 extra per month during off-season. The payment is always on time through escrow. Best decision I made!',
+    tag: '🚜 Equipment Owner',
+  },
+  {
+    name: 'Mohan Kumar',
+    location: 'Ludhiana, Punjab',
+    avatar: 'M',
+    avatarColor: 'bg-amber-600',
+    rating: 5,
+    text: 'The live mandi prices feature is a game changer. I waited 3 days based on AgriConnect\'s price alert and sold my wheat at ₹2,200/quintal instead of ₹1,950. Worth crores!',
+    tag: '📈 Grain Trader',
+  },
+];
+
+const equipmentHighlights = [
+  { name: 'Mahindra 575 DI', category: 'Tractor', rate: '₹750/hr', rating: 4.9, reviews: 48, available: true, badge: 'Top Rated' },
+  { name: 'John Deere 5310', category: 'Tractor', rate: '₹900/hr', rating: 4.8, reviews: 36, available: true, badge: 'Premium' },
+  { name: 'New Holland TC5.30', category: 'Combine', rate: '₹2,200/hr', rating: 4.7, reviews: 21, available: false, badge: 'In Demand' },
+  { name: 'Boom Sprayer 3000L', category: 'Sprayer', rate: '₹450/hr', rating: 4.8, reviews: 61, available: true, badge: 'Best Value' },
+];
+
+// ─── Sub-components ───────────────────────────────────────────────────────────
+
+function StatCard({ value, label, icon: Icon, color, bg, border }) {
+  return (
+    <div className={`flex items-center gap-4 p-5 bg-white rounded-2xl border ${border} shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-0.5`}>
+      <div className={`w-12 h-12 rounded-xl ${bg} ${color} flex items-center justify-center shrink-0 border ${border}`}>
+        <Icon className="w-6 h-6" />
+      </div>
+      <div>
+        <div className={`text-2xl font-extrabold ${color}`}>{value}</div>
+        <div className="text-xs font-semibold text-slate-500 mt-0.5">{label}</div>
+      </div>
+    </div>
+  );
+}
+
+function FeatureCard({ icon: Icon, title, description, link, gradient, badge, badgeColor }) {
+  return (
+    <Link
+      to={link}
+      className="group bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 overflow-hidden flex flex-col"
+    >
+      <div className={`h-1.5 w-full bg-gradient-to-r ${gradient}`} />
+      <div className="p-6 flex-1 flex flex-col gap-4">
+        <div className="flex items-start justify-between">
+          <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${gradient} text-white flex items-center justify-center shadow-md`}>
+            <Icon className="w-6 h-6" />
+          </div>
+          <span className={`text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full ${badgeColor}`}>
+            {badge}
+          </span>
+        </div>
+        <div>
+          <h3 className="text-base font-bold text-slate-900 group-hover:text-emerald-700 transition-colors">{title}</h3>
+          <p className="text-xs text-slate-500 mt-2 leading-relaxed">{description}</p>
+        </div>
+        <div className="mt-auto flex items-center gap-1 text-xs font-bold text-emerald-600 group-hover:gap-2 transition-all">
+          Explore <ArrowRight className="w-3.5 h-3.5" />
+        </div>
+      </div>
+    </Link>
+  );
+}
+
+function StepCard({ step, title, description, icon: Icon, color }) {
+  return (
+    <div className="flex flex-col items-center text-center relative">
+      <div className={`w-16 h-16 rounded-2xl ${color} text-white flex items-center justify-center shadow-lg mb-4 relative z-10`}>
+        <Icon className="w-8 h-8" />
+        <span className="absolute -top-2 -right-2 w-6 h-6 bg-white rounded-full text-slate-900 text-[10px] font-black flex items-center justify-center shadow border border-slate-100">
+          {step}
+        </span>
+      </div>
+      <h3 className="text-sm font-bold text-slate-100">{title}</h3>
+      <p className="text-xs text-slate-400 mt-2 max-w-[180px] leading-relaxed">{description}</p>
+    </div>
+  );
+}
+
+function TestimonialCard({ name, location, avatar, avatarColor, rating, text, tag }) {
+  return (
+    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg transition-all duration-300 p-6 flex flex-col gap-4 relative">
+      <Quote className="absolute top-4 right-4 w-8 h-8 text-slate-100" />
+      <div className="flex items-center gap-3">
+        <div className={`w-10 h-10 rounded-full ${avatarColor} text-white font-bold text-sm flex items-center justify-center shrink-0`}>
+          {avatar}
+        </div>
+        <div>
+          <div className="text-sm font-bold text-slate-900">{name}</div>
+          <div className="flex items-center gap-1 text-[10px] text-slate-500">
+            <MapPin className="w-3 h-3" /> {location}
+          </div>
+        </div>
+        <span className="ml-auto text-[10px] px-2 py-0.5 bg-slate-100 text-slate-600 rounded-full font-semibold whitespace-nowrap">{tag}</span>
+      </div>
+      <div className="flex gap-0.5">
+        {Array.from({ length: rating }).map((_, i) => (
+          <Star key={i} className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+        ))}
+      </div>
+      <p className="text-xs text-slate-600 leading-relaxed italic">"{text}"</p>
+    </div>
+  );
+}
+
+function EquipmentHighlightCard({ name, category, rate, rating, reviews, available, badge }) {
+  return (
+    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-0.5 overflow-hidden group">
+      <div className="h-32 bg-gradient-to-br from-slate-100 to-emerald-50 flex items-center justify-center relative">
+        <Tractor className="w-16 h-16 text-emerald-300 group-hover:scale-110 transition-transform duration-300" />
+        <div className="absolute top-2 left-2 flex gap-1">
+          {available ? (
+            <span className="text-[9px] font-bold px-2 py-0.5 bg-emerald-600 text-white rounded-md">Available</span>
+          ) : (
+            <span className="text-[9px] font-bold px-2 py-0.5 bg-slate-400 text-white rounded-md">Booked</span>
+          )}
+          <span className="text-[9px] font-bold px-2 py-0.5 bg-amber-500 text-white rounded-md">{badge}</span>
+        </div>
+      </div>
+      <div className="p-4">
+        <div className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider">{category}</div>
+        <h4 className="text-sm font-bold text-slate-900 mt-0.5 group-hover:text-emerald-700 transition-colors">{name}</h4>
+        <div className="flex items-center gap-1 mt-1">
+          <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+          <span className="text-xs font-bold text-slate-700">{rating}</span>
+          <span className="text-[10px] text-slate-400">({reviews} reviews)</span>
+        </div>
+        <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-100">
+          <span className="text-base font-black text-slate-900">{rate}</span>
+          <Link
+            to="/equipment"
+            className="text-[10px] font-bold px-3 py-1.5 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors"
+          >
+            Book Now
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Main Page ────────────────────────────────────────────────────────────────
+
+export default function HomePage() {
+  return (
+    <div className="bg-slate-50 min-h-screen">
+
+      {/* 1. Hero Carousel */}
+      <HeroCarousel />
+
+      {/* 2. Stats Bar */}
+      <section className="py-8 bg-white border-b border-slate-100">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            {stats.map((stat, i) => (
+              <StatCard key={i} {...stat} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 3. Category Bar */}
+      <CategoryBar />
+
+      {/* 4. Core Features */}
+      <section className="py-14 bg-slate-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-10">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-100 text-emerald-700 text-xs font-bold uppercase tracking-wider rounded-full mb-3">
+              <Sparkles className="w-3.5 h-3.5" /> Everything for Indian Farmers
+            </span>
+            <h2 className="text-3xl font-extrabold text-slate-900">One Platform, Infinite Farm Solutions</h2>
+            <p className="text-sm text-slate-500 mt-2 max-w-xl mx-auto">
+              From machinery rental to mandi prices — AgriConnect is built for the modern Indian farmer.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {features.map((f, i) => (
+              <FeatureCard key={i} {...f} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Featured Equipment Highlights */}
+      <section className="py-14 bg-white border-t border-slate-100">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-end justify-between mb-8">
+            <div>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-teal-100 text-teal-700 text-xs font-bold uppercase tracking-wider rounded-full mb-2">
+                <Tractor className="w-3.5 h-3.5" /> Top Machinery
+              </span>
+              <h2 className="text-2xl font-extrabold text-slate-900">Popular Equipment Near You</h2>
+              <p className="text-xs text-slate-500 mt-1">Verified machinery with instant booking confirmation</p>
+            </div>
+            <Link
+              to="/equipment"
+              className="hidden sm:flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-emerald-700 hover:text-emerald-800 border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 rounded-xl transition-colors"
+            >
+              View All <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            {equipmentHighlights.map((eq, i) => (
+              <EquipmentHighlightCard key={i} {...eq} />
+            ))}
+          </div>
+          <div className="mt-6 sm:hidden">
+            <Link
+              to="/equipment"
+              className="w-full flex items-center justify-center gap-2 py-3 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-colors shadow-md shadow-emerald-600/20"
+            >
+              Browse All Equipment <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. How It Works */}
+      <section className="py-16 bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 text-white relative overflow-hidden">
+        <div className="absolute top-0 left-0 w-72 h-72 bg-emerald-500/5 rounded-full -translate-x-1/2 -translate-y-1/2 pointer-events-none" />
+        <div className="absolute bottom-0 right-0 w-96 h-96 bg-teal-500/5 rounded-full translate-x-1/3 translate-y-1/3 pointer-events-none" />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div className="text-center mb-12">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/10 text-emerald-400 text-xs font-bold uppercase tracking-wider rounded-full mb-3 border border-white/10">
+              <Zap className="w-3.5 h-3.5" /> Simple &amp; Fast
+            </span>
+            <h2 className="text-3xl font-extrabold">How AgriConnect Works</h2>
+            <p className="text-sm text-slate-400 mt-2 max-w-lg mx-auto">
+              Get started in minutes. Book machinery or sell produce with just 4 simple steps.
+            </p>
+          </div>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
+            {steps.map((step, i) => (
+              <StepCard key={i} {...step} />
+            ))}
+          </div>
+          <div className="mt-12 text-center">
+            <Link
+              to="/register"
+              id="home-get-started-btn"
+              className="inline-flex items-center gap-2 px-8 py-3.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm rounded-xl shadow-2xl shadow-emerald-500/25 transition-all hover:scale-105"
+            >
+              <Sparkles className="w-4 h-4" />
+              Get Started Free — It Takes 2 Minutes
+            </Link>
+            <p className="text-xs text-slate-500 mt-3">No credit card required. Aadhaar / PAN KYC only.</p>
+          </div>
+        </div>
+      </section>
+
+      {/* 7. Testimonials */}
+      <section className="py-14 bg-white border-t border-slate-100">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-10">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-100 text-amber-700 text-xs font-bold uppercase tracking-wider rounded-full mb-3">
+              <Star className="w-3.5 h-3.5 fill-amber-500" /> Farmer Stories
+            </span>
+            <h2 className="text-2xl font-extrabold text-slate-900">Trusted by 12,000+ Farmers Across India</h2>
+            <p className="text-xs text-slate-500 mt-1">Real stories of savings, earnings and empowerment</p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {testimonials.map((t, i) => (
+              <TestimonialCard key={i} {...t} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 8. Trust Badges */}
+      <TrustBadges />
+
+      {/* 9. CTA Banner */}
+      <section className="py-16 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 relative overflow-hidden">
+        <div className="absolute inset-0 opacity-10 pointer-events-none select-none">
+          <div className="absolute top-4 left-10 text-8xl">🌾</div>
+          <div className="absolute bottom-4 right-10 text-8xl">🚜</div>
+          <div className="absolute top-8 right-1/3 text-6xl">🌿</div>
+        </div>
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/20 text-white text-xs font-bold uppercase tracking-wider rounded-full mb-4 border border-white/20">
+            <Wheat className="w-3.5 h-3.5" /> Join the AgriRevolution
+          </span>
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-white leading-tight">
+            Ready to Transform Your Farm's Future?
+          </h2>
+          <p className="text-emerald-100 text-sm mt-3 max-w-2xl mx-auto leading-relaxed">
+            Join thousands of smart farmers who are already saving costs, earning more, and farming smarter with AgriConnect.
+          </p>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-8">
+            <Link
+              to="/register"
+              id="home-cta-register-btn"
+              className="w-full sm:w-auto px-8 py-3.5 bg-white text-emerald-700 font-extrabold text-sm rounded-xl shadow-2xl hover:bg-emerald-50 transition-all hover:scale-105"
+            >
+              Register as a Farmer
+            </Link>
+            <Link
+              to="/equipment"
+              id="home-cta-equipment-btn"
+              className="w-full sm:w-auto px-8 py-3.5 bg-emerald-800/50 border border-white/30 text-white font-bold text-sm rounded-xl backdrop-blur-sm hover:bg-emerald-800/70 transition-all"
+            >
+              Browse Equipment →
+            </Link>
+          </div>
+          <div className="mt-6 flex items-center justify-center gap-2 text-emerald-200 text-xs">
+            <PhoneCall className="w-3.5 h-3.5" />
+            <span>Farmer Helpline (Toll-Free): <strong className="text-white">1800-3000-2434</strong> · Available 24/7</span>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  );
+}
