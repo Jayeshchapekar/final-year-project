@@ -819,6 +819,11 @@ class Dispute(Base):
     created_at          = Column(TIMESTAMP, server_default=func.now())
     updated_at          = Column(TIMESTAMP, server_default=func.now(), onupdate=func.now())
 
+    complainant         = relationship("User", foreign_keys=[raised_by], lazy="joined")
+    defendant           = relationship("User", foreign_keys=[against_user_id], lazy="joined")
+    admin_handler       = relationship("User", foreign_keys=[assigned_admin], lazy="joined")
+
+
 
 # ── OTP verification ─────────────────────────────────────────────────────────
 

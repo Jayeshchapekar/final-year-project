@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { cropDoctorApi } from '../../api/cropDoctorApi';
 import { useAuthStore } from '../../context/useAuthStore';
 import { useCartStore } from '../../context/useCartStore';
+import { useLanguageStore } from '../../context/useLanguageStore';
 import { toast } from 'react-hot-toast';
 import {
   Camera, Upload, Sparkles, AlertTriangle, ShieldCheck,
@@ -56,6 +57,7 @@ const CROPS_LIST = [
 ];
 
 export default function CropDoctorPage() {
+  const { t } = useLanguageStore();
   const { isAuthenticated } = useAuthStore();
   const { addToCart } = useCartStore();
 
@@ -256,10 +258,10 @@ export default function CropDoctorPage() {
                 AI Plant Pathology Lab &amp; Diagnostic Engine
               </div>
               <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
-                🌿 AI Crop Doctor
+                🌿 {t('cropDoctorTitle') || "AI Crop Doctor"}
               </h1>
               <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-                Scan leaf photos, identify 30+ crop diseases in seconds, and receive instant certified organic bio-remedies &amp; precision chemical spray dosages with 1-click medicine ordering.
+                {t('cropDoctorSubtitle') || "Scan leaf photos, identify 30+ crop diseases in seconds, and receive instant certified organic bio-remedies & precision chemical spray dosages with 1-click medicine ordering."}
               </p>
             </div>
 
@@ -291,7 +293,7 @@ export default function CropDoctorPage() {
               }`}
             >
               <Camera className="w-4 h-4" />
-              AI Leaf Scanner
+              {t('tabLeafScanner') || "AI Leaf Scanner"}
             </button>
             <button
               onClick={() => setActiveTab('encyclopedia')}
@@ -302,7 +304,7 @@ export default function CropDoctorPage() {
               }`}
             >
               <BookOpen className="w-4 h-4" />
-              Disease Encyclopedia
+              {t('tabEncyclopedia') || "Disease Encyclopedia"}
             </button>
             {isAuthenticated && (
               <button
@@ -314,7 +316,7 @@ export default function CropDoctorPage() {
                 }`}
               >
                 <History className="w-4 h-4" />
-                My Scan History
+                {t('tabHistory') || "My Scan History"}
               </button>
             )}
           </div>
@@ -330,7 +332,7 @@ export default function CropDoctorPage() {
               {/* Crop Selector Chips */}
               <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-                  1. Select Crop Type
+                  {t('selectCropLabel') || "1. Select Crop Type"}
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   {CROPS_LIST.map((crop) => (
@@ -357,7 +359,7 @@ export default function CropDoctorPage() {
               <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-                    2. Leaf Photo or Scanner
+                    {t('uploadPhoto') || "2. Leaf Photo or Scanner"}
                   </label>
                   <span className="text-[11px] text-slate-500">Clear closeup of infected area</span>
                 </div>
@@ -398,14 +400,14 @@ export default function CropDoctorPage() {
                     className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-bold transition-colors"
                   >
                     <Upload className="w-4 h-4 text-slate-600" />
-                    Upload Gallery
+                    {t('chooseFile') || "Upload Gallery"}
                   </button>
                   <button
                     onClick={startCamera}
                     className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 text-xs font-bold shadow-md shadow-emerald-600/20 transition-all"
                   >
                     <Camera className="w-4 h-4" />
-                    Live Camera
+                    {t('cameraCapture') || "Live Camera"}
                   </button>
                   <input
                     type="file"
@@ -420,13 +422,13 @@ export default function CropDoctorPage() {
               {/* Symptoms Input */}
               <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-2.5">
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-                  3. Observed Symptoms (Optional)
+                  {t('describeSymptomsLabel') || "3. Observed Symptoms (Optional)"}
                 </label>
                 <textarea
                   rows={2}
                   value={symptomsText}
                   onChange={(e) => setSymptomsText(e.target.value)}
-                  placeholder="e.g., Black circular spots with yellow halo, powdery white dust, wilting..."
+                  placeholder={t('symptomsPlaceholder') || "e.g., Black circular spots with yellow halo, powdery white dust, wilting..."}
                   className="w-full text-xs p-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all"
                 />
 
@@ -443,7 +445,7 @@ export default function CropDoctorPage() {
                   ) : (
                     <>
                       <Sparkles className="w-4 h-4" />
-                      Run AI Diagnosis
+                      {t('btnDiagnose') || "Run AI Diagnosis"}
                     </>
                   )}
                 </button>
@@ -452,7 +454,7 @@ export default function CropDoctorPage() {
               {/* Demo Leaves Preset Picker */}
               <div className="bg-slate-100/80 rounded-2xl p-4 border border-slate-200/80 space-y-2.5">
                 <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider block">
-                  Quick Demo: Try Sample Diseased Leaves
+                  {t('samplePresets') || "Quick Demo: Try Sample Diseased Leaves"}
                 </span>
                 <div className="grid grid-cols-2 gap-2">
                   {SAMPLE_LEAF_PRESETS.map((preset) => (
@@ -518,7 +520,7 @@ export default function CropDoctorPage() {
                   <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-1.5">
                     <div className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
                       <AlertCircle className="w-4 h-4 text-amber-500" />
-                      Key Disease Symptoms Identified
+                      {t('symptomsObserved') || "Key Disease Symptoms Identified"}
                     </div>
                     <p className="text-xs text-slate-600 leading-relaxed">
                       {diagnosis.symptoms}
@@ -537,7 +539,7 @@ export default function CropDoctorPage() {
                         }`}
                       >
                         <Leaf className="w-4 h-4 text-emerald-600" />
-                        Organic &amp; Bio Cures
+                        {t('tabOrganic') || "Organic & Bio Cures"}
                       </button>
                       <button
                         onClick={() => setRemedyTab('chemical')}
@@ -548,7 +550,7 @@ export default function CropDoctorPage() {
                         }`}
                       >
                         <Zap className="w-4 h-4 text-teal-600" />
-                        Chemical Control &amp; Spray
+                        {t('tabChemical') || "Chemical Control & Spray"}
                       </button>
                       <button
                         onClick={() => setRemedyTab('preventive')}
@@ -559,7 +561,7 @@ export default function CropDoctorPage() {
                         }`}
                       >
                         <ShieldCheck className="w-4 h-4 text-slate-700" />
-                        Agronomy Prevention
+                        {t('tabPreventive') || "Agronomy Prevention"}
                       </button>
                     </div>
 
@@ -601,7 +603,7 @@ export default function CropDoctorPage() {
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
                           <ShoppingCart className="w-4 h-4 text-emerald-600" />
-                          Recommended Medicines &amp; Treatments
+                          {t('addMedicineToCart') || "Recommended Medicines & Treatments"}
                         </span>
                         <span className="text-[11px] text-emerald-700 font-semibold">100% Genuine Agri-Inputs</span>
                       </div>
@@ -672,7 +674,7 @@ export default function CropDoctorPage() {
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
                 <input
                   type="text"
-                  placeholder="Search diseases (e.g. Blight, Rust, Bollworm)..."
+                  placeholder={t('searchDiseaseCatalog') || "Search diseases (e.g. Blight, Rust, Bollworm)..."}
                   value={catalogSearch}
                   onChange={(e) => setCatalogSearch(e.target.value)}
                   className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all"
@@ -689,7 +691,7 @@ export default function CropDoctorPage() {
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                   }`}
                 >
-                  All Crops
+                  {t('allCrops') || "All Crops"}
                 </button>
                 {CROPS_LIST.map((crop) => (
                   <button
@@ -746,7 +748,7 @@ export default function CropDoctorPage() {
                         onClick={() => setSelectedDiseaseDetail(disease)}
                         className="text-xs font-bold text-emerald-600 hover:text-emerald-700 flex items-center gap-1"
                       >
-                        View Full Treatment
+                        {t('viewRemedyDetails') || "View Full Treatment"}
                         <ChevronRight className="w-3.5 h-3.5" />
                       </button>
                       <button
@@ -792,7 +794,7 @@ export default function CropDoctorPage() {
             ) : historyItems.length === 0 ? (
               <div className="py-12 text-center text-slate-400 space-y-2">
                 <Leaf className="w-10 h-10 mx-auto text-slate-300" />
-                <p className="text-xs font-medium">No past scans found yet.</p>
+                <p className="text-xs font-medium">{t('noDiagnosisHistory') || "No past scans found yet."}</p>
                 <button
                   onClick={() => setActiveTab('scanner')}
                   className="text-xs font-bold text-emerald-600 hover:underline"

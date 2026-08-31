@@ -79,21 +79,21 @@ class TestWhiteBoxWeatherAdvisoryEngine(unittest.TestCase):
 
     def test_wheat_crop_suitability(self):
         # Assess crop suitability for wheat (uses current weather under mock/live)
-        res = asyncio.run(assess_crop_suitability("wheat", city="Shirpur"))
+        res = assess_crop_suitability("wheat", city="Shirpur")
         self.assertIsNotNone(res)
         self.assertEqual(res.crop_name, "Wheat")
-        self.assertIn(res.suitability_level, ["HIGH", "EXCELLENT", "MODERATE", "LOW", "UNSUITABLE"])
+        self.assertIn(res.suitability_level, ["OPTIMAL", "MODERATE", "UNFAVORABLE"])
         self.assertGreaterEqual(res.suitability_score, 0)
         self.assertLessEqual(res.suitability_score, 100)
 
     def test_invalid_crop_name_raises_404(self):
         with self.assertRaises(HTTPException) as ctx:
-            asyncio.run(assess_crop_suitability("InvalidFakeCropName123", city="Shirpur"))
+            assess_crop_suitability("InvalidFakeCropName123", city="Shirpur")
         self.assertEqual(ctx.exception.status_code, 404)
         self.assertIn("Supported crops", ctx.exception.detail)
 
     def test_generate_crop_advisories(self):
-        res = asyncio.run(generate_crop_advisories(city="Shirpur"))
+        res = generate_crop_advisories(city="Shirpur")
         self.assertIsNotNone(res)
         self.assertEqual(res.city, "Shirpur")
         self.assertGreaterEqual(res.advisories_count, 1)

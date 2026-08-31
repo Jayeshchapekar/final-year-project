@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import {
   Tractor, ShieldCheck, Truck, Headphones, CheckCircle2,
@@ -10,122 +10,7 @@ import {
 import HeroCarousel from '../components/home/HeroCarousel';
 import CategoryBar from '../components/home/CategoryBar';
 import TrustBadges from '../components/home/TrustBadges';
-
-// ─── Data ────────────────────────────────────────────────────────────────────
-
-const stats = [
-  { value: '12,000+', label: 'Farmers Empowered', icon: Users, color: 'text-emerald-600', bg: 'bg-emerald-50', border: 'border-emerald-100' },
-  { value: '3,400+', label: 'Equipment Listed', icon: Tractor, color: 'text-teal-600', bg: 'bg-teal-50', border: 'border-teal-100' },
-  { value: '₹4.2Cr+', label: 'Savings Generated', icon: TrendingUp, color: 'text-amber-600', bg: 'bg-amber-50', border: 'border-amber-100' },
-  { value: '18 States', label: 'Pan-India Reach', icon: Globe2, color: 'text-blue-600', bg: 'bg-blue-50', border: 'border-blue-100' },
-];
-
-const features = [
-  {
-    icon: Tractor,
-    title: 'Equipment Sharing',
-    description: 'Rent tractors, harvesters & sprayers from nearby verified owners at transparent hourly rates. No middlemen.',
-    link: '/equipment',
-    gradient: 'from-emerald-500 to-teal-500',
-    badge: 'Most Popular',
-    badgeColor: 'bg-emerald-100 text-emerald-700',
-  },
-  {
-    icon: ShoppingBag,
-    title: 'Agri Marketplace',
-    description: 'Buy certified seeds, fertilizers & crop-protection products directly from manufacturers. Escrow secured.',
-    link: '/marketplace',
-    gradient: 'from-amber-500 to-orange-500',
-    badge: 'New',
-    badgeColor: 'bg-amber-100 text-amber-700',
-  },
-  {
-    icon: BarChart2,
-    title: 'Live Mandi Prices',
-    description: 'Real-time APMC commodity rates across all state markets. Know the best price before you sell.',
-    link: '/mandi',
-    gradient: 'from-blue-500 to-indigo-500',
-    badge: 'Live',
-    badgeColor: 'bg-blue-100 text-blue-700',
-  },
-  {
-    icon: CloudSun,
-    title: 'Weather Advisory',
-    description: '7-day hyper-local sowing & harvest weather forecasts specific to your district and crop type.',
-    link: '/weather',
-    gradient: 'from-sky-500 to-cyan-500',
-    badge: 'AI Powered',
-    badgeColor: 'bg-sky-100 text-sky-700',
-  },
-];
-
-const steps = [
-  {
-    step: '01',
-    title: 'Create Your Profile',
-    description: 'Sign up as a farmer or equipment owner. Complete quick KYC verification with Aadhaar or PAN.',
-    icon: Users,
-    color: 'bg-emerald-600',
-  },
-  {
-    step: '02',
-    title: 'Browse or List',
-    description: 'Search available machinery nearby or list your own equipment with photos and rental pricing.',
-    icon: Tractor,
-    color: 'bg-teal-600',
-  },
-  {
-    step: '03',
-    title: 'Book Instantly',
-    description: 'Choose your rental slot, pay securely via escrow. Get sub-100ms confirmation on your phone.',
-    icon: CheckCircle2,
-    color: 'bg-amber-500',
-  },
-  {
-    step: '04',
-    title: 'Farm & Earn',
-    description: 'Farmers save up to 70% on machinery. Owners earn passive income from idle equipment.',
-    icon: TrendingUp,
-    color: 'bg-blue-600',
-  },
-];
-
-const testimonials = [
-  {
-    name: 'Rajesh Patel',
-    location: 'Anand, Gujarat',
-    avatar: 'R',
-    avatarColor: 'bg-emerald-600',
-    rating: 5,
-    text: 'AgriConnect saved me ₹80,000 this season! I rented a combine harvester for just ₹950/hour instead of buying one for ₹18 lakh. The booking was confirmed instantly on WhatsApp.',
-    tag: '🌾 Wheat Farmer',
-  },
-  {
-    name: 'Sunita Devi',
-    location: 'Nashik, Maharashtra',
-    avatar: 'S',
-    avatarColor: 'bg-teal-600',
-    rating: 5,
-    text: 'I listed my idle tractor and now earn ₹25,000 extra per month during off-season. The payment is always on time through escrow. Best decision I made!',
-    tag: '🚜 Equipment Owner',
-  },
-  {
-    name: 'Mohan Kumar',
-    location: 'Ludhiana, Punjab',
-    avatar: 'M',
-    avatarColor: 'bg-amber-600',
-    rating: 5,
-    text: 'The live mandi prices feature is a game changer. I waited 3 days based on AgriConnect\'s price alert and sold my wheat at ₹2,200/quintal instead of ₹1,950. Worth crores!',
-    tag: '📈 Grain Trader',
-  },
-];
-
-const equipmentHighlights = [
-  { name: 'Mahindra 575 DI', category: 'Tractor', rate: '₹750/hr', rating: 4.9, reviews: 48, available: true, badge: 'Top Rated' },
-  { name: 'John Deere 5310', category: 'Tractor', rate: '₹900/hr', rating: 4.8, reviews: 36, available: true, badge: 'Premium' },
-  { name: 'New Holland TC5.30', category: 'Combine', rate: '₹2,200/hr', rating: 4.7, reviews: 21, available: false, badge: 'In Demand' },
-  { name: 'Boom Sprayer 3000L', category: 'Sprayer', rate: '₹450/hr', rating: 4.8, reviews: 61, available: true, badge: 'Best Value' },
-];
+import { useLanguageStore } from '../context/useLanguageStore';
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
@@ -143,7 +28,7 @@ function StatCard({ value, label, icon: Icon, color, bg, border }) {
   );
 }
 
-function FeatureCard({ icon: Icon, title, description, link, gradient, badge, badgeColor }) {
+function FeatureCard({ icon: Icon, title, description, link, gradient, badge, badgeColor, exploreText }) {
   return (
     <Link
       to={link}
@@ -164,7 +49,7 @@ function FeatureCard({ icon: Icon, title, description, link, gradient, badge, ba
           <p className="text-xs text-slate-500 mt-2 leading-relaxed">{description}</p>
         </div>
         <div className="mt-auto flex items-center gap-1 text-xs font-bold text-emerald-600 group-hover:gap-2 transition-all">
-          Explore <ArrowRight className="w-3.5 h-3.5" />
+          {exploreText || "Explore"} <ArrowRight className="w-3.5 h-3.5" />
         </div>
       </div>
     </Link>
@@ -212,16 +97,16 @@ function TestimonialCard({ name, location, avatar, avatarColor, rating, text, ta
   );
 }
 
-function EquipmentHighlightCard({ name, category, rate, rating, reviews, available, badge }) {
+function EquipmentHighlightCard({ name, category, rate, rating, reviews, available, badge, bookNowText, availableText, bookedText }) {
   return (
     <div className="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-0.5 overflow-hidden group">
       <div className="h-32 bg-gradient-to-br from-slate-100 to-emerald-50 flex items-center justify-center relative">
         <Tractor className="w-16 h-16 text-emerald-300 group-hover:scale-110 transition-transform duration-300" />
         <div className="absolute top-2 left-2 flex gap-1">
           {available ? (
-            <span className="text-[9px] font-bold px-2 py-0.5 bg-emerald-600 text-white rounded-md">Available</span>
+            <span className="text-[9px] font-bold px-2 py-0.5 bg-emerald-600 text-white rounded-md">{availableText || "Available"}</span>
           ) : (
-            <span className="text-[9px] font-bold px-2 py-0.5 bg-slate-400 text-white rounded-md">Booked</span>
+            <span className="text-[9px] font-bold px-2 py-0.5 bg-slate-400 text-white rounded-md">{bookedText || "Booked"}</span>
           )}
           <span className="text-[9px] font-bold px-2 py-0.5 bg-amber-500 text-white rounded-md">{badge}</span>
         </div>
@@ -232,7 +117,7 @@ function EquipmentHighlightCard({ name, category, rate, rating, reviews, availab
         <div className="flex items-center gap-1 mt-1">
           <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
           <span className="text-xs font-bold text-slate-700">{rating}</span>
-          <span className="text-[10px] text-slate-400">({reviews} reviews)</span>
+          <span className="text-[10px] text-slate-400">({reviews})</span>
         </div>
         <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-100">
           <span className="text-base font-black text-slate-900">{rate}</span>
@@ -240,7 +125,7 @@ function EquipmentHighlightCard({ name, category, rate, rating, reviews, availab
             to="/equipment"
             className="text-[10px] font-bold px-3 py-1.5 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors"
           >
-            Book Now
+            {bookNowText || "Book Now"}
           </Link>
         </div>
       </div>
@@ -251,6 +136,134 @@ function EquipmentHighlightCard({ name, category, rate, rating, reviews, availab
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
 export default function HomePage() {
+  const { t, language } = useLanguageStore();
+
+  const stats = [
+    { value: '12,000+', label: t('statFarmers'), icon: Users, color: 'text-emerald-600', bg: 'bg-emerald-50', border: 'border-emerald-100' },
+    { value: '3,400+', label: t('statEquipment'), icon: Tractor, color: 'text-teal-600', bg: 'bg-teal-50', border: 'border-teal-100' },
+    { value: '₹4.2Cr+', label: t('statSavings'), icon: TrendingUp, color: 'text-amber-600', bg: 'bg-amber-50', border: 'border-amber-100' },
+    { value: '18 States', label: t('statStates'), icon: Globe2, color: 'text-blue-600', bg: 'bg-blue-50', border: 'border-blue-100' },
+  ];
+
+  const features = [
+    {
+      icon: Tractor,
+      title: t('featEquipmentTitle'),
+      description: t('featEquipmentDesc'),
+      link: '/equipment',
+      gradient: 'from-emerald-500 to-teal-500',
+      badge: 'Popular',
+      badgeColor: 'bg-emerald-100 text-emerald-700',
+    },
+    {
+      icon: ShoppingBag,
+      title: t('featMarketplaceTitle'),
+      description: t('featMarketplaceDesc'),
+      link: '/marketplace',
+      gradient: 'from-amber-500 to-orange-500',
+      badge: 'Certified',
+      badgeColor: 'bg-amber-100 text-amber-700',
+    },
+    {
+      icon: BarChart2,
+      title: t('featMandiTitle'),
+      description: t('featMandiDesc'),
+      link: '/mandi',
+      gradient: 'from-blue-500 to-indigo-500',
+      badge: 'Live APMC',
+      badgeColor: 'bg-blue-100 text-blue-700',
+    },
+    {
+      icon: CloudSun,
+      title: t('featWeatherTitle'),
+      description: t('featWeatherDesc'),
+      link: '/weather',
+      gradient: 'from-sky-500 to-cyan-500',
+      badge: 'AI Smart',
+      badgeColor: 'bg-sky-100 text-sky-700',
+    },
+  ];
+
+  const steps = [
+    {
+      step: '01',
+      title: t('step1Title'),
+      description: t('step1Desc'),
+      icon: Users,
+      color: 'bg-emerald-600',
+    },
+    {
+      step: '02',
+      title: t('step2Title'),
+      description: t('step2Desc'),
+      icon: Tractor,
+      color: 'bg-teal-600',
+    },
+    {
+      step: '03',
+      title: t('step3Title'),
+      description: t('step3Desc'),
+      icon: CheckCircle2,
+      color: 'bg-amber-500',
+    },
+    {
+      step: '04',
+      title: t('step4Title'),
+      description: t('step4Desc'),
+      icon: TrendingUp,
+      color: 'bg-blue-600',
+    },
+  ];
+
+  const equipmentHighlights = [
+    { name: 'Mahindra 575 DI', category: 'Tractor (50 HP)', rate: '₹750/hr', rating: 4.9, reviews: 48, available: true, badge: 'Top Rated' },
+    { name: 'John Deere 5310', category: 'Tractor (55 HP)', rate: '₹900/hr', rating: 4.8, reviews: 36, available: true, badge: 'Premium' },
+    { name: 'New Holland TC5.30', category: 'Harvester', rate: '₹2,200/hr', rating: 4.7, reviews: 21, available: false, badge: 'In Demand' },
+    { name: 'Boom Sprayer 3000L', category: 'Sprayer Drone', rate: '₹450/hr', rating: 4.8, reviews: 61, available: true, badge: 'Best Value' },
+  ];
+
+  const testimonials = [
+    {
+      name: 'Rajesh Patel',
+      location: 'Anand, Gujarat',
+      avatar: 'R',
+      avatarColor: 'bg-emerald-600',
+      rating: 5,
+      text: language === 'Hindi'
+        ? 'एग्रीकनेक्ट ने इस सीजन में मेरे ₹80,000 बचाए! मैंने ₹18 लाख की नई मशीन खरीदने के बजाय सिर्फ ₹950/घंटा में कंबाइन हार्वेस्टर किराए पर लिया।'
+        : language === 'Marathi'
+        ? 'अ‍ॅग्रीकनेक्टमुळे या हंगामात माझे ₹८०,००० वाचले! १८ लाख रुपयांचे यंत्र खरेदी करण्याऐवजी फक्त ₹९५०/तास दराने हार्वेस्टर भाड्याने मिळाले.'
+        : 'AgriConnect saved me ₹80,000 this season! I rented a combine harvester for just ₹950/hour instead of buying one for ₹18 lakh.',
+      tag: '🌾 Wheat Farmer',
+    },
+    {
+      name: 'Sunita Devi',
+      location: 'Nashik, Maharashtra',
+      avatar: 'S',
+      avatarColor: 'bg-teal-600',
+      rating: 5,
+      text: language === 'Hindi'
+        ? 'मैंने अपना खाली ट्रैक्टर लिस्ट किया और अब ऑफ-सीजन में हर महीने ₹25,000 अतिरिक्त कमाती हूँ। भुगतान हमेशा समय पर मिलता है।'
+        : language === 'Marathi'
+        ? 'माझा रिकामा ट्रॅक्टर लिस्ट केला आणि आता दरमहा ₹२५,००० अतिरिक्त उत्पन्न मिळते. पेमेंट्स नेहमी सुरक्षित आणि वेळेवर मिळतात.'
+        : 'I listed my idle tractor and now earn ₹25,000 extra per month during off-season. The payment is always on time through escrow.',
+      tag: '🚜 Equipment Owner',
+    },
+    {
+      name: 'Mohan Kumar',
+      location: 'Ludhiana, Punjab',
+      avatar: 'M',
+      avatarColor: 'bg-amber-600',
+      rating: 5,
+      text: language === 'Hindi'
+        ? 'लाइव मंडी भाव फीचर बहुत उपयोगी है। एग्रीकनेक्ट के अलर्ट से मैंने अपना गेहूं ₹1,950 के बजाय ₹2,200/क्विंटल में बेचा।'
+        : language === 'Marathi'
+        ? 'थेट बाजारभाव सुविधेमुळे मला गव्हासाठी प्रति क्विंटल ₹२,२०० भाव मिळाला. यामुळे मोठा नफा झाला!'
+        : 'The live mandi prices feature is a game changer. I waited 3 days based on price alerts and sold at ₹2,200/quintal instead of ₹1,950.',
+      tag: '📈 Grain Trader',
+    },
+  ];
+
   return (
     <div className="bg-slate-50 min-h-screen">
 
@@ -276,16 +289,16 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-100 text-emerald-700 text-xs font-bold uppercase tracking-wider rounded-full mb-3">
-              <Sparkles className="w-3.5 h-3.5" /> Everything for Indian Farmers
+              <Sparkles className="w-3.5 h-3.5" /> {t('featSectionTag')}
             </span>
-            <h2 className="text-3xl font-extrabold text-slate-900">One Platform, Infinite Farm Solutions</h2>
+            <h2 className="text-3xl font-extrabold text-slate-900">{t('featSectionTitle')}</h2>
             <p className="text-sm text-slate-500 mt-2 max-w-xl mx-auto">
-              From machinery rental to mandi prices — AgriConnect is built for the modern Indian farmer.
+              {t('featSectionSubtitle')}
             </p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {features.map((f, i) => (
-              <FeatureCard key={i} {...f} />
+              <FeatureCard key={i} {...f} exploreText={t('viewDetails')} />
             ))}
           </div>
         </div>
@@ -297,21 +310,27 @@ export default function HomePage() {
           <div className="flex items-end justify-between mb-8">
             <div>
               <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-teal-100 text-teal-700 text-xs font-bold uppercase tracking-wider rounded-full mb-2">
-                <Tractor className="w-3.5 h-3.5" /> Top Machinery
+                <Tractor className="w-3.5 h-3.5" /> {t('navEquipment')}
               </span>
-              <h2 className="text-2xl font-extrabold text-slate-900">Popular Equipment Near You</h2>
-              <p className="text-xs text-slate-500 mt-1">Verified machinery with instant booking confirmation</p>
+              <h2 className="text-2xl font-extrabold text-slate-900">{t('heroSlide1Title')}</h2>
+              <p className="text-xs text-slate-500 mt-1">{t('badgeVerifiedDesc')}</p>
             </div>
             <Link
               to="/equipment"
               className="hidden sm:flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-emerald-700 hover:text-emerald-800 border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 rounded-xl transition-colors"
             >
-              View All <ArrowRight className="w-3.5 h-3.5" />
+              {t('viewDetails')} <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {equipmentHighlights.map((eq, i) => (
-              <EquipmentHighlightCard key={i} {...eq} />
+              <EquipmentHighlightCard
+                key={i}
+                {...eq}
+                bookNowText={t('bookNow')}
+                availableText={t('inStock')}
+                bookedText={t('outOfStock')}
+              />
             ))}
           </div>
           <div className="mt-6 sm:hidden">
@@ -319,7 +338,7 @@ export default function HomePage() {
               to="/equipment"
               className="w-full flex items-center justify-center gap-2 py-3 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-colors shadow-md shadow-emerald-600/20"
             >
-              Browse All Equipment <ArrowRight className="w-4 h-4" />
+              {t('heroSlide1Cta1')} <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
         </div>
@@ -332,11 +351,11 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center mb-12">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/10 text-emerald-400 text-xs font-bold uppercase tracking-wider rounded-full mb-3 border border-white/10">
-              <Zap className="w-3.5 h-3.5" /> Simple &amp; Fast
+              <Zap className="w-3.5 h-3.5" /> {t('howItWorksTag')}
             </span>
-            <h2 className="text-3xl font-extrabold">How AgriConnect Works</h2>
+            <h2 className="text-3xl font-extrabold">{t('howItWorksTitle')}</h2>
             <p className="text-sm text-slate-400 mt-2 max-w-lg mx-auto">
-              Get started in minutes. Book machinery or sell produce with just 4 simple steps.
+              {t('howItWorksSubtitle')}
             </p>
           </div>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
@@ -351,9 +370,8 @@ export default function HomePage() {
               className="inline-flex items-center gap-2 px-8 py-3.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm rounded-xl shadow-2xl shadow-emerald-500/25 transition-all hover:scale-105"
             >
               <Sparkles className="w-4 h-4" />
-              Get Started Free — It Takes 2 Minutes
+              {t('getStarted')}
             </Link>
-            <p className="text-xs text-slate-500 mt-3">No credit card required. Aadhaar / PAN KYC only.</p>
           </div>
         </div>
       </section>
@@ -363,14 +381,14 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-100 text-amber-700 text-xs font-bold uppercase tracking-wider rounded-full mb-3">
-              <Star className="w-3.5 h-3.5 fill-amber-500" /> Farmer Stories
+              <Star className="w-3.5 h-3.5 fill-amber-500" /> {t('testimonialsTag')}
             </span>
-            <h2 className="text-2xl font-extrabold text-slate-900">Trusted by 12,000+ Farmers Across India</h2>
-            <p className="text-xs text-slate-500 mt-1">Real stories of savings, earnings and empowerment</p>
+            <h2 className="text-2xl font-extrabold text-slate-900">{t('testimonialsTitle')}</h2>
+            <p className="text-xs text-slate-500 mt-1">{t('testimonialsSubtitle')}</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {testimonials.map((t, i) => (
-              <TestimonialCard key={i} {...t} />
+            {testimonials.map((tItem, i) => (
+              <TestimonialCard key={i} {...tItem} />
             ))}
           </div>
         </div>
@@ -388,13 +406,13 @@ export default function HomePage() {
         </div>
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/20 text-white text-xs font-bold uppercase tracking-wider rounded-full mb-4 border border-white/20">
-            <Wheat className="w-3.5 h-3.5" /> Join the AgriRevolution
+            <Wheat className="w-3.5 h-3.5" /> AgriConnect
           </span>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-white leading-tight">
-            Ready to Transform Your Farm's Future?
+            {t('ctaTitle')}
           </h2>
           <p className="text-emerald-100 text-sm mt-3 max-w-2xl mx-auto leading-relaxed">
-            Join thousands of smart farmers who are already saving costs, earning more, and farming smarter with AgriConnect.
+            {t('ctaSubtitle')}
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-8">
             <Link
@@ -402,19 +420,19 @@ export default function HomePage() {
               id="home-cta-register-btn"
               className="w-full sm:w-auto px-8 py-3.5 bg-white text-emerald-700 font-extrabold text-sm rounded-xl shadow-2xl hover:bg-emerald-50 transition-all hover:scale-105"
             >
-              Register as a Farmer
+              {t('ctaRegisterFarmer')}
             </Link>
             <Link
-              to="/equipment"
+              to="/owner/register"
               id="home-cta-equipment-btn"
               className="w-full sm:w-auto px-8 py-3.5 bg-emerald-800/50 border border-white/30 text-white font-bold text-sm rounded-xl backdrop-blur-sm hover:bg-emerald-800/70 transition-all"
             >
-              Browse Equipment →
+              {t('ctaRegisterOwner')} →
             </Link>
           </div>
           <div className="mt-6 flex items-center justify-center gap-2 text-emerald-200 text-xs">
             <PhoneCall className="w-3.5 h-3.5" />
-            <span>Farmer Helpline (Toll-Free): <strong className="text-white">1800-3000-2434</strong> · Available 24/7</span>
+            <span>{t('helpline')} ({t('tollFree')}): <strong className="text-white">1800-3000-2434</strong> · 24/7</span>
           </div>
         </div>
       </section>

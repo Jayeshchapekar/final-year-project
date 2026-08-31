@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { mandiApi } from '../../api/mandiApi';
 import { formatCurrency, formatDate } from '../../utils/formatters';
+import { useLanguageStore } from '../../context/useLanguageStore';
 import { toast } from 'react-hot-toast';
 import {
   TrendingUp, Calculator, Search, MapPin, Navigation, ArrowRight,
@@ -16,6 +17,7 @@ const COMMON_DISTRICTS = [
 ];
 
 export default function MandiPage() {
+  const { t } = useLanguageStore();
   const [activeTab, setActiveTab] = useState('arbitrage'); // 'arbitrage' | 'rates'
   const [commodities, setCommodities] = useState([]);
   const [states, setStates] = useState([]);
@@ -161,11 +163,10 @@ export default function MandiPage() {
                 <BarChart3 className="w-3.5 h-3.5" /> Market Price Intelligence
               </span>
               <h1 className="text-2xl sm:text-4xl font-extrabold leading-tight">
-                APMC Mandi Price Arbitrage<br />
-                <span className="text-emerald-400">&amp; Profit Maximizer</span>
+                {t('mandiTitle') || "APMC Mandi Price Arbitrage & Profit Maximizer"}
               </h1>
               <p className="text-slate-400 text-sm mt-2 max-w-xl">
-                Compare APMC market rates across regions, calculate transport logistics costs, and sell your produce where you make the highest net profit.
+                {t('mandiSubtitle') || "Compare APMC market rates across regions, calculate transport logistics costs, and sell your produce where you make the highest net profit."}
               </p>
             </div>
 
@@ -196,7 +197,7 @@ export default function MandiPage() {
                   : 'text-slate-400 hover:text-white hover:bg-white/5'
               }`}
             >
-              <Calculator className="w-4 h-4" /> Profit Arbitrage Calculator
+              <Calculator className="w-4 h-4" /> {t('tabArbitrage') || "Profit Arbitrage Calculator"}
             </button>
             <button
               onClick={() => setActiveTab('rates')}
@@ -206,7 +207,7 @@ export default function MandiPage() {
                   : 'text-slate-400 hover:text-white hover:bg-white/5'
               }`}
             >
-              <TrendingUp className="w-4 h-4" /> Live Mandi Rates Explorer
+              <TrendingUp className="w-4 h-4" /> {t('tabLiveRates') || "Live Mandi Rates Explorer"}
             </button>
           </div>
         </div>
@@ -225,13 +226,13 @@ export default function MandiPage() {
               <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm">
                 <div className="flex items-center gap-2 mb-4 pb-3 border-b border-slate-100">
                   <Calculator className="w-5 h-5 text-emerald-600" />
-                  <h2 className="text-sm font-extrabold text-slate-900">Arbitrage Parameters</h2>
+                  <h2 className="text-sm font-extrabold text-slate-900">{t('calcFormHeading') || "Arbitrage Parameters"}</h2>
                 </div>
 
                 <form onSubmit={handleCalcSubmit} className="space-y-4">
                   {/* Commodity */}
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">Crop / Commodity</label>
+                    <label className="block text-xs font-bold text-slate-700 mb-1.5">{t('selectCommodity') || "Crop / Commodity"}</label>
                     <select
                       value={calcForm.commodity}
                       onChange={(e) => setCalcForm((p) => ({ ...p, commodity: e.target.value }))}
@@ -249,7 +250,7 @@ export default function MandiPage() {
                   {/* Quantity */}
                   <div>
                     <div className="flex justify-between items-center mb-1.5">
-                      <label className="text-xs font-bold text-slate-700">Harvest Quantity</label>
+                      <label className="text-xs font-bold text-slate-700">{t('quantityQuintals') || "Harvest Quantity"}</label>
                       <span className="text-[10px] text-slate-400">1 Quintal = 100 kg</span>
                     </div>
                     <div className="relative">
@@ -268,7 +269,7 @@ export default function MandiPage() {
                   {/* Location */}
                   <div>
                     <div className="flex justify-between items-center mb-1.5">
-                      <label className="text-xs font-bold text-slate-700">Your Location / Farm</label>
+                      <label className="text-xs font-bold text-slate-700">{t('yourDistrict') || "Your Location / Farm"}</label>
                       <button
                         type="button"
                         onClick={handleGetLocation}
@@ -276,7 +277,7 @@ export default function MandiPage() {
                         className="text-[10px] text-emerald-600 font-extrabold hover:underline flex items-center gap-1"
                       >
                         <Navigation className="w-3 h-3" />
-                        {usingGps ? 'Locating...' : 'Use GPS'}
+                        {usingGps ? (t('locatingGps') || 'Locating...') : (t('useGpsLocation') || 'Use GPS')}
                       </button>
                     </div>
 
@@ -313,7 +314,7 @@ export default function MandiPage() {
                     >
                       <span className="flex items-center gap-1.5">
                         <Sliders className="w-3.5 h-3.5 text-emerald-600" />
-                        Logistics &amp; Transport Cost
+                        {t('advancedParams') || "Logistics & Transport Cost"}
                       </span>
                       {showAdvanced ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                     </button>
@@ -322,7 +323,7 @@ export default function MandiPage() {
                       <div className="p-3.5 space-y-3 border-t border-slate-100 text-xs">
                         <div>
                           <div className="flex justify-between text-[11px] mb-1">
-                            <span className="text-slate-600 font-medium">Search Radius</span>
+                            <span className="text-slate-600 font-medium">{t('maxSearchRadius') || "Search Radius"}</span>
                             <span className="font-extrabold text-slate-800">{calcForm.max_radius_km} km</span>
                           </div>
                           <input
@@ -338,7 +339,7 @@ export default function MandiPage() {
 
                         <div>
                           <div className="flex justify-between text-[11px] mb-1">
-                            <span className="text-slate-600 font-medium">Transport Rate (₹/km roundtrip)</span>
+                            <span className="text-slate-600 font-medium">{t('transportCostPerKm') || "Transport Rate"} (₹/km roundtrip)</span>
                             <span className="font-extrabold text-slate-800">₹{calcForm.transport_cost_per_km}/km</span>
                           </div>
                           <input
@@ -352,7 +353,7 @@ export default function MandiPage() {
 
                         <div>
                           <div className="flex justify-between text-[11px] mb-1">
-                            <span className="text-slate-600 font-medium">Mandi Cess / Tax</span>
+                            <span className="text-slate-600 font-medium">{t('mandiCessPercent') || "Mandi Cess / Tax"}</span>
                             <span className="font-extrabold text-slate-800">{calcForm.mandi_cess_percent}%</span>
                           </div>
                           <input
@@ -374,7 +375,7 @@ export default function MandiPage() {
                     className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-extrabold text-xs rounded-2xl shadow-lg shadow-emerald-600/25 transition-all flex items-center justify-center gap-2 hover:scale-[1.01]"
                   >
                     {calculating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-                    {calculating ? 'Analyzing Mandis...' : 'Maximize My Profit'}
+                    {calculating ? (t('calculatingArbitrage') || 'Analyzing Mandis...') : (t('btnCalculateArbitrage') || 'Maximize My Profit')}
                   </button>
                 </form>
               </div>
@@ -402,7 +403,7 @@ export default function MandiPage() {
                             <Sparkles className="w-3.5 h-3.5" /> Profit Optimization Found
                           </span>
                           <h3 className="text-xl sm:text-2xl font-black">
-                            Earn +{formatCurrency(arbitrageResult.extra_profit_gain)} Extra Net Profit!
+                            {t('extraProfitBadge') ? `${t('extraProfitBadge')}: +${formatCurrency(arbitrageResult.extra_profit_gain)}` : `Earn +${formatCurrency(arbitrageResult.extra_profit_gain)} Extra Net Profit!`}
                           </h3>
                           <p className="text-emerald-100 text-xs mt-1 max-w-lg leading-relaxed">
                             Selling at <strong>{arbitrageResult.best_option.mandi_name}</strong> yields higher returns even after factoring in an additional {Math.round(arbitrageResult.best_option.distance_km - (arbitrageResult.nearest_option?.distance_km || 0))} km of transport.
@@ -425,7 +426,7 @@ export default function MandiPage() {
                     {arbitrageResult.best_option && (
                       <div className="bg-white rounded-3xl border-2 border-emerald-500 p-5 shadow-sm relative overflow-hidden">
                         <div className="absolute top-0 right-0 bg-emerald-500 text-white text-[10px] font-extrabold uppercase px-3 py-1 rounded-bl-xl tracking-wider">
-                          🏆 Best Net Profit
+                          {t('recommendedMandi') || "🏆 Best Net Profit"}
                         </div>
 
                         <p className="text-xs font-bold text-emerald-600 uppercase tracking-wider">Top Choice</p>
@@ -438,13 +439,13 @@ export default function MandiPage() {
 
                         <div className="grid grid-cols-2 gap-2 mt-4 pt-4 border-t border-slate-100">
                           <div>
-                            <p className="text-[10px] text-slate-400 uppercase font-bold">Modal Price</p>
+                            <p className="text-[10px] text-slate-400 uppercase font-bold">{t('modalPrice') || "Modal Price"}</p>
                             <p className="text-sm font-extrabold text-slate-800">
                               {formatCurrency(arbitrageResult.best_option.modal_price_per_quintal)}/Q
                             </p>
                           </div>
                           <div>
-                            <p className="text-[10px] text-slate-400 uppercase font-bold">Transport Cost</p>
+                            <p className="text-[10px] text-slate-400 uppercase font-bold">{t('freightCost') || "Transport Cost"}</p>
                             <p className="text-sm font-bold text-red-500">
                               -{formatCurrency(arbitrageResult.best_option.transport_cost)}
                             </p>
@@ -452,7 +453,7 @@ export default function MandiPage() {
                         </div>
 
                         <div className="mt-3 p-3 bg-emerald-50 rounded-2xl flex items-center justify-between border border-emerald-100">
-                          <span className="text-xs font-extrabold text-emerald-900">Estimated Net Profit</span>
+                          <span className="text-xs font-extrabold text-emerald-900">{t('netEarnings') || "Estimated Net Profit"}</span>
                           <span className="text-base font-black text-emerald-700">
                             {formatCurrency(arbitrageResult.best_option.net_profit)}
                           </span>
@@ -466,7 +467,7 @@ export default function MandiPage() {
                         <div className="flex items-center justify-between">
                           <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Local Option</p>
                           <span className="text-[10px] bg-slate-100 text-slate-600 font-bold px-2 py-0.5 rounded-md">
-                            📍 Nearest Market
+                            {t('nearestMandi') || "📍 Nearest Market"}
                           </span>
                         </div>
 
@@ -479,13 +480,13 @@ export default function MandiPage() {
 
                         <div className="grid grid-cols-2 gap-2 mt-4 pt-4 border-t border-slate-100">
                           <div>
-                            <p className="text-[10px] text-slate-400 uppercase font-bold">Modal Price</p>
+                            <p className="text-[10px] text-slate-400 uppercase font-bold">{t('modalPrice') || "Modal Price"}</p>
                             <p className="text-sm font-extrabold text-slate-800">
                               {formatCurrency(arbitrageResult.nearest_option.modal_price_per_quintal)}/Q
                             </p>
                           </div>
                           <div>
-                            <p className="text-[10px] text-slate-400 uppercase font-bold">Transport Cost</p>
+                            <p className="text-[10px] text-slate-400 uppercase font-bold">{t('freightCost') || "Transport Cost"}</p>
                             <p className="text-sm font-bold text-red-500">
                               -{formatCurrency(arbitrageResult.nearest_option.transport_cost)}
                             </p>
@@ -493,7 +494,7 @@ export default function MandiPage() {
                         </div>
 
                         <div className="mt-3 p-3 bg-slate-100 rounded-2xl flex items-center justify-between">
-                          <span className="text-xs font-bold text-slate-700">Estimated Net Profit</span>
+                          <span className="text-xs font-bold text-slate-700">{t('netEarnings') || "Estimated Net Profit"}</span>
                           <span className="text-base font-black text-slate-900">
                             {formatCurrency(arbitrageResult.nearest_option.net_profit)}
                           </span>
@@ -506,7 +507,7 @@ export default function MandiPage() {
                   <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
                     <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between flex-wrap gap-2">
                       <div>
-                        <h3 className="text-sm font-extrabold text-slate-900">Candidate Mandis Ranked by Net Profit</h3>
+                        <h3 className="text-sm font-extrabold text-slate-900">{t('compareMandis') || "Candidate Mandis Ranked by Net Profit"}</h3>
                         <p className="text-[11px] text-slate-400 mt-0.5">
                           Evaluated {arbitrageResult.candidate_mandis_count} APMC markets within {calcForm.max_radius_km} km
                         </p>
@@ -521,11 +522,11 @@ export default function MandiPage() {
                         <thead className="bg-slate-50 text-slate-500 font-extrabold border-b border-slate-100">
                           <tr>
                             <th className="px-4 py-3">Rank &amp; Mandi</th>
-                            <th className="px-4 py-3">Distance</th>
-                            <th className="px-4 py-3">Modal Rate</th>
-                            <th className="px-4 py-3">Gross Revenue</th>
-                            <th className="px-4 py-3">Transport</th>
-                            <th className="px-4 py-3 text-right">Net Profit</th>
+                            <th className="px-4 py-3">{t('distanceKm') || "Distance"}</th>
+                            <th className="px-4 py-3">{t('modalPrice') || "Modal Rate"}</th>
+                            <th className="px-4 py-3">{t('grossRevenue') || "Gross Revenue"}</th>
+                            <th className="px-4 py-3">{t('freightCost') || "Transport"}</th>
+                            <th className="px-4 py-3 text-right">{t('netEarnings') || "Net Profit"}</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
@@ -614,7 +615,7 @@ export default function MandiPage() {
                   <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
                   <input
                     type="text"
-                    placeholder="Search market / district..."
+                    placeholder={t('liveMandiSearch') || "Search market / district..."}
                     value={ratesSearchQ}
                     onChange={(e) => setRatesSearchQ(e.target.value)}
                     className="pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
@@ -672,7 +673,7 @@ export default function MandiPage() {
                     <div className="mt-5 pt-4 border-t border-slate-100">
                       <div className="flex items-baseline justify-between">
                         <div>
-                          <p className="text-[10px] text-slate-400 uppercase font-bold">Modal Price</p>
+                          <p className="text-[10px] text-slate-400 uppercase font-bold">{t('modalPrice') || "Modal Price"}</p>
                           <p className="text-xl font-black text-slate-900">
                             {formatCurrency(price.modal_price)}
                             <span className="text-xs font-normal text-slate-400">/Quintal</span>
@@ -680,8 +681,8 @@ export default function MandiPage() {
                         </div>
 
                         <div className="text-right text-[11px] text-slate-500 font-semibold">
-                          <p>Min: <span className="font-bold text-slate-700">{formatCurrency(price.min_price)}</span></p>
-                          <p>Max: <span className="font-bold text-slate-700">{formatCurrency(price.max_price)}</span></p>
+                          <p>{t('minPrice') || "Min"}: <span className="font-bold text-slate-700">{formatCurrency(price.min_price)}</span></p>
+                          <p>{t('maxPrice') || "Max"}: <span className="font-bold text-slate-700">{formatCurrency(price.max_price)}</span></p>
                         </div>
                       </div>
                     </div>

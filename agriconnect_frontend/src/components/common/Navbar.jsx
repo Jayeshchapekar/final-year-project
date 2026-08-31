@@ -5,7 +5,7 @@ import { useCartStore } from '../../context/useCartStore';
 import { useLanguageStore } from '../../context/useLanguageStore';
 import CartDrawer from '../marketplace/CartDrawer';
 import NotificationsDrawer from './NotificationsDrawer';
-import { Tractor, User, LogOut, ShoppingBag, CloudSun, Calendar, Phone, Search, Globe, ChevronDown, PackageCheck, LayoutDashboard, CalendarCheck, Settings, ShoppingCart, Tag, Package, MessageSquare, TrendingUp, Shield, CreditCard, Star } from 'lucide-react';
+import { Tractor, User, LogOut, ShoppingBag, CloudSun, Calendar, Phone, Search, Globe, ChevronDown, PackageCheck, LayoutDashboard, CalendarCheck, Settings, ShoppingCart, Tag, Package, MessageSquare, TrendingUp, Shield, CreditCard, Star, Menu, X } from 'lucide-react';
 
 export default function Navbar() {
   const { user, isAuthenticated, logout, hasRole } = useAuthStore();
@@ -14,6 +14,7 @@ export default function Navbar() {
   const [trackPhone, setTrackPhone] = useState('');
   const [ownerMenuOpen, setOwnerMenuOpen] = useState(false);
   const [sellerMenuOpen, setSellerMenuOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
   const isOwner  = hasRole('EQUIPMENT_OWNER');
   const isSeller = hasRole('SELLER');
@@ -21,6 +22,7 @@ export default function Navbar() {
 
   const handleLogout = () => {
     logout();
+    setMobileMenuOpen(false);
     navigate('/login');
   };
 
@@ -63,8 +65,17 @@ export default function Navbar() {
       </div>
 
       {/* Main Navbar Header */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
         
+        {/* Mobile Hamburger Button */}
+        <button
+          onClick={() => setMobileMenuOpen(o => !o)}
+          className="md:hidden p-2 text-slate-600 hover:text-emerald-600 hover:bg-slate-100 rounded-xl transition-colors"
+          aria-label="Toggle navigation menu"
+        >
+          {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+        </button>
+
         {/* Brand Logo */}
         <Link to="/" className="flex items-center gap-2.5 shrink-0 group">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white shadow-md shadow-emerald-500/20 group-hover:scale-105 transition-transform">
@@ -92,7 +103,7 @@ export default function Navbar() {
           </div>
         </div>
 
-        {/* Navigation Links */}
+        {/* Navigation Links (Desktop) */}
         <nav className="hidden md:flex items-center gap-5 text-xs font-semibold text-slate-700">
           <Link to="/equipment" className="hover:text-emerald-600 flex items-center gap-1 transition-colors">
             <Tractor className="w-4 h-4 text-emerald-500" />
@@ -126,14 +137,14 @@ export default function Navbar() {
         </nav>
 
         {/* Auth / Profile Controls */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           {isAuthenticated ? (
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 sm:gap-3">
 
               {/* My Dashboard — visible for all authenticated users */}
               <Link
                 to="/dashboard"
-                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg border border-emerald-200 transition-colors"
+                className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg border border-emerald-200 transition-colors"
                 title={t('myDashboard')}
               >
                 <LayoutDashboard className="w-3.5 h-3.5" />
@@ -142,7 +153,7 @@ export default function Navbar() {
 
               {/* Owner Portal Dropdown — only for equipment owners */}
               {isOwner && (
-                <div className="relative">
+                <div className="relative hidden md:block">
                   <button
                     onClick={() => setOwnerMenuOpen(o => !o)}
                     onBlur={() => setTimeout(() => setOwnerMenuOpen(false), 150)}
@@ -179,7 +190,7 @@ export default function Navbar() {
 
               {/* Seller Portal Dropdown */}
               {isSeller && (
-                <div className="relative">
+                <div className="relative hidden md:block">
                   <button
                     onClick={() => setSellerMenuOpen(o => !o)}
                     onBlur={() => setTimeout(() => setSellerMenuOpen(false), 150)}
@@ -206,7 +217,7 @@ export default function Navbar() {
               {isAdmin && (
                 <Link
                   to="/admin/dashboard"
-                  className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg border border-indigo-200 transition-colors"
+                  className="hidden md:flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg border border-indigo-200 transition-colors"
                   title={t('adminPanel')}
                 >
                   <Shield className="w-3.5 h-3.5" />
@@ -233,7 +244,7 @@ export default function Navbar() {
 
               <Link
                 to="/chat"
-                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 hover:text-emerald-700 rounded-lg border border-slate-200 transition-colors"
+                className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 hover:text-emerald-700 rounded-lg border border-slate-200 transition-colors"
                 title={t('directMessages')}
               >
                 <MessageSquare className="w-3.5 h-3.5 text-emerald-600" />
@@ -242,30 +253,12 @@ export default function Navbar() {
 
               <Link
                 to="/my-bookings"
-                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg border border-emerald-200 transition-colors"
+                className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg border border-emerald-200 transition-colors"
               >
                 <Calendar className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">{t('myBookings')}</span>
               </Link>
 
-              <Link
-                to="/payments"
-                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 hover:text-emerald-700 rounded-lg border border-slate-200 transition-colors"
-                title={t('paymentsInvoices')}
-              >
-                <CreditCard className="w-3.5 h-3.5 text-emerald-600" />
-                <span className="hidden md:inline">{t('paymentsInvoices')}</span>
-              </Link>
-
-              <Link
-                to="/my-reviews"
-                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 hover:text-amber-700 rounded-lg border border-slate-200 transition-colors"
-                title={t('myReviews')}
-              >
-                <Star className="w-3.5 h-3.5 text-amber-500" />
-                <span className="hidden md:inline">{t('myReviews')}</span>
-              </Link>
-              
               <div className="flex items-center gap-2 pl-2 border-l border-slate-200">
                 <Link
                   to="/profile"
@@ -293,7 +286,7 @@ export default function Navbar() {
               </Link>
               <Link
                 to="/register"
-                className="px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-md shadow-emerald-600/20 transition-all hover:shadow-lg"
+                className="px-3 sm:px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-md shadow-emerald-600/20 transition-all hover:shadow-lg"
               >
                 {t('getStarted')}
               </Link>
@@ -302,8 +295,151 @@ export default function Navbar() {
         </div>
 
       </div>
+
+      {/* Responsive Mobile Drawer */}
+      {mobileMenuOpen && (
+        <div className="md:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-6 space-y-4 shadow-xl animate-in slide-in-from-top duration-200">
+          {/* Mobile Language Selector */}
+          <div className="flex items-center justify-between py-2 border-b border-slate-100">
+            <span className="text-xs font-medium text-slate-500 flex items-center gap-1.5">
+              <Globe className="w-3.5 h-3.5 text-emerald-600" /> Language:
+            </span>
+            <select
+              value={language}
+              onChange={(e) => setLanguage(e.target.value)}
+              className="bg-slate-100 text-slate-800 text-xs border border-slate-200 rounded px-2.5 py-1 focus:outline-none focus:ring-1 focus:ring-emerald-500 font-semibold"
+            >
+              <option value="English">English</option>
+              <option value="Hindi">हिंदी (Hindi)</option>
+              <option value="Marathi">मराठी (Marathi)</option>
+              <option value="Kannada">ಕನ್ನಡ (Kannada)</option>
+            </select>
+          </div>
+
+          {/* Navigation Grid for Mobile */}
+          <div className="grid grid-cols-2 gap-2 text-xs font-semibold text-slate-700">
+            <Link
+              to="/equipment"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 hover:bg-emerald-50 hover:text-emerald-700 transition-colors"
+            >
+              <Tractor className="w-4 h-4 text-emerald-600" />
+              {t('navEquipment')}
+            </Link>
+            <Link
+              to="/marketplace"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 hover:bg-emerald-50 hover:text-emerald-700 transition-colors"
+            >
+              <ShoppingBag className="w-4 h-4 text-emerald-600" />
+              {t('navMarketplace')}
+            </Link>
+            <Link
+              to="/crop-doctor"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 hover:bg-emerald-50 hover:text-emerald-700 transition-colors"
+            >
+              <span>🌿</span>
+              {t('navCropDoctor')}
+            </Link>
+            <Link
+              to="/crop-calendar"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 hover:bg-emerald-50 hover:text-emerald-700 transition-colors"
+            >
+              <CalendarCheck className="w-4 h-4 text-emerald-600" />
+              {t('navCropCalendar')}
+            </Link>
+            <Link
+              to="/mandi"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 hover:bg-emerald-50 hover:text-emerald-700 transition-colors"
+            >
+              <TrendingUp className="w-4 h-4 text-emerald-600" />
+              {t('navMandi')}
+            </Link>
+            <Link
+              to="/weather"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 hover:bg-emerald-50 hover:text-emerald-700 transition-colors"
+            >
+              <CloudSun className="w-4 h-4 text-emerald-600" />
+              {t('navWeather')}
+            </Link>
+          </div>
+
+          {/* User Links on Mobile */}
+          {isAuthenticated && (
+            <div className="pt-2 border-t border-slate-100 space-y-1.5 text-xs font-semibold text-slate-700">
+              <Link
+                to="/dashboard"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center gap-2 p-2 rounded-lg hover:bg-emerald-50 text-emerald-700"
+              >
+                <LayoutDashboard className="w-4 h-4" /> {t('myDashboard')}
+              </Link>
+              <Link
+                to="/my-bookings"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-50"
+              >
+                <Calendar className="w-4 h-4 text-emerald-600" /> {t('myBookings')}
+              </Link>
+              <Link
+                to="/chat"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-50"
+              >
+                <MessageSquare className="w-4 h-4 text-emerald-600" /> {t('directMessages')}
+              </Link>
+              <Link
+                to="/payments"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-50"
+              >
+                <CreditCard className="w-4 h-4 text-emerald-600" /> {t('paymentsInvoices')}
+              </Link>
+              <Link
+                to="/my-reviews"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-50"
+              >
+                <Star className="w-4 h-4 text-amber-500" /> {t('myReviews')}
+              </Link>
+              {isOwner && (
+                <Link
+                  to="/owner/dashboard"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center gap-2 p-2 rounded-lg bg-violet-50 text-violet-700"
+                >
+                  <Tractor className="w-4 h-4" /> {t('ownerPortal')}
+                </Link>
+              )}
+              {isSeller && (
+                <Link
+                  to="/seller/products"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center gap-2 p-2 rounded-lg bg-orange-50 text-orange-700"
+                >
+                  <Tag className="w-4 h-4" /> {t('sellerPortal')}
+                </Link>
+              )}
+              {isAdmin && (
+                <Link
+                  to="/admin/dashboard"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center gap-2 p-2 rounded-lg bg-indigo-50 text-indigo-700"
+                >
+                  <Shield className="w-4 h-4" /> {t('adminPanel')}
+                </Link>
+              )}
+            </div>
+          )}
+        </div>
+      )}
     </header>
     <CartDrawer />
     </>
   );
 }
+

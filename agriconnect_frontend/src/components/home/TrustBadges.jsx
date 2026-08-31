@@ -9,24 +9,25 @@ export default function TrustBadges() {
     {
       icon: ShieldCheck,
       title: t('badgeEscrowSafety'),
-      description: 'Payments locked safely until equipment work or product delivery is fulfilled.',
+      description: t('badgeEscrowDesc'),
     },
     {
       icon: Truck,
-      title: 'Hyper-Local Delivery & Rental',
-      description: 'On-demand equipment dispatch and direct farm gate crop pickup.',
+      title: t('badgeDeliveryTitle'),
+      description: t('badgeDeliveryDesc'),
     },
     {
       icon: CheckCircle2,
       title: t('badgeVerifiedOwners'),
-      description: 'Strict KYC document inspection and machinery condition checks.',
+      description: t('badgeVerifiedDesc'),
     },
     {
       icon: Headphones,
       title: t('badgeFastSupport'),
-      description: 'Toll-free helpline (1800-3000-2434) for instant booking and order help.',
+      description: t('badgeSupportDesc'),
     },
   ];
+
   return (
     <section className="py-10 bg-slate-50 border-t border-b border-slate-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

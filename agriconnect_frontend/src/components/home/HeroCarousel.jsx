@@ -1,55 +1,58 @@
 import React, { useState, useEffect } from 'react';
 import { Tractor, ChevronLeft, ChevronRight, PhoneCall, ShieldCheck, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
-
-const slides = [
-  {
-    id: 1,
-    badge: '🚜 Shared Machinery Economy',
-    title: 'Rent Machinery On-Demand at Low Hourly & Acre Rates',
-    description: 'Save up to 70% operational cost by renting tractors, combine harvesters, and sprayers directly from nearby farm owners.',
-    ctaText: 'Browse Available Machinery',
-    ctaLink: '/equipment',
-    secondaryCta: 'List Your Equipment',
-    secondaryLink: '/owner/register',
-    bgGradient: 'from-emerald-900 via-teal-900 to-slate-900',
-    accentColor: 'emerald',
-  },
-  {
-    id: 2,
-    badge: '📈 APMC Mandi Rates & Weather Advisory',
-    title: 'Real-Time Commodity Prices & Hyper-Local Sowing Alerts',
-    description: 'Get live daily mandi rates across all state markets and 7-day sowing weather forecasts to maximize crop profits.',
-    ctaText: 'Check Mandi Prices',
-    ctaLink: '/mandi',
-    secondaryCta: 'View Weather Forecast',
-    secondaryLink: '/weather',
-    bgGradient: 'from-amber-950 via-emerald-950 to-slate-900',
-    accentColor: 'amber',
-  },
-  {
-    id: 3,
-    badge: '🛒 Direct Buyer-Seller Agri-Marketplace',
-    title: 'Buy & Sell Crops, Seeds & Fertilizers Directly',
-    description: 'Eliminate middlemen fees. Trade certified seeds, organic fertilizers, and fresh farm harvests with escrow payout protection.',
-    ctaText: 'Explore Marketplace',
-    ctaLink: '/marketplace',
-    secondaryCta: 'Sell Produce',
-    secondaryLink: '/seller/register',
-    bgGradient: 'from-blue-950 via-teal-950 to-slate-900',
-    accentColor: 'blue',
-  },
-];
+import { useLanguageStore } from '../../context/useLanguageStore';
 
 export default function HeroCarousel() {
+  const { t } = useLanguageStore();
   const [currentSlide, setCurrentSlide] = useState(0);
+
+  const slides = [
+    {
+      id: 1,
+      badge: t('heroSlide1Badge'),
+      title: t('heroSlide1Title'),
+      description: t('heroSlide1Desc'),
+      ctaText: t('heroSlide1Cta1'),
+      ctaLink: '/equipment',
+      secondaryCta: t('heroSlide1Cta2'),
+      secondaryLink: '/owner/register',
+      bgGradient: 'from-emerald-900 via-teal-900 to-slate-900',
+      accentColor: 'emerald',
+    },
+    {
+      id: 2,
+      badge: t('heroSlide2Badge'),
+      title: t('heroSlide2Title'),
+      description: t('heroSlide2Desc'),
+      ctaText: t('heroSlide2Cta1'),
+      ctaLink: '/mandi',
+      secondaryCta: t('heroSlide2Cta2'),
+      secondaryLink: '/weather',
+      bgGradient: 'from-amber-950 via-emerald-950 to-slate-900',
+      accentColor: 'amber',
+    },
+    {
+      id: 3,
+      badge: t('heroSlide3Badge'),
+      title: t('heroSlide3Title'),
+      description: t('heroSlide3Desc'),
+      ctaText: t('heroSlide3Cta1'),
+      ctaLink: '/marketplace',
+      secondaryCta: t('heroSlide3Cta2'),
+      secondaryLink: '/seller/register',
+      bgGradient: 'from-blue-950 via-teal-950 to-slate-900',
+      accentColor: 'blue',
+    },
+  ];
 
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % slides.length);
     }, 6000);
     return () => clearInterval(timer);
-  }, []);
+  }, [slides.length]);
+
 
   const slide = slides[currentSlide];
 
@@ -94,11 +97,11 @@ export default function HeroCarousel() {
               <div className="flex items-center gap-6 pt-4 text-xs text-slate-400 border-t border-white/10 mt-6">
                 <div className="flex items-center gap-1.5">
                   <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                  <span>100% Escrow Protected</span>
+                  <span>{t('escrowProtected')}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <PhoneCall className="w-4 h-4 text-amber-400" />
-                  <span>Missed Call Support: <strong>1800-3000-2434</strong></span>
+                  <span>{t('missedCallSupport')}: <strong>1800-3000-2434</strong></span>
                 </div>
               </div>
             </div>
@@ -109,15 +112,16 @@ export default function HeroCarousel() {
                 <div className="w-20 h-20 bg-gradient-to-tr from-emerald-500 to-teal-400 rounded-2xl mx-auto flex items-center justify-center text-slate-950 shadow-lg shadow-emerald-500/30 mb-4">
                   <Tractor className="w-10 h-10" />
                 </div>
-                <h3 className="text-lg font-bold text-white">AgriConnect Assurance</h3>
+                <h3 className="text-lg font-bold text-white">{t('assuranceTitle')}</h3>
                 <p className="text-slate-400 text-xs mt-1">
-                  Verified owner documents, double-booking prevention, and instant booking confirmation.
+                  {t('assuranceDesc')}
                 </p>
                 <div className="mt-4 py-2 px-3 bg-emerald-950/80 rounded-xl border border-emerald-500/30 text-emerald-400 font-bold text-xs">
-                  ⚡ Sub-100ms Booking Confirmation
+                  {t('assuranceBadge')}
                 </div>
               </div>
             </div>
+
 
           </div>
         </div>

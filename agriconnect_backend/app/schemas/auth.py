@@ -41,10 +41,24 @@ class RegisterRequest(BaseModel):
 class SendOTPRequest(BaseModel):
     phone: str
 
+    @field_validator("phone")
+    @classmethod
+    def validate_phone(cls, v):
+        if not re.match(r"^\+?[0-9]{10,15}$", v):
+            raise ValueError("Enter a valid phone number (10-15 digits)")
+        return v
+
 
 class VerifyOTPRequest(BaseModel):
     phone: str
     otp: str
+
+    @field_validator("phone")
+    @classmethod
+    def validate_phone(cls, v):
+        if not re.match(r"^\+?[0-9]{10,15}$", v):
+            raise ValueError("Enter a valid phone number (10-15 digits)")
+        return v
 
 
 # ── login ─────────────────────────────────────────────────────────────────────
@@ -53,6 +67,14 @@ class LoginRequest(BaseModel):
     """OTP-based login."""
     phone: str
     otp: str
+
+    @field_validator("phone")
+    @classmethod
+    def validate_phone(cls, v):
+        if not re.match(r"^\+?[0-9]{10,15}$", v):
+            raise ValueError("Enter a valid phone number (10-15 digits)")
+        return v
+
 
 
 class PasswordLoginRequest(BaseModel):
