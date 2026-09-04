@@ -5,7 +5,7 @@ import { useCartStore } from '../../context/useCartStore';
 import { useLanguageStore } from '../../context/useLanguageStore';
 import CartDrawer from '../marketplace/CartDrawer';
 import NotificationsDrawer from './NotificationsDrawer';
-import { Tractor, User, LogOut, ShoppingBag, CloudSun, Calendar, Phone, Search, Globe, ChevronDown, PackageCheck, LayoutDashboard, CalendarCheck, Settings, ShoppingCart, Tag, Package, MessageSquare, TrendingUp, Shield, CreditCard, Star, Menu, X } from 'lucide-react';
+import { Tractor, User, LogOut, ShoppingBag, CloudSun, Calendar, Phone, Search, Globe, ChevronDown, PackageCheck, LayoutDashboard, CalendarCheck, Settings, ShoppingCart, Tag, Package, MessageSquare, TrendingUp, Shield, CreditCard, Star, Menu, X, Bot } from 'lucide-react';
 
 export default function Navbar() {
   const { user, isAuthenticated, logout, hasRole } = useAuthStore();
@@ -134,6 +134,17 @@ export default function Navbar() {
             <CloudSun className="w-4 h-4 text-emerald-500" />
             {t('navWeather')}
           </Link>
+          <button
+            onClick={() => {
+              const btn = document.getElementById('agribot-launcher-btn');
+              if (btn) btn.click();
+            }}
+            className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 rounded-lg border border-teal-200 transition-colors cursor-pointer"
+            title="Open AgriBot Assistant"
+          >
+            <Bot className="w-3.5 h-3.5 text-teal-600" />
+            <span>AgriBot</span>
+          </button>
         </nav>
 
         {/* Auth / Profile Controls */}
@@ -366,6 +377,17 @@ export default function Navbar() {
               <CloudSun className="w-4 h-4 text-emerald-600" />
               {t('navWeather')}
             </Link>
+            <button
+              onClick={() => {
+                setMobileMenuOpen(false);
+                const btn = document.getElementById('agribot-launcher-btn');
+                if (btn) btn.click();
+              }}
+              className="flex items-center gap-2 p-2.5 rounded-xl bg-teal-50 text-teal-800 font-semibold transition-colors cursor-pointer w-full text-left"
+            >
+              <Bot className="w-4 h-4 text-teal-600" />
+              <span>AgriBot AI Assistant (कृषी मित्र)</span>
+            </button>
           </div>
 
           {/* User Links on Mobile */}

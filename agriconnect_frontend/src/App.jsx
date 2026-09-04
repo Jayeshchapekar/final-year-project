@@ -44,6 +44,8 @@ import MyReviewsPage from './pages/reviews/MyReviewsPage';
 import ReviewsPage from './pages/reviews/ReviewsPage';
 // Farmer Dashboard
 import FarmerDashboardPage from './pages/dashboard/FarmerDashboardPage';
+// AI AgriBot Assistant
+import AgriBotWidget from './components/chatbot/AgriBotWidget';
 
 export default function App() {
   const { fetchUser } = useAuthStore();
@@ -120,6 +122,7 @@ export default function App() {
           </Routes>
         </main>
         <Footer />
+        <AgriBotWidget />
       </div>
     </Router>
   );

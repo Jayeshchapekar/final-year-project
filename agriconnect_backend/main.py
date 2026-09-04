@@ -15,6 +15,7 @@ from app.core.config import settings
 from app.core.database import engine, Base
 from app.api import auth, equipment, marketplace, payments, chat, weather, reviews, mandi, admin, crop_doctor, crop_calendar
 from app.bookings import router as bookings
+from app.chatbot import router as chatbot
 
 logger = logging.getLogger(__name__)
 
@@ -89,6 +90,7 @@ app.include_router(mandi.router)
 app.include_router(admin.router, prefix="/api/v1")
 app.include_router(crop_doctor.router, prefix="/api/v1")
 app.include_router(crop_calendar.router, prefix="/api/v1")
+app.include_router(chatbot, prefix="/api/v1")
 # app.include_router(crops.router, prefix="/api/v1")
 
 # ── health check ──────────────────────────────────────────────────────────────
