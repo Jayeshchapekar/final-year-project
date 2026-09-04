@@ -56,7 +56,7 @@ export function useWebSocketChat(conversationId) {
 
     const connectWebSocket = () => {
       try {
-        const rawBase = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
+        const rawBase = import.meta.env.VITE_API_BASE_URL || window.location.origin;
         const wsBase = rawBase.replace(/^http/, 'ws');
         const wsUrl = `${wsBase}/api/v1/ws/chat/${conversationId}?token=${encodeURIComponent(token)}`;
 
