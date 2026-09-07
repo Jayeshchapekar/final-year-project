@@ -3,6 +3,8 @@ OTP service — stores OTPs in the otp_verifications table.
 Uses Fast2SMS free API for sending SMS in India.
 Includes rate limiting: max 5 OTP requests per phone per hour.
 """
+import hmac
+import hashlib
 import httpx
 from datetime import datetime, timedelta, timezone
 from sqlalchemy.orm import Session
@@ -13,21 +15,30 @@ from app.models.models import OTPVerification
 
 OTP_EXPIRY_MINUTES = 10
 MAX_OTP_PER_HOUR = 5
+MAX_OTP_VERIFICATION_ATTEMPTS = 5
+
+
+def hash_otp(phone: str, otp: str) -> str:
+    """Compute HMAC-SHA256 digest of phone and OTP to prevent plaintext storage."""
+    key = settings.SECRET_KEY.encode("utf-8")
+    message = f"{phone}:{otp}".encode("utf-8")
+    return hmac.new(key, message, hashlib.sha256).hexdigest()
 
 
 def store_otp(phone: str, otp: str, purpose: str, db: Session) -> None:
-    """Store OTP in the database. Invalidates any previous unused OTPs for the same phone."""
+    """Store HMAC-SHA256 hashed OTP in the database. Invalidates any previous unused OTPs for the same phone."""
     # Mark all previous unused OTPs for this phone as used
     db.query(OTPVerification).filter(
         OTPVerification.phone == phone,
         OTPVerification.is_used == False,
     ).update({"is_used": True})
 
-    # Create new OTP record
+    # Create new OTP record with hashed value
     otp_record = OTPVerification(
         phone=phone,
-        otp=otp,
+        otp=hash_otp(phone, otp),
         purpose=purpose,
+        attempts=0,
         expires_at=datetime.now(timezone.utc) + timedelta(minutes=OTP_EXPIRY_MINUTES),
     )
     db.add(otp_record)
@@ -35,24 +46,47 @@ def store_otp(phone: str, otp: str, purpose: str, db: Session) -> None:
 
 
 def verify_otp(phone: str, otp: str, db: Session) -> bool:
-    """Verify OTP from the database. Returns True if valid."""
+    """Verify OTP against HMAC-SHA256 digest.
+    Increments failed attempts on every check and permanently locks the OTP after 5 failures.
+    """
     record = db.query(OTPVerification).filter(
         OTPVerification.phone == phone,
-        OTPVerification.otp == otp,
         OTPVerification.is_used == False,
     ).order_by(OTPVerification.created_at.desc()).first()
 
     if not record:
         return False
 
-    if datetime.now(timezone.utc) > record.expires_at.replace(tzinfo=timezone.utc):
+    now_utc = datetime.now(timezone.utc)
+    rec_exp = record.expires_at.replace(tzinfo=timezone.utc) if record.expires_at.tzinfo is None else record.expires_at
+    if now_utc > rec_exp:
         record.is_used = True
         db.commit()
         return False
 
-    # Mark as used (one-time use)
-    record.is_used = True
+    # Check if already locked due to max attempts
+    if record.attempts >= MAX_OTP_VERIFICATION_ATTEMPTS:
+        record.is_used = True
+        db.commit()
+        return False
+
+    # Increment verification attempt count
     record.attempts += 1
+
+    expected_hash = hash_otp(phone, otp)
+    is_valid = hmac.compare_digest(record.otp, expected_hash)
+    # Backward compatibility: support pre-migration plaintext OTPs if any
+    if not is_valid and len(record.otp) <= 10:
+        is_valid = hmac.compare_digest(record.otp, otp)
+
+    if not is_valid:
+        if record.attempts >= MAX_OTP_VERIFICATION_ATTEMPTS:
+            record.is_used = True
+        db.commit()
+        return False
+
+    # Mark as used on successful verification
+    record.is_used = True
     db.commit()
     return True
 

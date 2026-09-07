@@ -4,6 +4,7 @@ Run with: uvicorn main:app --reload
 Docs at:  http://localhost:8000/docs
 """
 import logging
+import uuid
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
@@ -13,6 +14,9 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.config import settings
 from app.core.database import engine, Base
+from app.core.limiter import limiter, rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+from slowapi.middleware import SlowAPIMiddleware
 from app.api import auth, equipment, marketplace, payments, chat, weather, reviews, mandi, admin, crop_doctor, crop_calendar
 from app.bookings import router as bookings
 from app.chatbot import router as chatbot
@@ -41,6 +45,11 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+# ── Rate Limiting (SlowAPI with Redis / In-Memory Fallback) ───────────────────
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, rate_limit_exceeded_handler)
+app.add_middleware(SlowAPIMiddleware)
+
 # ── CORS (allow React frontend to call this API) ──────────────────────────────
 app.add_middleware(
     CORSMiddleware,
@@ -68,14 +77,21 @@ async def add_security_headers(request: Request, call_next):
 
 @app.exception_handler(SQLAlchemyError)
 async def db_error_handler(request: Request, exc: SQLAlchemyError):
-    logger.error(f"Database error: {exc}")
-    return JSONResponse(status_code=500, content={"detail": "Database error. Please try again."})
+    error_ref = uuid.uuid4().hex[:8]
+    logger.error(f"Database error [Ref: {error_ref}]: {exc}", exc_info=True)
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "Database error. Please try again.", "error_reference": error_ref}
+    )
 
 @app.exception_handler(Exception)
 async def general_error_handler(request: Request, exc: Exception):
-    logger.error(f"Unhandled error: {exc}")
-    detail = str(exc) if settings.DEBUG else "An unexpected error occurred. Please try again."
-    return JSONResponse(status_code=500, content={"detail": detail})
+    error_ref = uuid.uuid4().hex[:8]
+    logger.error(f"Unhandled error [Ref: {error_ref}]: {exc}", exc_info=True)
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "An unexpected error occurred. Please try again.", "error_reference": error_ref}
+    )
 
 # ── routers ───────────────────────────────────────────────────────────────────
 

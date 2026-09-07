@@ -34,8 +34,25 @@ class Settings(BaseSettings):
 
     # App
     APP_NAME: str = "AgriConnect"
-    DEBUG: bool = True
+    DEBUG: bool = False
     ALLOWED_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000,http://127.0.0.1:3000,https://agriconnect.in,https://www.agriconnect.in"
+
+    # Redis & Rate Limiting Policies
+    REDIS_URL: str = "redis://localhost:6379/0"
+    RATE_LIMIT_LOGIN: str = "5/minute"
+    RATE_LIMIT_REGISTER: str = "3/hour"
+    RATE_LIMIT_SEND_OTP: str = "10/hour"
+    RATE_LIMIT_VERIFY_OTP: str = "10/minute"
+    RATE_LIMIT_FORGOT_PASSWORD: str = "5/hour"
+    RATE_LIMIT_RESET_PASSWORD: str = "10/minute"
+    RATE_LIMIT_CHATBOT_ANON: str = "15/minute"
+    RATE_LIMIT_CHATBOT_AUTH: str = "60/minute"
+    RATE_LIMIT_CROP_DOCTOR: str = "10/minute"
+    RATE_LIMIT_WEATHER: str = "30/minute"
+
+    # Progressive Account Lockout Policy
+    MAX_LOGIN_ATTEMPTS: int = 5
+    LOGIN_LOCKOUT_MINUTES: int = 15
 
     @property
     def cors_origins(self) -> list[str]:

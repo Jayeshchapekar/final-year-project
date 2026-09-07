@@ -15,10 +15,12 @@ Auth routes — complete authentication module.
   POST /auth/forgot-password   → send OTP for password reset
   POST /auth/reset-password    → reset password with OTP
 """
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
+from app.core.limiter import limiter, get_real_client_ip
 from app.core.database import get_db
 from app.models.models import User
 from app.schemas.auth import (
@@ -42,7 +44,8 @@ bearer_scheme = HTTPBearer()
 # ── register ──────────────────────────────────────────────────────────────────
 
 @router.post("/register", status_code=201)
-async def register(data: RegisterRequest, db: Session = Depends(get_db)):
+@limiter.limit(settings.RATE_LIMIT_REGISTER)
+async def register(request: Request, data: RegisterRequest, db: Session = Depends(get_db)):
     """Create a new account and send OTP for phone verification."""
     result = await auth_service.register_user(data, db)
     return result
@@ -51,15 +54,20 @@ async def register(data: RegisterRequest, db: Session = Depends(get_db)):
 # ── send OTP (for login or re-verification) ───────────────────────────────────
 
 @router.post("/send-otp")
-async def send_otp(data: SendOTPRequest, db: Session = Depends(get_db)):
-    """Send OTP to phone number. Rate limited to 5 per hour."""
+@limiter.limit(settings.RATE_LIMIT_SEND_OTP)
+async def send_otp(request: Request, data: SendOTPRequest, db: Session = Depends(get_db)):
+    """Send OTP to phone number. Rate limited per-IP and per-phone (max 5 per hour)."""
     from app.core.config import settings as _settings
     user = db.query(User).filter(User.phone == data.phone, User.is_active == True).first()
     if not user:
         raise HTTPException(404, "No active account found with this phone number")
 
     if check_otp_rate_limit(data.phone, db):
-        raise HTTPException(429, "Too many OTP requests. Please try again later.")
+        raise HTTPException(
+            status_code=429,
+            detail="Too many OTP requests. Please try again later.",
+            headers={"Retry-After": "3600", "X-RateLimit-Limit": "5 per hour"},
+        )
 
     otp = generate_otp()
     store_otp(data.phone, otp, "LOGIN", db)
@@ -77,7 +85,8 @@ async def send_otp(data: SendOTPRequest, db: Session = Depends(get_db)):
 # ── verify OTP (after registration) ──────────────────────────────────────────
 
 @router.post("/verify-otp", response_model=MessageResponse)
-def verify_otp_endpoint(data: VerifyOTPRequest, db: Session = Depends(get_db)):
+@limiter.limit(settings.RATE_LIMIT_VERIFY_OTP)
+def verify_otp_endpoint(request: Request, data: VerifyOTPRequest, db: Session = Depends(get_db)):
     """Verify OTP to confirm phone number ownership."""
     if not verify_otp(data.phone, data.otp, db):
         raise HTTPException(400, "Invalid or expired OTP")
@@ -96,7 +105,8 @@ def verify_otp_endpoint(data: VerifyOTPRequest, db: Session = Depends(get_db)):
 # ── login with OTP ────────────────────────────────────────────────────────────
 
 @router.post("/login", response_model=TokenResponse)
-def login(data: LoginRequest, db: Session = Depends(get_db)):
+@limiter.limit(settings.RATE_LIMIT_LOGIN)
+def login(request: Request, data: LoginRequest, db: Session = Depends(get_db)):
     """Login with phone + OTP. Returns access and refresh tokens."""
     return auth_service.login_with_otp(data.phone, data.otp, db)
 
@@ -104,9 +114,11 @@ def login(data: LoginRequest, db: Session = Depends(get_db)):
 # ── login with password ───────────────────────────────────────────────────────
 
 @router.post("/login/password", response_model=TokenResponse)
-def login_password(data: PasswordLoginRequest, db: Session = Depends(get_db)):
+@limiter.limit(settings.RATE_LIMIT_LOGIN)
+def login_password(request: Request, data: PasswordLoginRequest, db: Session = Depends(get_db)):
     """Login with phone + password. Requires verified phone number."""
-    return auth_service.login_with_password(data.phone, data.password, db)
+    client_ip = get_real_client_ip(request)
+    return auth_service.login_with_password(data.phone, data.password, db, client_ip=client_ip)
 
 
 # ── refresh token ─────────────────────────────────────────────────────────────
@@ -307,7 +319,8 @@ def change_password(
 # ── forgot password (send OTP) ───────────────────────────────────────────────
 
 @router.post("/forgot-password")
-async def forgot_password(data: ForgotPasswordRequest, db: Session = Depends(get_db)):
+@limiter.limit(settings.RATE_LIMIT_FORGOT_PASSWORD)
+async def forgot_password(request: Request, data: ForgotPasswordRequest, db: Session = Depends(get_db)):
     """Send OTP to phone for password reset."""
     from app.core.config import settings as _settings
     otp = await auth_service.forgot_password(data.phone, db)
@@ -320,7 +333,8 @@ async def forgot_password(data: ForgotPasswordRequest, db: Session = Depends(get
 # ── reset password (with OTP) ────────────────────────────────────────────────
 
 @router.post("/reset-password", response_model=MessageResponse)
-def reset_password(data: ResetPasswordRequest, db: Session = Depends(get_db)):
+@limiter.limit(settings.RATE_LIMIT_RESET_PASSWORD)
+def reset_password(request: Request, data: ResetPasswordRequest, db: Session = Depends(get_db)):
     """Reset password by verifying OTP and setting new password."""
     auth_service.reset_password(data, db)
     return {"message": "Password reset successfully. You can now login with your new password."}

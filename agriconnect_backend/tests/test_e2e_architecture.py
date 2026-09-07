@@ -32,10 +32,11 @@ from fastapi.testclient import TestClient
 from main import app
 from app.core.database import SessionLocal
 from app.models.models import (
-    User, Equipment, EquipmentPricing, EquipmentAvailability,
+    User, Role, UserRole, Equipment, EquipmentPricing, EquipmentAvailability,
     Booking, Product, Cart, CartItem, Order, OrderItem,
     Payment, Transaction, Invoice, UserCropSchedule, CropStageTask
 )
+from app.utils.auth import create_access_token
 
 client = TestClient(app)
 
@@ -122,7 +123,8 @@ ts = int(time.time() * 1000) % 10000000
 farmer_phone = f"91{ts:08d}"
 owner_phone = f"92{ts:08d}"
 seller_phone = f"93{ts:08d}"
-test_phones = [farmer_phone, owner_phone, seller_phone]
+admin_phone = f"94{ts:08d}"
+test_phones = [farmer_phone, owner_phone, seller_phone, admin_phone]
 
 cleanup_test_records(test_phones)
 
@@ -192,16 +194,45 @@ try:
     try:
         db_farmer = db.query(User).filter(User.phone == farmer_phone).first()
         record_test("1.1.4 DB Assert Farmer Record & Verification", db_farmer is not None and db_farmer.is_verified == 1)
+
+        # Setup Admin user for protected category/service creation (SEC-04)
+        admin_role = db.query(Role).filter(Role.role_code == "ADMIN").first()
+        if not admin_role:
+            admin_role = Role(role_code="ADMIN", role_name="Administrator")
+            db.add(admin_role)
+            db.flush()
+        admin_user = db.query(User).filter(User.phone == admin_phone).first()
+        if not admin_user:
+            admin_user = User(
+                phone=admin_phone,
+                email=f"admin_{ts}@agriconnect.in",
+                first_name="Admin",
+                last_name="E2E",
+                gender="MALE",
+                password_hash="$2b$12$e8Y5M550.i1P1n1O/m64UuWw2Z80t6ZJ26mQ64mHk5c1p4c2J8e5e",
+                is_active=1,
+                is_verified=1
+            )
+            db.add(admin_user)
+            db.flush()
+            db.add(UserRole(user_id=admin_user.id, role_id=admin_role.id))
+        else:
+            ur = db.query(UserRole).filter(UserRole.user_id == admin_user.id, UserRole.role_id == admin_role.id).first()
+            if not ur:
+                db.add(UserRole(user_id=admin_user.id, role_id=admin_role.id))
+        db.commit()
+        token_admin = create_access_token({"sub": admin_user.id, "roles": ["ADMIN"]})
+        auth_admin = {"Authorization": f"Bearer {token_admin}"}
     finally:
         db.close()
 
     # 1.2 Equipment Category & Service Creation & Equipment Listing (Owner)
-    # Arrange Category & Service
+    # Arrange Category & Service (Admin role required per SEC-04)
     r_cat = client.post("/api/v1/equipment/categories", json={
         "category_name": f"Tractors {ts}",
         "category_code": f"TRACTOR_{ts}",
         "description": "Heavy farm tractors"
-    })
+    }, headers=auth_admin)
     category_id = r_cat.json()["id"]
 
     r_srv = client.post("/api/v1/equipment/services", json={
@@ -209,7 +240,7 @@ try:
         "service_code": f"PLOW_{ts}",
         "service_unit": "PER_DAY",
         "description": "Deep tillage soil plowing"
-    })
+    }, headers=auth_admin)
     service_id = r_srv.json()["id"]
 
     equipment_payload = {
@@ -227,42 +258,6 @@ try:
     r_eq = client.post("/api/v1/equipment", json=equipment_payload, headers=auth_o)
     record_test("1.2.1 Owner Create Equipment Listing", r_eq.status_code in [200, 201], r_eq.text)
     equipment_id = r_eq.json()["id"]
-
-    # 1.5 Payment Gateway Order Generation & Mocked Signature Verification
-    # Arrange: Get owner UID from DB
-    db = SessionLocal()
-    try:
-        db_owner = db.query(User).filter(User.phone == owner_phone).first()
-        owner_uid = db_owner.id
-    finally:
-        db.close()
-
-    payment_init_payload = {
-        "payee_id": owner_uid,
-        "reference_type": "EQUIPMENT_BOOKING",
-        "reference_id": 101,
-        "amount": "1500.00",
-        "payment_purpose": "FULL_PAYMENT",
-        "payment_method": "UPI",
-        "remarks": "Payment for Tractor Rental"
-    }
-
-    # Act: Generate Razorpay Order
-    r_pay_order = client.post("/api/v1/payments/order", json=payment_init_payload, headers=auth_f)
-    record_test("1.5.1 Create Payment Gateway Order", r_pay_order.status_code == 201, r_pay_order.text)
-    payment_id = r_pay_order.json().get("payment_id")
-    rzp_order_id = r_pay_order.json().get("razorpay_order_id")
-
-    # Act: Verify Payment Signature Webhook (Mocked Signature Verification)
-    verify_payload = {
-        "payment_id": payment_id,
-        "razorpay_payment_id": f"pay_rzp_{ts}",
-        "razorpay_order_id": rzp_order_id,
-        "razorpay_signature": "mock_signature_valid_123"
-    }
-
-    r_sig = client.post("/api/v1/payments/verify", json=verify_payload, headers=auth_f)
-    record_test("1.5.2 Verify Payment Signature & Create Transaction", r_sig.status_code == 200, r_sig.text)
 
     # 1.3 Equipment Rental Booking Lifecycle & State Machine (Farmer <-> Owner)
     # Arrange: Farmer books tractor for 4 days
@@ -290,6 +285,41 @@ try:
                     db_booking is not None and db_booking.booking_status == "PENDING" and float(db_booking.booked_price) > 0)
     finally:
         db.close()
+
+    # 1.5 Payment Gateway Order Generation & Mocked Signature Verification
+    # Arrange: Get owner UID from DB
+    db = SessionLocal()
+    try:
+        db_owner = db.query(User).filter(User.phone == owner_phone).first()
+        owner_uid = db_owner.id
+    finally:
+        db.close()
+
+    payment_init_payload = {
+        "payee_id": owner_uid,
+        "reference_type": "EQUIPMENT_BOOKING",
+        "reference_id": 101,
+        "amount": "1500.00",
+        "payment_purpose": "FULL_PAYMENT",
+        "payment_method": "UPI",
+        "remarks": "Payment for Tractor Rental"
+    }
+
+    # Act: Generate Razorpay Order and Verify Signature
+    with patch("app.payments.service.settings.DEBUG", True):
+        r_pay_order = client.post("/api/v1/payments/order", json=payment_init_payload, headers=auth_f)
+        record_test("1.5.1 Create Payment Gateway Order", r_pay_order.status_code == 201, r_pay_order.text)
+        payment_id = r_pay_order.json().get("payment_id")
+        rzp_order_id = r_pay_order.json().get("razorpay_order_id")
+
+        verify_payload = {
+            "payment_id": payment_id,
+            "razorpay_payment_id": f"pay_rzp_{ts}",
+            "razorpay_order_id": rzp_order_id,
+            "razorpay_signature": "mock_signature_valid_123"
+        }
+        r_sig = client.post("/api/v1/payments/verify", json=verify_payload, headers=auth_f)
+        record_test("1.5.2 Verify Payment Signature & Create Transaction", r_sig.status_code == 200, r_sig.text)
 
     # Act: Owner Confirms Booking
     r_confirm = client.put(f"/api/v1/bookings/{booking_id}/status", json={"status": "CONFIRMED", "remarks": "Tractor is serviced and ready"}, headers=auth_o)
@@ -481,18 +511,19 @@ try:
     print("\n>>> [SCENARIO 4: BOUNDARY & SECURITY FAULTS] Signature Tampering & Rollbacks <<<")
 
     # 4.1 Tampered Payment Signature Detection on a fresh pending payment
-    r_fresh_pay = client.post("/api/v1/payments/order", json=payment_init_payload, headers=auth_f)
-    fresh_payment_id = r_fresh_pay.json().get("payment_id")
-    fresh_rzp_order_id = r_fresh_pay.json().get("razorpay_order_id")
+    with patch("app.payments.service.settings.DEBUG", True):
+        r_fresh_pay = client.post("/api/v1/payments/order", json=payment_init_payload, headers=auth_f)
+        fresh_payment_id = r_fresh_pay.json().get("payment_id")
+        fresh_rzp_order_id = r_fresh_pay.json().get("razorpay_order_id")
 
-    tampered_payload = {
-        "payment_id": fresh_payment_id,
-        "razorpay_payment_id": "pay_tampered_123",
-        "razorpay_order_id": fresh_rzp_order_id,
-        "razorpay_signature": "invalid_fake_signature_hex"
-    }
-    r_tamper = client.post("/api/v1/payments/verify", json=tampered_payload, headers=auth_f)
-    record_test("4.1 Reject Tampered Payment Signature (400 Bad Request)", r_tamper.status_code == 400, r_tamper.text)
+        tampered_payload = {
+            "payment_id": fresh_payment_id,
+            "razorpay_payment_id": "pay_tampered_123",
+            "razorpay_order_id": fresh_rzp_order_id,
+            "razorpay_signature": "invalid_fake_signature_hex"
+        }
+        r_tamper = client.post("/api/v1/payments/verify", json=tampered_payload, headers=auth_f)
+        record_test("4.1 Reject Tampered Payment Signature (400 Bad Request)", r_tamper.status_code == 400, r_tamper.text)
 
     # 4.2 Non-Admin Blocked from Admin Analytics (403 Forbidden)
     r_admin_guard = client.get("/api/v1/admin/analytics", headers=auth_f)

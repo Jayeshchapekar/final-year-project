@@ -3,12 +3,14 @@ Auth service — business logic for authentication.
 Keeps API routes thin and testable.
 """
 import uuid
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
+from typing import Optional
 
 from fastapi import HTTPException, UploadFile
 from sqlalchemy.orm import Session
 
-from app.models.models import User, Role, UserRole
+from app.core.config import settings
+from app.models.models import User, Role, UserRole, LoginAttempt
 from app.utils.auth import (
     hash_password, verify_password,
     create_access_token, create_refresh_token,
@@ -34,12 +36,20 @@ async def register_user(data: RegisterRequest, db: Session) -> dict:
     if db.query(User).filter(User.email == data.email).first():
         raise HTTPException(400, "Email already registered")
 
-    # Validate role
-    role = db.query(Role).filter(Role.role_code == data.role_code, Role.is_active == True).first()
+    # Validate role (SEC-01: prevent privilege escalation to ADMIN or unapproved roles)
+    ALLOWED_REGISTRATION_ROLES = {"FARMER", "EQUIPMENT_OWNER", "PRODUCT_SELLER", "DRIVER"}
+    normalized_role = data.role_code.upper().strip() if data.role_code else ""
+    if normalized_role not in ALLOWED_REGISTRATION_ROLES:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid role: {data.role_code}. Valid roles: FARMER, EQUIPMENT_OWNER, PRODUCT_SELLER, DRIVER"
+        )
+
+    role = db.query(Role).filter(Role.role_code == normalized_role, Role.is_active == True).first()
     if not role:
         raise HTTPException(
-            400,
-            f"Invalid role: {data.role_code}. Valid roles: FARMER, EQUIPMENT_OWNER, PRODUCT_SELLER, DRIVER"
+            status_code=400,
+            detail=f"Invalid role: {data.role_code}. Valid roles: FARMER, EQUIPMENT_OWNER, PRODUCT_SELLER, DRIVER"
         )
 
     # Create user
@@ -62,7 +72,11 @@ async def register_user(data: RegisterRequest, db: Session) -> dict:
 
     # Send OTP for phone verification
     if check_otp_rate_limit(data.phone, db):
-        raise HTTPException(429, "Too many OTP requests. Please try again later.")
+        raise HTTPException(
+            status_code=429,
+            detail="Too many OTP requests. Please try again later.",
+            headers={"Retry-After": "3600", "X-RateLimit-Limit": "5 per hour"},
+        )
 
     otp = generate_otp()
     store_otp(data.phone, otp, "REGISTER", db)
@@ -101,17 +115,70 @@ def login_with_otp(phone: str, otp: str, db: Session) -> TokenResponse:
 
 # ── password login ────────────────────────────────────────────────────────────
 
-def login_with_password(phone: str, password: str, db: Session) -> TokenResponse:
-    """Authenticate user with phone + password, return tokens."""
+def login_with_password(phone: str, password: str, db: Session, client_ip: Optional[str] = None) -> TokenResponse:
+    """Authenticate user with phone + password, return tokens.
+    Enforces progressive account lockout using dedicated login_attempts table.
+    """
+    now = datetime.now(timezone.utc)
+
+    # 1. Check account lockout in dedicated login_attempts table
+    attempt = db.query(LoginAttempt).filter(LoginAttempt.phone == phone).first()
+    if attempt and attempt.locked_until:
+        locked_until = attempt.locked_until.replace(tzinfo=timezone.utc) if attempt.locked_until.tzinfo is None else attempt.locked_until
+        if now < locked_until:
+            retry_after = max(1, int((locked_until - now).total_seconds()))
+            raise HTTPException(
+                status_code=429,
+                detail=f"Account is temporarily locked due to excessive failed login attempts. Please try again in {retry_after} seconds.",
+                headers={"Retry-After": str(retry_after), "X-RateLimit-Limit": str(settings.MAX_LOGIN_ATTEMPTS)},
+            )
+        else:
+            # Lockout period has elapsed; reset
+            attempt.locked_until = None
+            attempt.failed_attempts = 0
+            db.commit()
+
     user = db.query(User).filter(User.phone == phone, User.is_active == True).first()
     if not user:
         raise HTTPException(404, "No active account found with this phone number")
 
     if not verify_password(password, user.password_hash):
-        raise HTTPException(401, "Invalid password")
+        if not attempt:
+            attempt = LoginAttempt(
+                phone=phone,
+                ip_address=client_ip,
+                failed_attempts=1,
+            )
+            db.add(attempt)
+        else:
+            attempt.failed_attempts += 1
+            if client_ip:
+                attempt.ip_address = client_ip
+
+        if attempt.failed_attempts >= settings.MAX_LOGIN_ATTEMPTS:
+            attempt.locked_until = now + timedelta(minutes=settings.LOGIN_LOCKOUT_MINUTES)
+            db.commit()
+            retry_after = settings.LOGIN_LOCKOUT_MINUTES * 60
+            raise HTTPException(
+                status_code=429,
+                detail=f"Too many failed login attempts. Account temporarily locked for {settings.LOGIN_LOCKOUT_MINUTES} minutes.",
+                headers={"Retry-After": str(retry_after), "X-RateLimit-Limit": str(settings.MAX_LOGIN_ATTEMPTS)},
+            )
+
+        db.commit()
+        remaining = max(0, settings.MAX_LOGIN_ATTEMPTS - attempt.failed_attempts)
+        raise HTTPException(401, f"Invalid password. {remaining} attempt(s) remaining before temporary lockout.")
 
     if not user.is_verified:
         raise HTTPException(403, "Phone number not verified. Please verify your phone first.")
+
+    # Successful login: reset attempts and remove lockout
+    if attempt:
+        attempt.failed_attempts = 0
+        attempt.locked_until = None
+        if client_ip:
+            attempt.ip_address = client_ip
+        db.commit()
 
     roles = get_user_roles(user, db)
     access_token = create_access_token({"sub": user.id, "roles": roles})
@@ -214,7 +281,11 @@ async def forgot_password(phone: str, db: Session) -> str:
         raise HTTPException(404, "No active account found with this phone number")
 
     if check_otp_rate_limit(phone, db):
-        raise HTTPException(429, "Too many OTP requests. Please try again later.")
+        raise HTTPException(
+            status_code=429,
+            detail="Too many OTP requests. Please try again later.",
+            headers={"Retry-After": "3600", "X-RateLimit-Limit": "5 per hour"},
+        )
 
     otp = generate_otp()
     store_otp(phone, otp, "RESET_PASSWORD", db)

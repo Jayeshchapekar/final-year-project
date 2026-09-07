@@ -303,68 +303,83 @@ def checkout_order(db: Session, user_id: str, data: schemas.CheckoutRequest) -> 
     if not cart_items:
         raise HTTPException(status_code=400, detail="Your cart is empty")
 
-    items_by_seller: Dict[str, List[models.CartItem]] = {}
-    for item in cart_items:
-        product = db.query(models.Product).filter(models.Product.product_id == item.product_id).first()
-        if not product or product.product_status != "AVAILABLE":
-            raise HTTPException(status_code=400, detail=f"Product {item.product_id} is no longer available")
-        if product.stock_quantity < item.quantity:
-            raise HTTPException(status_code=400, detail=f"Insufficient stock for {product.product_name}. Available: {product.stock_quantity}")
-
-        seller_id = product.seller_id
-        if seller_id not in items_by_seller:
-            items_by_seller[seller_id] = []
-        items_by_seller[seller_id].append(item)
-
-    created_orders: List[models.Order] = []
-
-    for seller_id, items in items_by_seller.items():
-        while True:
-            code = generate_code("ORD", 6)
-            if not db.query(models.Order).filter(models.Order.order_code == code).first():
-                break
-
-        total_amount = sum(float(item.total_price) for item in items)
-        order = models.Order(
-            order_code=code,
-            buyer_id=user_id,
-            seller_id=seller_id,
-            address_id=data.address_id,
-            total_amount=total_amount,
-            payment_method=data.payment_method,
-            payment_status="PENDING",
-            order_status="PENDING"
+    try:
+        # SEC-05: Acquire row-level locks on all products being purchased (FOR UPDATE)
+        product_ids = sorted(list({item.product_id for item in cart_items}))
+        locked_products_list = (
+            db.query(models.Product)
+            .filter(models.Product.product_id.in_(product_ids))
+            .with_for_update()
+            .all()
         )
-        db.add(order)
-        db.flush()
+        locked_products: Dict[int, models.Product] = {p.product_id: p for p in locked_products_list}
 
-        for item in items:
-            product = db.query(models.Product).filter(models.Product.product_id == item.product_id).first()
-            order_item = models.OrderItem(
-                order_id=order.order_id,
-                product_id=product.product_id,
-                product_code=product.product_code,
-                product_name=product.product_name,
-                brand_name=product.brand_name,
-                unit=product.unit,
-                unit_price=float(item.unit_price),
-                quantity=item.quantity,
-                discount_amount=0,
-                total_price=float(item.total_price)
+        items_by_seller: Dict[str, List[models.CartItem]] = {}
+        for item in cart_items:
+            product = locked_products.get(item.product_id)
+            if not product or product.product_status != "AVAILABLE":
+                raise HTTPException(status_code=400, detail=f"Product {item.product_id} is no longer available")
+            if product.stock_quantity < item.quantity:
+                raise HTTPException(status_code=400, detail=f"Insufficient stock for {product.product_name}. Available: {product.stock_quantity}")
+
+            seller_id = product.seller_id
+            if seller_id not in items_by_seller:
+                items_by_seller[seller_id] = []
+            items_by_seller[seller_id].append(item)
+
+        created_orders: List[models.Order] = []
+
+        for seller_id, items in items_by_seller.items():
+            while True:
+                code = generate_code("ORD", 6)
+                if not db.query(models.Order).filter(models.Order.order_code == code).first():
+                    break
+
+            total_amount = sum(float(item.total_price) for item in items)
+            order = models.Order(
+                order_code=code,
+                buyer_id=user_id,
+                seller_id=seller_id,
+                address_id=data.address_id,
+                total_amount=total_amount,
+                payment_method=data.payment_method,
+                payment_status="PENDING",
+                order_status="PENDING"
             )
-            db.add(order_item)
+            db.add(order)
+            db.flush()
 
-            product.stock_quantity -= item.quantity
-            if product.stock_quantity == 0:
-                product.product_status = "OUT_OF_STOCK"
+            for item in items:
+                product = locked_products[item.product_id]
+                order_item = models.OrderItem(
+                    order_id=order.order_id,
+                    product_id=product.product_id,
+                    product_code=product.product_code,
+                    product_name=product.product_name,
+                    brand_name=product.brand_name,
+                    unit=product.unit,
+                    unit_price=float(item.unit_price),
+                    quantity=item.quantity,
+                    discount_amount=0,
+                    total_price=float(item.total_price)
+                )
+                db.add(order_item)
 
-        created_orders.append(order)
+                product.stock_quantity -= item.quantity
+                if product.stock_quantity == 0:
+                    product.product_status = "OUT_OF_STOCK"
 
-    db.query(models.CartItem).filter(models.CartItem.cart_id == cart.cart_id).delete()
-    db.commit()
+            created_orders.append(order)
 
-    for o in created_orders:
-        db.refresh(o)
+        db.query(models.CartItem).filter(models.CartItem.cart_id == cart.cart_id).delete()
+        db.commit()
+
+        for o in created_orders:
+            db.refresh(o)
+
+    except Exception:
+        db.rollback()
+        raise
 
     # Notify buyer + sellers about new orders
     try:

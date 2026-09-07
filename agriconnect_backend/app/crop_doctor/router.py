@@ -3,10 +3,12 @@ FastAPI Router for AI Crop Doctor (Leaf Image Disease Diagnosis & Remedy Engine)
 Prefix: /api/v1/crop-doctor
 """
 from typing import Optional
-from fastapi import APIRouter, Depends, Query, Path, HTTPException, status, UploadFile, File, Form
+from fastapi import APIRouter, Depends, Query, Path, HTTPException, status, UploadFile, File, Form, Request
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
+from app.core.limiter import limiter
 from app.core.database import get_db
 from app.models.models import User
 from app.utils.auth import decode_token, is_token_blacklisted, get_current_user
@@ -39,7 +41,9 @@ def get_optional_current_user(
 
 
 @router.post("/diagnose", response_model=schemas.DiagnosisResponse)
+@limiter.limit(settings.RATE_LIMIT_CROP_DOCTOR)
 def diagnose_crop_leaf(
+    request: Request,
     payload: schemas.DiagnosisRequest,
     current_user: Optional[User] = Depends(get_optional_current_user),
     db: Session = Depends(get_db),
@@ -58,7 +62,9 @@ def diagnose_crop_leaf(
 
 
 @router.post("/diagnose-file", response_model=schemas.DiagnosisResponse)
+@limiter.limit(settings.RATE_LIMIT_CROP_DOCTOR)
 async def diagnose_crop_leaf_file(
+    request: Request,
     file: UploadFile = File(...),
     crop_name: Optional[str] = Form(None),
     symptoms_text: Optional[str] = Form(None),

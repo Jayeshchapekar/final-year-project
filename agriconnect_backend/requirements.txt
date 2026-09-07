@@ -17,3 +17,5 @@ scikit-learn
 pandas
 dateparser
 mysql-connector-python
+slowapi==0.1.10
+redis==8.1.0

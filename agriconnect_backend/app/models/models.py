@@ -832,7 +832,7 @@ class OTPVerification(Base):
 
     id          = Column(Integer, primary_key=True, autoincrement=True)
     phone       = Column(String(20), nullable=False, index=True)
-    otp         = Column(String(10), nullable=False)
+    otp         = Column(String(64), nullable=False)
     purpose     = Column(Enum("REGISTER", "LOGIN", "RESET_PASSWORD"), nullable=False, default="LOGIN")
     is_used     = Column(Boolean, nullable=False, default=False)
     attempts    = Column(Integer, nullable=False, default=0)
@@ -851,6 +851,20 @@ class TokenBlacklist(Base):
     token_type   = Column(Enum("ACCESS", "REFRESH"), nullable=False)
     expires_at   = Column(DateTime, nullable=False)
     blacklisted_at = Column(TIMESTAMP, server_default=func.now())
+
+
+# ── Login attempts (brute-force & progressive lockout) ────────────────────────
+
+class LoginAttempt(Base):
+    __tablename__ = "login_attempts"
+
+    id              = Column(String(36), primary_key=True, default=new_uuid)
+    phone           = Column(String(20), nullable=False, index=True)
+    ip_address      = Column(String(45), nullable=True)
+    failed_attempts = Column(Integer, nullable=False, default=0)
+    locked_until    = Column(TIMESTAMP, nullable=True)
+    created_at      = Column(TIMESTAMP, server_default=func.now(), nullable=False)
+    updated_at      = Column(TIMESTAMP, server_default=func.now(), onupdate=func.now(), nullable=False)
 
 
 # ── AI Crop Doctor (Leaf Image Disease Diagnosis) ─────────────────────────────

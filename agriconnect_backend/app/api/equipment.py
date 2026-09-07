@@ -26,7 +26,7 @@ from typing import List, Optional
 from app.core.database import get_db
 from app.schemas import equipment as schemas
 from app.services import equipment as services
-from app.utils.auth import get_current_user
+from app.utils.auth import get_current_user, require_admin
 from app.models.models import User, Equipment
 
 router = APIRouter(prefix="/api/v1/equipment", tags=["Equipment"])
@@ -37,7 +37,8 @@ router = APIRouter(prefix="/api/v1/equipment", tags=["Equipment"])
 @router.post("/categories", response_model=schemas.EquipmentCategoryResponse)
 def create_category(
     data: schemas.EquipmentCategoryCreate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    admin_user: User = Depends(require_admin),
 ):
     return services.create_category(db, data)
 
@@ -54,7 +55,8 @@ def get_categories(
 @router.post("/services", response_model=schemas.ServiceResponse)
 def create_service(
     data: schemas.ServiceCreate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    admin_user: User = Depends(require_admin),
 ):
     return services.create_service(db, data)
 

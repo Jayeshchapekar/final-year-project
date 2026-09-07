@@ -256,9 +256,39 @@ def handle_book_equipment(session, farmer_user_id):
             f"Γé╣{match['price']} mein book ho gaya. Owner ke accept karne ka wait karein.")
 
 
-def handle_check_booking_status(farmer_user_id):
+def handle_check_booking_status(farmer_user_id, message=None):
+    import re
+    from fastapi import HTTPException, status
+
     conn = get_db_connection()
     cursor = conn.cursor(dictionary=True)
+
+    # Check if a specific booking code or UUID was mentioned
+    target_code_or_id = None
+    if message:
+        m = re.search(r"\b(BKG[0-9a-zA-Z]+|[0-9a-fA-F-]{36})\b", message)
+        if m:
+            target_code_or_id = m.group(1)
+
+    if target_code_or_id:
+        cursor.execute("""
+            SELECT b.id, b.booking_code, b.booking_status, b.booking_start, b.user_id, e.equipment_name
+            FROM bookings b
+            JOIN equipment e ON b.equipment_id = e.id
+            WHERE b.booking_code = %s OR b.id = %s
+            LIMIT 1
+        """, (target_code_or_id, target_code_or_id))
+        booking = cursor.fetchone()
+        cursor.close()
+        conn.close()
+
+        if not booking:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Booking '{target_code_or_id}' not found.")
+        if booking["user_id"] != farmer_user_id:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Forbidden: You are not authorized to view this booking.")
+
+        return f"Booking {booking['booking_code']} ({booking['equipment_name']}) status: {booking['booking_status']} (Start: {booking['booking_start']})"
+
     cursor.execute("""
         SELECT b.booking_code, b.booking_status, b.booking_start, e.equipment_name
         FROM bookings b
@@ -279,15 +309,50 @@ def handle_check_booking_status(farmer_user_id):
     return "Aapki recent bookings:\n" + "\n".join(lines)
 
 
-def handle_cancel_booking(farmer_user_id):
+def handle_cancel_booking(farmer_user_id, message=None):
+    import re
+    from fastapi import HTTPException, status
+
     conn = get_db_connection()
     cursor = conn.cursor(dictionary=True)
-    cursor.execute("""
-        SELECT id, booking_code FROM bookings
-        WHERE user_id = %s AND booking_status IN ('PENDING', 'ACCEPTED')
-        ORDER BY created_at DESC LIMIT 1
-    """, (farmer_user_id,))
-    booking = cursor.fetchone()
+
+    # Check if a specific booking code or UUID was requested for cancellation
+    target_code_or_id = None
+    if message:
+        m = re.search(r"\b(BKG[0-9a-zA-Z]+|[0-9a-fA-F-]{36})\b", message)
+        if m:
+            target_code_or_id = m.group(1)
+
+    if target_code_or_id:
+        cursor.execute("""
+            SELECT id, booking_code, user_id, booking_status FROM bookings
+            WHERE booking_code = %s OR id = %s
+            LIMIT 1
+        """, (target_code_or_id, target_code_or_id))
+        booking = cursor.fetchone()
+
+        if not booking:
+            cursor.close()
+            conn.close()
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Booking '{target_code_or_id}' not found.")
+
+        # IDOR prevention check
+        if booking["user_id"] != farmer_user_id:
+            cursor.close()
+            conn.close()
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Forbidden: You are not authorized to cancel this booking.")
+
+        if booking["booking_status"] not in ('PENDING', 'ACCEPTED'):
+            cursor.close()
+            conn.close()
+            return f"Booking {booking['booking_code']} cancel nahi ki ja sakti kyunki iska status '{booking['booking_status']}' hai."
+    else:
+        cursor.execute("""
+            SELECT id, booking_code, user_id, booking_status FROM bookings
+            WHERE user_id = %s AND booking_status IN ('PENDING', 'ACCEPTED')
+            ORDER BY created_at DESC LIMIT 1
+        """, (farmer_user_id,))
+        booking = cursor.fetchone()
 
     if not booking:
         cursor.close()
