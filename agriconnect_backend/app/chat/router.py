@@ -6,7 +6,7 @@ import logging
 import json
 from typing import Optional
 from fastapi import (
-    APIRouter, Depends, Query, Path, status, HTTPException,
+    APIRouter, Depends, Query, Path, status,
     WebSocket, WebSocketDisconnect
 )
 from sqlalchemy.orm import Session
@@ -152,9 +152,10 @@ async def websocket_chat_endpoint(
                     raw_data = json.loads(data_text)
                     payload = schemas.WebSocketIncomingPayload(**raw_data)
                 except Exception as parse_err:
+                    logger.debug("Failed to parse websocket payload: %s", parse_err)
                     await manager.send_personal_message(
                         conversation_id, user_id,
-                        {"type": "error", "detail": f"Invalid JSON payload: {str(parse_err)}"}
+                        {"type": "error", "detail": "Invalid message payload format."}
                     )
                     continue
 

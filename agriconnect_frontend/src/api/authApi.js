@@ -3,6 +3,7 @@ import axiosClient from './axiosClient';
 export const authApi = {
   loginWithPassword: (data) => axiosClient.post('/api/v1/auth/login/password', data),
   loginWithOtp: (data) => axiosClient.post('/api/v1/auth/login', data),
+  loginWithGoogle: (data) => axiosClient.post('/api/v1/auth/google', data),
   sendOtp: (data) => axiosClient.post('/api/v1/auth/send-otp', data),
   verifyOtp: (data) => axiosClient.post('/api/v1/auth/verify-otp', data),
   register: (data) => axiosClient.post('/api/v1/auth/register', data),

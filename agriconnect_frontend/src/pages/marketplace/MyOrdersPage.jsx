@@ -2,6 +2,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { marketplaceApi } from '../../api/marketplaceApi';
 import { paymentsApi } from '../../api/paymentsApi';
+import { useAuthStore } from '../../context/useAuthStore';
+import { initiateRazorpayPayment } from '../../utils/razorpay';
 import { formatCurrency, formatDate } from '../../utils/formatters';
 import { toast } from 'react-hot-toast';
 import {
@@ -169,7 +171,7 @@ function RefundModal({ order, onClose, onSuccess }) {
 }
 
 // ── Order Card ────────────────────────────────────────────────────────────────
-function OrderCard({ order, refunds, onCancel, onRefund }) {
+function OrderCard({ order, refunds, onCancel, onRefund, onPayNow }) {
   const [expanded, setExpanded] = useState(false);
   const [showRefunds, setShowRefunds] = useState(false);
 
@@ -279,6 +281,14 @@ function OrderCard({ order, refunds, onCancel, onRefund }) {
 
         {/* Actions */}
         <div className="mt-4 pt-4 border-t border-slate-100 flex items-center gap-2 flex-wrap">
+          {order.payment_method === 'ONLINE' && order.payment_status?.toUpperCase() !== 'PAID' && order.order_status?.toUpperCase() !== 'CANCELLED' && (
+            <button
+              onClick={() => onPayNow(order)}
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-colors shadow-sm shadow-emerald-600/20"
+            >
+              <CreditCard className="w-3.5 h-3.5" /> Pay with Razorpay
+            </button>
+          )}
           {canCancel && (
             <button
               onClick={() => onCancel(order.order_id)}
@@ -309,6 +319,7 @@ function OrderCard({ order, refunds, onCancel, onRefund }) {
 
 // ── Main Page ─────────────────────────────────────────────────────────────────
 export default function MyOrdersPage() {
+  const { user } = useAuthStore();
   const [orders, setOrders]         = useState([]);
   const [refunds, setRefunds]       = useState([]);
   const [loading, setLoading]       = useState(true);
@@ -340,6 +351,19 @@ export default function MyOrdersPage() {
       toast.success('Order cancelled.');
       fetchData();
     } catch { /* handled by interceptor */ }
+  };
+
+  const handlePayNow = async (order) => {
+    await initiateRazorpayPayment({
+      payee_id: order.seller_id,
+      reference_type: 'PRODUCT_ORDER',
+      reference_id: order.order_id,
+      amount: order.total_amount,
+      user,
+      onSuccess: () => {
+        fetchData();
+      },
+    });
   };
 
   const stats = {
@@ -454,6 +478,7 @@ export default function MyOrdersPage() {
                 refunds={refunds}
                 onCancel={handleCancel}
                 onRefund={setRefundTarget}
+                onPayNow={handlePayNow}
               />
             ))}
           </div>

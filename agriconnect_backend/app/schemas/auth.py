@@ -3,6 +3,19 @@ from typing import Optional
 import re
 
 
+def _clean_phone(v: str) -> str:
+    cleaned = v.strip().replace(" ", "").replace("-", "")
+    if not re.match(r"^\+?[0-9]{10,15}$", cleaned):
+        raise ValueError("Enter a valid phone number (10-15 digits)")
+    return cleaned
+
+
+def _check_password(v: str) -> str:
+    if len(v) < 6:
+        raise ValueError("Password must be at least 6 characters")
+    return v
+
+
 # ── registration ──────────────────────────────────────────────────────────────
 
 class RegisterRequest(BaseModel):
@@ -13,27 +26,41 @@ class RegisterRequest(BaseModel):
     password: str
     gender: str                    # MALE | FEMALE | OTHER
     role_code: str                 # FARMER | EQUIPMENT_OWNER | PRODUCT_SELLER | DRIVER
+    website: Optional[str] = None  # Honeypot field for bot/spam protection
+
+    @field_validator("first_name", "last_name")
+    @classmethod
+    def validate_names(cls, v: str):
+        cleaned = v.strip()
+        if not cleaned:
+            raise ValueError("Name cannot be blank")
+        if len(cleaned) > 60:
+            raise ValueError("Name must not exceed 60 characters")
+        return cleaned
 
     @field_validator("phone")
     @classmethod
-    def validate_phone(cls, v):
-        if not re.match(r"^\+?[0-9]{10,15}$", v):
-            raise ValueError("Enter a valid phone number (10-15 digits)")
-        return v
+    def validate_phone(cls, v: str):
+        return _clean_phone(v)
 
     @field_validator("password")
     @classmethod
-    def validate_password(cls, v):
-        if len(v) < 6:
-            raise ValueError("Password must be at least 6 characters")
-        return v
+    def validate_password(cls, v: str):
+        return _check_password(v)
 
     @field_validator("gender")
     @classmethod
-    def validate_gender(cls, v):
+    def validate_gender(cls, v: str):
         if v not in ("MALE", "FEMALE", "OTHER"):
             raise ValueError("Gender must be MALE, FEMALE, or OTHER")
         return v
+
+
+# ── Google OAuth ──────────────────────────────────────────────────────────────
+
+class GoogleLoginRequest(BaseModel):
+    credential: str
+    role_code: Optional[str] = "FARMER"
 
 
 # ── OTP ───────────────────────────────────────────────────────────────────────
@@ -43,10 +70,8 @@ class SendOTPRequest(BaseModel):
 
     @field_validator("phone")
     @classmethod
-    def validate_phone(cls, v):
-        if not re.match(r"^\+?[0-9]{10,15}$", v):
-            raise ValueError("Enter a valid phone number (10-15 digits)")
-        return v
+    def validate_phone(cls, v: str):
+        return _clean_phone(v)
 
 
 class VerifyOTPRequest(BaseModel):
@@ -55,10 +80,8 @@ class VerifyOTPRequest(BaseModel):
 
     @field_validator("phone")
     @classmethod
-    def validate_phone(cls, v):
-        if not re.match(r"^\+?[0-9]{10,15}$", v):
-            raise ValueError("Enter a valid phone number (10-15 digits)")
-        return v
+    def validate_phone(cls, v: str):
+        return _clean_phone(v)
 
 
 # ── login ─────────────────────────────────────────────────────────────────────
@@ -70,11 +93,8 @@ class LoginRequest(BaseModel):
 
     @field_validator("phone")
     @classmethod
-    def validate_phone(cls, v):
-        if not re.match(r"^\+?[0-9]{10,15}$", v):
-            raise ValueError("Enter a valid phone number (10-15 digits)")
-        return v
-
+    def validate_phone(cls, v: str):
+        return _clean_phone(v)
 
 
 class PasswordLoginRequest(BaseModel):
@@ -84,10 +104,8 @@ class PasswordLoginRequest(BaseModel):
 
     @field_validator("phone")
     @classmethod
-    def validate_phone(cls, v):
-        if not re.match(r"^\+?[0-9]{10,15}$", v):
-            raise ValueError("Enter a valid phone number (10-15 digits)")
-        return v
+    def validate_phone(cls, v: str):
+        return _clean_phone(v)
 
 
 # ── tokens ────────────────────────────────────────────────────────────────────
@@ -118,8 +136,9 @@ class UserProfileResponse(BaseModel):
     first_name: str
     last_name: str
     email: str
-    phone: str
+    phone: Optional[str] = None
     profile_image_url: Optional[str]
+    google_id: Optional[str] = None
     gender: str
     is_verified: bool
     verification_status: str
@@ -171,10 +190,8 @@ class ChangePasswordRequest(BaseModel):
 
     @field_validator("new_password")
     @classmethod
-    def validate_password(cls, v):
-        if len(v) < 6:
-            raise ValueError("Password must be at least 6 characters")
-        return v
+    def validate_password(cls, v: str):
+        return _check_password(v)
 
 
 class ForgotPasswordRequest(BaseModel):
@@ -182,10 +199,8 @@ class ForgotPasswordRequest(BaseModel):
 
     @field_validator("phone")
     @classmethod
-    def validate_phone(cls, v):
-        if not re.match(r"^\+?[0-9]{10,15}$", v):
-            raise ValueError("Enter a valid phone number (10-15 digits)")
-        return v
+    def validate_phone(cls, v: str):
+        return _clean_phone(v)
 
 
 class ResetPasswordRequest(BaseModel):
@@ -195,10 +210,8 @@ class ResetPasswordRequest(BaseModel):
 
     @field_validator("new_password")
     @classmethod
-    def validate_password(cls, v):
-        if len(v) < 6:
-            raise ValueError("Password must be at least 6 characters")
-        return v
+    def validate_password(cls, v: str):
+        return _check_password(v)
 
 
 # ── generic responses ─────────────────────────────────────────────────────────

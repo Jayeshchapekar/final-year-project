@@ -5,19 +5,21 @@ Handles payment creation, signature verification, invoice generation, refunds, a
 import hmac
 import hashlib
 import json
-import uuid
+import logging
 import random
 import string
 from datetime import datetime, timezone
 from decimal import Decimal, ROUND_HALF_UP
-from typing import Optional, List, Tuple
+from typing import Optional, List
 from sqlalchemy.orm import Session
-from sqlalchemy import or_, and_, desc, func
+from sqlalchemy import or_, desc, func
 from fastapi import HTTPException, status
+
+logger = logging.getLogger(__name__)
 
 from app.core.config import settings
 from app.models import models
-from app.payments import schemas, constants
+from app.payments import schemas
 from app.payments.constants import (
     ReferenceType,
     PaymentStatus,
@@ -135,9 +137,10 @@ def create_razorpay_order(
             })
             rzp_order_id = rzp_order["id"]
         except Exception as e:
+            logger.error("Razorpay order creation failed: %s", e)
             raise HTTPException(
                 status_code=status.HTTP_502_BAD_GATEWAY,
-                detail=f"Razorpay gateway error: {str(e)}",
+                detail="Payment gateway communication error. Please try again.",
             )
     else:
         # Mock mode for dev/testing
@@ -715,13 +718,14 @@ def process_refund(
             refund.refund_status = RefundStatus.COMPLETED.value
             refund.refund_date = now
         except Exception as e:
+            logger.error("Razorpay refund failed: %s", e)
             refund.refund_status = RefundStatus.FAILED.value
-            refund.remarks = f"Gateway refund failed: {str(e)}"
+            refund.remarks = "Gateway refund failed"
             db.commit()
             db.refresh(refund)
             raise HTTPException(
                 status_code=status.HTTP_502_BAD_GATEWAY,
-                detail=f"Razorpay refund failed: {str(e)}",
+                detail="Payment gateway refund error. Please contact support.",
             )
     else:
         # Mock/dev mode: auto-complete the refund

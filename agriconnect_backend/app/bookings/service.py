@@ -1,20 +1,13 @@
-import random
-import string
-from typing import Optional, List
+from typing import Optional
+from sqlalchemy import and_
 from sqlalchemy.orm import Session
-from sqlalchemy import and_, or_, func
 from fastapi import HTTPException, status
 
 from app.models import models
 from app.bookings import schemas
 from app.bookings.constants import VALID_TRANSITIONS, BookingStatus
 from app.reviews.service import create_notification
-
-
-def generate_code(prefix: str, length: int = 6) -> str:
-    chars = string.ascii_uppercase + string.digits
-    random_str = ''.join(random.choices(chars, k=length))
-    return f"{prefix}-{random_str}"
+from app.utils.helpers import generate_code
 
 
 def _check_date_overlap(db: Session, equipment_id: str, start, end) -> None:
@@ -100,7 +93,7 @@ def create_booking(db: Session, data: schemas.BookingCreate, user_id: str) -> mo
     booking_code = generate_code("BKG")
 
     # Use pricing_unit from service or default to PER_ACRE if not matching MySQL enum
-    valid_sql_units = ["PER_ACRE", "PER_TRIP", "FIXED", "PER_HOUR", "PER_DAY"]
+    valid_sql_units = {"PER_ACRE", "PER_TRIP", "FIXED", "PER_HOUR", "PER_DAY"}
     pricing_unit = service.service_unit if service.service_unit in valid_sql_units else "PER_ACRE"
 
     booking = models.Booking(

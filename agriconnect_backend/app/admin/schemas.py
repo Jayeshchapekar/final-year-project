@@ -29,7 +29,7 @@ class AdminUserSummary(BaseModel):
     first_name: str
     last_name: str
     email: str
-    phone: str
+    phone: Optional[str] = None
     gender: str
     is_active: bool
     is_verified: bool

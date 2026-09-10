@@ -18,7 +18,6 @@ import re
 import uuid
 import joblib
 import mysql.connector
-from flask import Flask, request, jsonify
 from dotenv import load_dotenv
 
 try:
@@ -28,7 +27,6 @@ except ImportError:
 
 load_dotenv()
 
-app = Flask(__name__)
 
 # ---------- Load trained model + vectorizer once at startup ----------
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -369,64 +367,4 @@ def handle_cancel_booking(farmer_user_id, message=None):
     return f"Booking {booking['booking_code']} cancel ho gayi hai."
 
 
-# =====================================================================
-# Main chat endpoint
-# =====================================================================
 
-@app.route("/chat", methods=["POST"])
-def chat():
-    data = request.get_json()
-    user_id = data.get("user_id")
-    message = data.get("message")
-
-    if not user_id or not message:
-        return jsonify({"error": "user_id and message are required"}), 400
-
-    session = get_session(user_id)
-
-    intent, confidence = classify_intent(message)
-
-    # Merge newly-extracted entities into the session's slots
-    # (only fill slots that are still empty, so earlier answers aren't overwritten)
-    extracted = extract_entities(message, KNOWN_CATEGORIES, KNOWN_SERVICES)
-    for key in ["equipment", "service", "date"]:
-        if extracted[key] and not session["slots"][key]:
-            session["slots"][key] = extracted[key]
-
-    # If we were already mid-booking-flow, keep routing to book_equipment
-    # until all slots are filled, regardless of what intent this turn matched.
-    if session["intent"] == "book_equipment" and any(v is None for v in session["slots"].values()):
-        intent = "book_equipment"
-    else:
-        session["intent"] = intent
-
-    if intent == "greeting":
-        reply = handle_greeting()
-    elif intent == "check_availability":
-        reply = handle_check_availability(session)
-    elif intent == "check_price":
-        reply = handle_check_price(session)
-    elif intent == "book_equipment":
-        reply = handle_book_equipment(session, user_id)
-    elif intent == "check_booking_status":
-        reply = handle_check_booking_status(user_id)
-    elif intent == "cancel_booking":
-        reply = handle_cancel_booking(user_id)
-    else:
-        reply = handle_fallback()
-
-    return jsonify({
-        "reply": reply,
-        "intent": intent,
-        "confidence": round(float(confidence), 2),
-        "slots": session["slots"]
-    })
-
-
-@app.route("/health", methods=["GET"])
-def health():
-    return jsonify({"status": "ok"})
-
-
-if __name__ == "__main__":
-    app.run(debug=True, port=5000)

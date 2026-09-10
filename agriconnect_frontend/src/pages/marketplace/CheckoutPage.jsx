@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { marketplaceApi } from '../../api/marketplaceApi';
 import { useCartStore } from '../../context/useCartStore';
+import { useAuthStore } from '../../context/useAuthStore';
+import { initiateRazorpayPayment } from '../../utils/razorpay';
 import { formatCurrency } from '../../utils/formatters';
 import { toast } from 'react-hot-toast';
 import {
@@ -132,6 +134,7 @@ function AddAddressForm({ onSaved, onCancel }) {
 export default function CheckoutPage() {
   const navigate = useNavigate();
   const { cart, resetCart } = useCartStore();
+  const { user } = useAuthStore();
   const [step, setStep] = useState(1);
   const [addresses, setAddresses] = useState([]);
   const [selectedAddr, setSelectedAddr] = useState(null);
@@ -164,10 +167,33 @@ export default function CheckoutPage() {
     if (!selectedAddr) { toast.error('Please select a delivery address.'); return; }
     setPlacing(true);
     try {
-      await marketplaceApi.checkout({ address_id: selectedAddr, payment_method: paymentMethod });
-      resetCart();
-      toast.success('🎉 Order placed successfully!');
-      navigate('/my-orders');
+      const res = await marketplaceApi.checkout({ address_id: selectedAddr, payment_method: paymentMethod });
+      const orderList = Array.isArray(res) ? res : [res];
+      const primaryOrder = orderList[0];
+
+      if (paymentMethod === 'ONLINE' && primaryOrder) {
+        await initiateRazorpayPayment({
+          payee_id: primaryOrder.seller_id,
+          reference_type: 'PRODUCT_ORDER',
+          reference_id: primaryOrder.order_id,
+          amount: primaryOrder.total_amount,
+          user,
+          onSuccess: () => {
+            resetCart();
+            toast.success('🎉 Payment completed & order confirmed!');
+            navigate('/my-orders');
+          },
+          onDismiss: () => {
+            resetCart();
+            toast('Order created! You can pay later from My Orders.', { icon: '📦' });
+            navigate('/my-orders');
+          },
+        });
+      } else {
+        resetCart();
+        toast.success('🎉 Order placed successfully!');
+        navigate('/my-orders');
+      }
     } catch { /* handled */ } finally { setPlacing(false); }
   };
 

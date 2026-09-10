@@ -18,7 +18,7 @@ from app.utils.auth import (
     generate_otp, get_user_roles,
 )
 from app.utils.otp import store_otp, verify_otp, check_otp_rate_limit, send_otp_sms
-from app.utils.cloudinary_helper import upload_image
+from app.utils.cloudinary_upload import upload_image_file as upload_image
 from app.schemas.auth import (
     RegisterRequest, UpdateProfileRequest,
     ChangePasswordRequest, ResetPasswordRequest,
@@ -304,3 +304,111 @@ def reset_password(data: ResetPasswordRequest, db: Session) -> None:
 
     user.password_hash = hash_password(data.new_password)
     db.commit()
+
+
+# ── Google OAuth ──────────────────────────────────────────────────────────────
+
+async def authenticate_google_user(credential: str, role_code: Optional[str], db: Session) -> TokenResponse:
+    """Verify Google OAuth ID token with Google's tokeninfo endpoint,
+    find or create user, and issue access + refresh tokens.
+    """
+    import httpx
+    import logging
+    logger = logging.getLogger(__name__)
+
+    # 1. Verify token with Google's tokeninfo endpoint
+    try:
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            resp = await client.get(
+                "https://oauth2.googleapis.com/tokeninfo",
+                params={"id_token": credential}
+            )
+            if resp.status_code != 200:
+                raise HTTPException(status_code=401, detail="Invalid Google token")
+            google_data = resp.json()
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error validating Google token: {e}")
+        raise HTTPException(status_code=500, detail="Failed to verify Google token with Google servers")
+
+    # 2. Validate audience
+    client_id = settings.GOOGLE_CLIENT_ID
+    aud = google_data.get("aud")
+    azp = google_data.get("azp")
+    if client_id and aud != client_id and azp != client_id:
+        raise HTTPException(status_code=401, detail="Google token client ID mismatch")
+
+    email = google_data.get("email")
+    if not email:
+        raise HTTPException(status_code=400, detail="Google token does not contain an email address")
+
+    google_sub = google_data.get("sub")
+    name = google_data.get("name", "").strip()
+    first_name = google_data.get("given_name") or (name.split(" ")[0] if name else "Google")
+    name_parts = name.split(" ")
+    last_name = google_data.get("family_name") or (name_parts[-1] if len(name_parts) > 1 else "User")
+    picture = google_data.get("picture")
+
+    # 3. Lookup user by google_id or email
+    user = None
+    if google_sub:
+        user = db.query(User).filter(User.google_id == google_sub).first()
+    if not user:
+        user = db.query(User).filter(User.email == email).first()
+
+    if user:
+        if not user.is_active:
+            raise HTTPException(status_code=403, detail="Account is deactivated")
+
+        # Link google_id if not present
+        if not user.google_id and google_sub:
+            user.google_id = google_sub
+        if picture and not user.profile_image_url:
+            user.profile_image_url = picture
+        if not user.is_verified:
+            user.is_verified = True
+            user.verification_status = "verified"
+        db.commit()
+    else:
+        # Create new user
+        role_code_clean = (role_code or "FARMER").upper()
+        role = db.query(Role).filter(Role.role_code == role_code_clean, Role.is_active == True).first()
+        if not role:
+            role = db.query(Role).filter(Role.role_code == "FARMER").first()
+
+        user = User(
+            first_name=first_name,
+            last_name=last_name,
+            email=email,
+            phone=None,
+            password_hash=None,
+            google_id=google_sub,
+            profile_image_url=picture,
+            gender="OTHER",
+            is_active=True,
+            is_verified=True,
+            verification_status="verified",
+        )
+        db.add(user)
+        db.flush()
+
+        if role:
+            user_role = UserRole(user_id=user.id, role_id=role.id)
+            db.add(user_role)
+        db.commit()
+
+    # 4. Generate JWT tokens
+    roles = get_user_roles(user, db)
+    access_token = create_access_token({"sub": user.id, "roles": roles})
+    refresh_token = create_refresh_token({"sub": user.id})
+
+    return TokenResponse(
+        access_token=access_token,
+        refresh_token=refresh_token,
+        user_id=user.id,
+        first_name=user.first_name,
+        last_name=user.last_name,
+        roles=roles,
+    )
+

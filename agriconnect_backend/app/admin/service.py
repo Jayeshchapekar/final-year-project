@@ -3,31 +3,20 @@ Business logic and security guards for Admin Control Panel & Dispute Resolution 
 Includes RBAC authorization, platform analytics aggregation, user KYC verification,
 user account banning, and dispute resolution.
 """
-import re
-import html
 import logging
 from datetime import datetime, timezone
-from typing import Optional, List, Dict
+from typing import Optional
 from sqlalchemy.orm import Session
-from sqlalchemy import func, desc, or_, and_
+from sqlalchemy import func, desc, or_
 from fastapi import HTTPException, status
 
 from app.models import models
-from app.admin import schemas, constants
-from app.admin.constants import (
-    DisputeStatus, DisputeType, DisputePriority, ResolutionType, UserVerificationStatus
-)
+from app.admin import schemas
+from app.admin.constants import DisputeStatus, ResolutionType
 from app.reviews.service import create_notification
+from app.utils.sanitizer import sanitize_text
 
 logger = logging.getLogger(__name__)
-
-
-def sanitize_text(text: Optional[str]) -> Optional[str]:
-    """Sanitize input text to prevent XSS attacks."""
-    if not text:
-        return text
-    clean = re.sub(r'<[^>]*>', '', text)
-    return html.escape(clean.strip())
 
 
 def verify_admin_role(user: models.User) -> None:
@@ -43,8 +32,26 @@ def verify_admin_role(user: models.User) -> None:
         )
 
 
-def _format_user_summary(user: Optional[models.User]) -> Optional[schemas.AdminUserSummary]:
-    """Helper to convert user DB model to AdminUserSummary."""
+def _mask_phone(phone: Optional[str]) -> Optional[str]:
+    if not phone:
+        return None
+    clean = str(phone).strip()
+    if len(clean) >= 6:
+        return f"{clean[:2]}*****{clean[-3:]}"
+    return "*****"
+
+
+def _mask_email(email: Optional[str]) -> str:
+    if not email:
+        return ""
+    parts = email.split("@", 1)
+    if len(parts) == 2 and len(parts[0]) > 0:
+        return f"{parts[0][0]}***@{parts[1]}"
+    return "***@***"
+
+
+def _format_user_summary(user: Optional[models.User], is_admin: bool = False) -> Optional[schemas.AdminUserSummary]:
+    """Helper to convert user DB model to AdminUserSummary with PII masking for non-admin viewers."""
     if not user:
         return None
     role_codes = []
@@ -52,12 +59,16 @@ def _format_user_summary(user: Optional[models.User]) -> Optional[schemas.AdminU
         for ur in user.roles:
             if hasattr(ur, "role") and ur.role and hasattr(ur.role, "role_code"):
                 role_codes.append(ur.role.role_code)
+
+    phone_val = user.phone if is_admin else _mask_phone(user.phone)
+    email_val = user.email if is_admin else _mask_email(user.email)
+
     return schemas.AdminUserSummary(
         id=user.id,
         first_name=user.first_name,
         last_name=user.last_name,
-        email=user.email,
-        phone=user.phone,
+        email=email_val,
+        phone=phone_val,
         gender=user.gender,
         is_active=user.is_active,
         is_verified=user.is_verified,
@@ -158,7 +169,7 @@ def list_platform_users(
     total = query.count()
     users = query.order_by(desc(models.User.created_at)).offset(skip).limit(limit).all()
 
-    items = [_format_user_summary(u) for u in users]
+    items = [_format_user_summary(u, is_admin=True) for u in users]
     return schemas.AdminUserListResponse(total=total, items=items)
 
 
@@ -194,7 +205,7 @@ def update_user_verification_status(
         notification_type="SUCCESS" if status_val == "verified" else "WARNING",
     )
 
-    return _format_user_summary(user)
+    return _format_user_summary(user, is_admin=True)
 
 
 def toggle_user_active_status(
@@ -229,15 +240,15 @@ def toggle_user_active_status(
         priority="HIGH",
     )
 
-    return _format_user_summary(user)
+    return _format_user_summary(user, is_admin=True)
 
 
 # ── Dispute Resolution Service ───────────────────────────────────────────────
 
-def _format_dispute_response(dispute: models.Dispute) -> schemas.DisputeResponse:
+def _format_dispute_response(dispute: models.Dispute, is_admin: bool = False) -> schemas.DisputeResponse:
     """Helper to convert dispute DB model to DisputeResponse with formatted user summaries."""
-    complainant_summary = _format_user_summary(dispute.complainant) if dispute.complainant else None
-    defendant_summary = _format_user_summary(dispute.defendant) if dispute.defendant else None
+    complainant_summary = _format_user_summary(dispute.complainant, is_admin=is_admin) if dispute.complainant else None
+    defendant_summary = _format_user_summary(dispute.defendant, is_admin=is_admin) if dispute.defendant else None
 
     dispute_type_str = dispute.dispute_type.value if hasattr(dispute.dispute_type, "value") else str(dispute.dispute_type)
     dispute_status_str = dispute.dispute_status.value if hasattr(dispute.dispute_status, "value") else str(dispute.dispute_status)
@@ -310,7 +321,7 @@ def create_dispute(
         priority="HIGH",
     )
 
-    return _format_dispute_response(dispute)
+    return _format_dispute_response(dispute, is_admin=False)
 
 
 def get_disputes(
@@ -351,7 +362,7 @@ def get_disputes(
     total = query.count()
     items = query.order_by(desc(models.Dispute.created_at)).offset(skip).limit(limit).all()
 
-    formatted_items = [_format_dispute_response(d) for d in items]
+    formatted_items = [_format_dispute_response(d, is_admin=is_admin) for d in items]
     return schemas.DisputeListResponse(total=total, items=formatted_items)
 
 
@@ -365,7 +376,7 @@ def get_dispute_by_id(db: Session, dispute_id: int, current_user: models.User) -
     if not is_admin and dispute.raised_by != current_user.id and dispute.against_user_id != current_user.id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="You do not have access to view this dispute.")
 
-    return _format_dispute_response(dispute)
+    return _format_dispute_response(dispute, is_admin=is_admin)
 
 
 def assign_dispute_to_admin(
@@ -403,12 +414,11 @@ def assign_dispute_to_admin(
             priority="MEDIUM",
         )
 
-        return _format_dispute_response(dispute)
+        return _format_dispute_response(dispute, is_admin=True)
     except Exception as e:
         db.rollback()
         logger.error(f"Error in assign_dispute_to_admin: {e}")
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"Failed to assign dispute: {str(e)}")
-
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to assign dispute due to an internal server error.")
 
 
 def resolve_dispute(
@@ -429,11 +439,12 @@ def resolve_dispute(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid resolution type.")
 
     clean_notes = sanitize_text(data.resolution)
+    now = datetime.utcnow()
 
     dispute.dispute_status = DisputeStatus.RESOLVED.value
     dispute.resolution_type = res_type
     dispute.resolution = clean_notes
-    dispute.resolved_at = datetime.now(timezone.utc)
+    dispute.resolved_at = now
     if not dispute.assigned_admin:
         dispute.assigned_admin = current_user.id
 
@@ -467,5 +478,5 @@ def resolve_dispute(
         notification_type="WARNING" if res_type in ["WARNING", "BAN"] else "INFO",
     )
 
-    return _format_dispute_response(dispute)
+    return _format_dispute_response(dispute, is_admin=True)
 

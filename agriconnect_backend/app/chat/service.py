@@ -2,28 +2,16 @@
 Business logic and database persistence for the Real-Time WebSocket Chat module.
 Handles conversation creation, message history, read receipts, and HTML sanitization.
 """
-import re
-import html
 from datetime import datetime, timezone
-from typing import Optional, List, Tuple
+from typing import Optional, List
 from sqlalchemy.orm import Session
-from sqlalchemy import or_, and_, desc, func
+from sqlalchemy import desc, func
 from fastapi import HTTPException, status
 
 from app.models import models
-from app.chat import schemas, constants
-from app.chat.constants import ConversationType, MessageType, ParticipantRole
-
-
-def sanitize_text(text: Optional[str]) -> Optional[str]:
-    """Sanitize message text to prevent XSS attacks while preserving clean text."""
-    if not text:
-        return text
-    # Strip HTML tags
-    clean = re.sub(r'<[^>]*>', '', text)
-    # Escape HTML special chars
-    clean = html.escape(clean.strip())
-    return clean
+from app.chat import schemas
+from app.chat.constants import ConversationType, ParticipantRole
+from app.utils.sanitizer import sanitize_text
 
 
 def is_participant(db: Session, conversation_id: int, user_id: str) -> bool:

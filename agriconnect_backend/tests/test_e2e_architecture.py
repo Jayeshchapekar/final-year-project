@@ -39,6 +39,8 @@ from app.models.models import (
 from app.utils.auth import create_access_token
 
 client = TestClient(app)
+from app.core.limiter import limiter
+limiter.enabled = False
 
 errors = []
 passed = 0

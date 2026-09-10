@@ -1,18 +1,12 @@
-import random
-import string
-from sqlalchemy.orm import Session
-from fastapi import HTTPException, status
 from typing import List, Optional, Dict
+from sqlalchemy.orm import Session
+from fastapi import HTTPException
 
 from app.models import models
 from app.schemas import marketplace as schemas
 from app.utils.cloudinary_upload import upload_image
 from app.reviews.service import create_notification
-
-def generate_code(prefix: str, length: int = 6) -> str:
-    chars = string.ascii_uppercase + string.digits
-    random_str = ''.join(random.choices(chars, k=length))
-    return f"{prefix}-{random_str}"
+from app.utils.helpers import generate_code
 
 
 # ── Categories ────────────────────────────────────────────────────────────────
@@ -440,12 +434,18 @@ def update_order_status(db: Session, order_id: int, data: schemas.OrderStatusUpd
 
     if data.order_status == "CANCELLED" and order.order_status != "CANCELLED":
         items = db.query(models.OrderItem).filter(models.OrderItem.order_id == order.order_id).all()
-        for item in items:
-            product = db.query(models.Product).filter(models.Product.product_id == item.product_id).first()
-            if product:
-                product.stock_quantity += item.quantity
-                if product.stock_quantity > 0 and product.product_status == "OUT_OF_STOCK":
-                    product.product_status = "AVAILABLE"
+        if items:
+            product_ids = [item.product_id for item in items]
+            products = {
+                p.product_id: p
+                for p in db.query(models.Product).filter(models.Product.product_id.in_(product_ids)).all()
+            }
+            for item in items:
+                product = products.get(item.product_id)
+                if product:
+                    product.stock_quantity += item.quantity
+                    if product.stock_quantity > 0 and product.product_status == "OUT_OF_STOCK":
+                        product.product_status = "AVAILABLE"
 
     order.order_status = data.order_status
     if data.payment_status:

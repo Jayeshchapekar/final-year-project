@@ -2,28 +2,16 @@
 Business logic for Ratings, Reviews & In-App Notifications module.
 Includes verified purchase/booking checks, rating aggregation, and notification dispatch.
 """
-import re
-import html
 from datetime import datetime, timezone
-from typing import Optional, List, Dict
+from typing import Optional
 from sqlalchemy.orm import Session
-from sqlalchemy import func, desc, and_, or_
+from sqlalchemy import func, desc, case
 from fastapi import HTTPException, status
 
 from app.models import models
-from app.reviews import schemas, constants
-from app.reviews.constants import (
-    ReviewType, ReviewStatus, ReplyStatus,
-    NotificationType, NotificationPriority, NotificationReferenceType
-)
-
-
-def sanitize_text(text: Optional[str]) -> Optional[str]:
-    """Sanitize review text and replies to prevent XSS attacks."""
-    if not text:
-        return text
-    clean = re.sub(r'<[^>]*>', '', text)
-    return html.escape(clean.strip())
+from app.reviews import schemas
+from app.reviews.constants import ReviewType, ReviewStatus, ReplyStatus, NotificationType
+from app.utils.sanitizer import sanitize_text
 
 
 # ── Reviews Service Functions ────────────────────────────────────────────────
@@ -153,7 +141,15 @@ def get_reviews_for_reference(
     total = query.count()
     items = query.order_by(desc(models.Review.created_at)).offset(skip).limit(limit).all()
 
-    return schemas.ReviewListResponse(total=total, items=items)
+    formatted_items = []
+    for r in items:
+        resp = schemas.ReviewResponse.model_validate(r)
+        if r.is_anonymous:
+            resp.reviewer_id = "ANONYMOUS"
+            resp.reviewer = None
+        formatted_items.append(resp)
+
+    return schemas.ReviewListResponse(total=total, items=formatted_items)
 
 
 def get_rating_summary(
@@ -161,14 +157,27 @@ def get_rating_summary(
     review_type: str,
     reference_id: int,
 ) -> schemas.RatingSummaryResponse:
-    """Calculate rating statistics, average score, and 1-to-5 star counts."""
-    query = db.query(models.Review).filter(
-        models.Review.review_type == review_type.upper(),
-        models.Review.reference_id == reference_id,
-        models.Review.review_status == ReviewStatus.ACTIVE.value,
+    """Calculate rating statistics, average score, and 1-to-5 star counts in a single aggregation query."""
+    stats = (
+        db.query(
+            func.count(models.Review.review_id).label("total"),
+            func.avg(models.Review.rating).label("avg_rating"),
+            func.sum(case((models.Review.is_verified == True, 1), else_=0)).label("verified_count"),
+            func.sum(case((models.Review.rating == 5, 1), else_=0)).label("star_5"),
+            func.sum(case((models.Review.rating == 4, 1), else_=0)).label("star_4"),
+            func.sum(case((models.Review.rating == 3, 1), else_=0)).label("star_3"),
+            func.sum(case((models.Review.rating == 2, 1), else_=0)).label("star_2"),
+            func.sum(case((models.Review.rating == 1, 1), else_=0)).label("star_1"),
+        )
+        .filter(
+            models.Review.review_type == review_type.upper(),
+            models.Review.reference_id == reference_id,
+            models.Review.review_status == ReviewStatus.ACTIVE.value,
+        )
+        .one()
     )
 
-    total_reviews = query.count()
+    total_reviews = int(stats.total or 0)
     if total_reviews == 0:
         return schemas.RatingSummaryResponse(
             average_rating=0.0,
@@ -177,19 +186,17 @@ def get_rating_summary(
             star_distribution={"5_star": 0, "4_star": 0, "3_star": 0, "2_star": 0, "1_star": 0},
         )
 
-    avg_score = query.with_entities(func.avg(models.Review.rating)).scalar() or 0.0
-    verified_count = query.filter(models.Review.is_verified == True).count()
-
-    star_counts = {}
-    for star in range(5, 0, -1):
-        c = query.filter(models.Review.rating == star).count()
-        star_counts[f"{star}_star"] = c
-
     return schemas.RatingSummaryResponse(
-        average_rating=round(float(avg_score), 1),
+        average_rating=round(float(stats.avg_rating or 0.0), 1),
         total_reviews=total_reviews,
-        verified_reviews_count=verified_count,
-        star_distribution=star_counts,
+        verified_reviews_count=int(stats.verified_count or 0),
+        star_distribution={
+            "5_star": int(stats.star_5 or 0),
+            "4_star": int(stats.star_4 or 0),
+            "3_star": int(stats.star_3 or 0),
+            "2_star": int(stats.star_2 or 0),
+            "1_star": int(stats.star_1 or 0),
+        },
     )
 
 
@@ -206,7 +213,12 @@ def vote_review_helpful(
     review.helpful_count += 1
     db.commit()
     db.refresh(review)
-    return review
+
+    resp = schemas.ReviewResponse.model_validate(review)
+    if review.is_anonymous:
+        resp.reviewer_id = "ANONYMOUS"
+        resp.reviewer = None
+    return resp
 
 
 def create_review_reply(

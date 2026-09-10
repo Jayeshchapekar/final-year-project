@@ -19,7 +19,7 @@ Equipment Rental API — complete module.
     GET    /{id}/availability      → list slots
     DELETE /availability/{slot_id} → remove slot (owner only)
 """
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
+from fastapi import APIRouter, Depends, UploadFile, File
 from sqlalchemy.orm import Session
 from typing import List, Optional
 

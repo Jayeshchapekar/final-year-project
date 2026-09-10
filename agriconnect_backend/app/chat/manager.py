@@ -1,10 +1,11 @@
+
 """
 WebSocket Connection Manager for AgriConnect Chat.
 Manages active WebSocket connections by conversation room and user ID.
 """
 import logging
 from typing import Dict, Set
-from fastapi import WebSocket, status
+from fastapi import WebSocket
 
 logger = logging.getLogger(__name__)
 

@@ -2,7 +2,6 @@
 FastAPI router for Ratings, Reviews & In-App Notifications module.
 Prefix in main.py: /api/v1 -> Full endpoints start with /api/v1/reviews & /api/v1/notifications
 """
-from typing import Optional
 from fastapi import APIRouter, Depends, Query, Path, status
 from sqlalchemy.orm import Session
 

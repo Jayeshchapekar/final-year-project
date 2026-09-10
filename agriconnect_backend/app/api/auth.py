@@ -25,7 +25,7 @@ from app.core.database import get_db
 from app.models.models import User
 from app.schemas.auth import (
     RegisterRequest, SendOTPRequest, VerifyOTPRequest,
-    LoginRequest, PasswordLoginRequest,
+    LoginRequest, PasswordLoginRequest, GoogleLoginRequest,
     TokenResponse, RefreshTokenRequest, RefreshTokenResponse,
     UserProfileResponse, UpdateProfileRequest,
     ChangePasswordRequest, ForgotPasswordRequest, ResetPasswordRequest,
@@ -47,6 +47,9 @@ bearer_scheme = HTTPBearer()
 @limiter.limit(settings.RATE_LIMIT_REGISTER)
 async def register(request: Request, data: RegisterRequest, db: Session = Depends(get_db)):
     """Create a new account and send OTP for phone verification."""
+    if data.website:
+        # Automated bot triggered the honeypot
+        raise HTTPException(status_code=400, detail="Invalid registration submission")
     result = await auth_service.register_user(data, db)
     return result
 
@@ -119,6 +122,16 @@ def login_password(request: Request, data: PasswordLoginRequest, db: Session = D
     """Login with phone + password. Requires verified phone number."""
     client_ip = get_real_client_ip(request)
     return auth_service.login_with_password(data.phone, data.password, db, client_ip=client_ip)
+
+
+# ── login with Google OAuth ───────────────────────────────────────────────────
+
+@router.post("/google", response_model=TokenResponse)
+@limiter.limit(settings.RATE_LIMIT_LOGIN)
+async def login_google(request: Request, data: GoogleLoginRequest, db: Session = Depends(get_db)):
+    """Authenticate with Google OAuth ID token. Creates user if not already registered."""
+    return await auth_service.authenticate_google_user(data.credential, data.role_code, db)
+
 
 
 # ── refresh token ─────────────────────────────────────────────────────────────
@@ -289,17 +302,22 @@ def list_kyc_documents(
     db: Session = Depends(get_db),
 ):
     """List all KYC documents submitted by the current user."""
-    docs = db.query(UserDocument).filter(UserDocument.user_id == current_user.id).all()
-    result = []
-    for d in docs:
-        doc_type = db.query(DocumentType).filter(DocumentType.id == d.document_type_id).first()
-        result.append({
+    rows = (
+        db.query(UserDocument, DocumentType.type_name)
+        .outerjoin(DocumentType, UserDocument.document_type_id == DocumentType.id)
+        .filter(UserDocument.user_id == current_user.id)
+        .all()
+    )
+    result = [
+        {
             "document_id": d.id,
-            "document_type": doc_type.type_name if doc_type else "UNKNOWN",
+            "document_type": type_name or "UNKNOWN",
             "document_url": d.document_url,
             "verification_status": d.verification_status,
             "uploaded_at": d.created_at,
-        })
+        }
+        for d, type_name in rows
+    ]
     return {"items": result, "total": len(result)}
 
 

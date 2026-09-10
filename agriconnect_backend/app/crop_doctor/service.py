@@ -15,6 +15,7 @@ from app.crop_doctor.schemas import (
     DiseaseCatalogResponse, DiseaseCatalogItem, SupportedCropItem,
     RecommendedProduct
 )
+from app.services.gemini_service import diagnose_crop_disease
 
 
 def _match_disease(crop_name: Optional[str], symptoms_text: Optional[str], image_url: Optional[str]) -> Dict[str, Any]:
@@ -104,13 +105,28 @@ def diagnose_leaf_image(
     Diagnoses leaf disease, generates organic & chemical treatments,
     links remedies to marketplace products, and logs scan to database.
     """
-    # 1. Match disease
-    matched = _match_disease(crop_name=crop_name, symptoms_text=symptoms_text, image_url=image_url)
-    
-    # Realistic confidence calculation
-    base_conf = float(matched.get("default_confidence", 94.0))
-    jitter = round(random.uniform(-1.5, 2.0), 1)
-    confidence = min(99.4, max(85.0, round(base_conf + jitter, 1)))
+    # 1. Attempt Gemini AI diagnosis (multimodal / expert reasoning)
+    gemini_diag = None
+    if symptoms_text or image_url or crop_name:
+        gemini_diag = diagnose_crop_disease(
+            crop_name=crop_name,
+            symptoms=symptoms_text,
+            image_url=image_url
+        )
+
+    if gemini_diag and gemini_diag.get("disease_name"):
+        matched = gemini_diag
+        confidence = float(gemini_diag.get("confidence", 94.0))
+        if not matched.get("crop_name"):
+            matched["crop_name"] = crop_name or "Crop"
+        fallback_matched = _match_disease(crop_name=crop_name, symptoms_text=symptoms_text, image_url=image_url)
+        matched["recommended_products"] = fallback_matched.get("recommended_products", [])
+    else:
+        # Fallback to catalog heuristic matcher
+        matched = _match_disease(crop_name=crop_name, symptoms_text=symptoms_text, image_url=image_url)
+        base_conf = float(matched.get("default_confidence", 94.0))
+        jitter = round(random.uniform(-1.5, 2.0), 1)
+        confidence = min(99.4, max(85.0, round(base_conf + jitter, 1)))
 
     # 2. Enrich with marketplace product recommendations
     products = _link_marketplace_products(matched.get("recommended_products", []), db=db)

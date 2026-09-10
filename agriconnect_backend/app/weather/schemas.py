@@ -2,7 +2,7 @@
 Pydantic schemas for the Weather & Smart Crop Advisory module.
 """
 from pydantic import BaseModel, Field
-from typing import Optional, List
+from typing import List
 from datetime import datetime, date
 
 

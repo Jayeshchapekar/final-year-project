@@ -6,6 +6,7 @@ import {
   Tractor, User, Phone, Mail, Lock, ChevronRight, ChevronLeft,
   Sprout, ShoppingBag, ShieldCheck, Eye, EyeOff, CheckCircle2
 } from 'lucide-react';
+import GoogleLoginButton from '../../components/auth/GoogleLoginButton';
 
 const ROLES = [
   {
@@ -71,8 +72,9 @@ export default function RegisterPage({ defaultRole }) {
   });
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [agreeToTerms, setAgreeToTerms] = useState(false);
   const [form, setForm] = useState({
-    first_name: '', last_name: '', phone: '', email: '', password: '', gender: 'MALE',
+    first_name: '', last_name: '', phone: '', email: '', password: '', gender: 'MALE', website: '',
   });
   const navigate = useNavigate();
 
@@ -86,13 +88,30 @@ export default function RegisterPage({ defaultRole }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!selectedRole) return;
+
+    if (!agreeToTerms) {
+      toast.error('Please accept the Terms & Conditions and Privacy Policy to continue.');
+      return;
+    }
+
+    const cleanPhone = form.phone.trim().replace(/\D/g, '');
+    if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
+      toast.error('Please enter a valid 10-digit mobile number starting with 6, 7, 8, or 9.');
+      return;
+    }
+
+    if (form.password.length < 6) {
+      toast.error('Password must be at least 6 characters long.');
+      return;
+    }
+
     setIsLoading(true);
     try {
-      await authApi.register({ ...form, role_code: selectedRole.code });
+      await authApi.register({ ...form, phone: cleanPhone, role_code: selectedRole.code });
       // Send OTP after registration
-      await authApi.sendOtp({ phone: form.phone });
+      await authApi.sendOtp({ phone: cleanPhone });
       toast.success('Account created! Please verify your phone number.');
-      navigate('/verify-phone', { state: { phone: form.phone } });
+      navigate('/verify-phone', { state: { phone: cleanPhone } });
     } catch (err) {
       // error handled by axiosClient interceptor
     } finally {
@@ -164,6 +183,17 @@ export default function RegisterPage({ defaultRole }) {
                 );
               })}
             </div>
+
+            <div className="relative my-6">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-slate-200" />
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-white px-3 text-slate-400 font-bold tracking-wider">Or quick sign up</span>
+              </div>
+            </div>
+
+            <GoogleLoginButton text="signup_with" roleCode="FARMER" />
 
             <p className="text-center text-xs text-slate-400 mt-6">
               Already have an account?{' '}
@@ -281,6 +311,41 @@ export default function RegisterPage({ defaultRole }) {
                 </div>
               </div>
 
+              {/* Honeypot field for bot/spam protection — invisible to human users */}
+              <div style={{ position: 'absolute', left: '-9999px', opacity: 0, pointerEvents: 'none' }} aria-hidden="true">
+                <label htmlFor="reg-website">Leave this field blank</label>
+                <input
+                  id="reg-website"
+                  type="text"
+                  name="website"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={form.website}
+                  onChange={handleChange}
+                />
+              </div>
+
+              {/* Terms & Privacy Agreement */}
+              <div className="flex items-start gap-2.5 pt-1">
+                <input
+                  type="checkbox"
+                  id="agree-terms"
+                  checked={agreeToTerms}
+                  onChange={(e) => setAgreeToTerms(e.target.checked)}
+                  className="mt-0.5 w-4 h-4 rounded text-emerald-600 border-slate-300 focus:ring-emerald-500 cursor-pointer"
+                />
+                <label htmlFor="agree-terms" className="text-xs text-slate-600 cursor-pointer leading-relaxed">
+                  I agree to AgriConnect's{' '}
+                  <Link to="/terms-and-conditions" target="_blank" className="text-emerald-700 font-bold hover:underline">
+                    Terms & Conditions
+                  </Link>{' '}
+                  and{' '}
+                  <Link to="/privacy-policy" target="_blank" className="text-emerald-700 font-bold hover:underline">
+                    Privacy Policy
+                  </Link>.
+                </label>
+              </div>
+
               {/* Trust Note */}
               <div className="flex items-start gap-2.5 bg-emerald-50 border border-emerald-100 rounded-xl px-4 py-3">
                 <ShieldCheck className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
@@ -300,6 +365,17 @@ export default function RegisterPage({ defaultRole }) {
                   <>Create Account & Verify Phone <ChevronRight className="w-4 h-4" /></>
                 )}
               </button>
+
+              <div className="relative my-4">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full border-t border-slate-200" />
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                  <span className="bg-white px-3 text-slate-400 font-bold tracking-wider">Or sign up with</span>
+                </div>
+              </div>
+
+              <GoogleLoginButton text="signup_with" roleCode={selectedRole?.code || 'FARMER'} />
 
               <p className="text-center text-xs text-slate-400">
                 Already registered?{' '}

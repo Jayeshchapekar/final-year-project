@@ -9,14 +9,20 @@ Tests:
 """
 import unittest
 import uuid
+import sys
+import os
 import threading
 from decimal import Decimal
 from datetime import datetime, timedelta, timezone
+
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from main import app
+from app.core.limiter import limiter
+limiter.enabled = False
 from app.core.config import settings
 from app.core.database import SessionLocal
 from app.models.models import (

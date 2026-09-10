@@ -1,0 +1,36 @@
+# AgriConnect Robots Configuration
+# Only index genuinely public content; protect private/authenticated portals.
+
+User-agent: *
+Allow: /
+Allow: /equipment$
+Allow: /marketplace$
+Allow: /mandi$
+Allow: /weather$
+Allow: /crop-doctor$
+Allow: /crop-calendar$
+Allow: /privacy-policy$
+Allow: /terms-and-conditions$
+
+# Disallow private user accounts, dashboards, checkout, and admin zones
+Disallow: /admin/
+Disallow: /dashboard
+Disallow: /farmer/
+Disallow: /owner/
+Disallow: /seller/
+Disallow: /profile
+Disallow: /checkout
+Disallow: /my-bookings
+Disallow: /my-orders
+Disallow: /my-reviews
+Disallow: /payments/
+Disallow: /invoices/
+Disallow: /chat
+Disallow: /api/
+Disallow: /login
+Disallow: /register
+Disallow: /verify-phone
+Disallow: /forgot-password
+
+# Canonical Sitemap Reference (Replace YOUR_PRODUCTION_DOMAIN with your live domain)
+Sitemap: https://YOUR_PRODUCTION_DOMAIN/sitemap.xml

@@ -1,0 +1,16 @@
+{
+  "name": "AgriConnect",
+  "short_name": "AgriConnect",
+  "description": "On-demand farm equipment rental, certified agri-inputs marketplace, and smart crop advisory for Indian farmers.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#022c22",
+  "theme_color": "#059669",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

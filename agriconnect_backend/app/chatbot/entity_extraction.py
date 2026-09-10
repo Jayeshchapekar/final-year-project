@@ -1,4 +1,4 @@
-﻿"""
+"""
 Step 5: Entity extraction.
 
 Given a farmer's message, this extracts:

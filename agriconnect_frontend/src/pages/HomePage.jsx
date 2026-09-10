@@ -5,12 +5,14 @@ import {
   Star, MapPin, ArrowRight,
   TrendingUp, Users, Award,
   Zap, BarChart2, CloudSun, ShoppingBag,
-  Sparkles, Globe2, Wheat, Quote, PhoneCall
+  Sparkles, Globe2, Wheat, Quote, PhoneCall,
+  User, LayoutDashboard, Calendar, LogOut
 } from 'lucide-react';
 import HeroCarousel from '../components/home/HeroCarousel';
 import CategoryBar from '../components/home/CategoryBar';
 import TrustBadges from '../components/home/TrustBadges';
 import { useLanguageStore } from '../context/useLanguageStore';
+import { useAuthStore } from '../context/useAuthStore';
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
@@ -137,6 +139,7 @@ function EquipmentHighlightCard({ name, category, rate, rating, reviews, availab
 
 export default function HomePage() {
   const { t, language } = useLanguageStore();
+  const { user, isAuthenticated, logout } = useAuthStore();
 
   const stats = [
     { value: '12,000+', label: t('statFarmers'), icon: Users, color: 'text-emerald-600', bg: 'bg-emerald-50', border: 'border-emerald-100' },
@@ -267,6 +270,65 @@ export default function HomePage() {
   return (
     <div className="bg-slate-50 min-h-screen">
 
+      {/* 0. Logged-In User Quick Bar */}
+      {isAuthenticated && (
+        <div className="bg-gradient-to-r from-emerald-800 via-teal-800 to-slate-900 text-white border-b border-emerald-700/40 px-4 py-3 shadow-md">
+          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/20 text-white font-extrabold flex items-center justify-center text-sm shadow-sm backdrop-blur-xs">
+                {user?.first_name ? user.first_name[0].toUpperCase() : 'U'}
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h2 className="text-sm font-bold text-white">
+                    Namaste, {user?.first_name || 'Farmer'}! 🌾
+                  </h2>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/30 text-emerald-200 border border-emerald-400/30">
+                    Logged In
+                  </span>
+                </div>
+                <p className="text-xs text-emerald-200/80">
+                  {user?.email || user?.phone ? `Account: ${user.email || user.phone}` : 'Welcome to your AgriConnect portal'}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 flex-wrap">
+              <Link
+                to="/profile"
+                className="flex items-center gap-1.5 px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs rounded-xl shadow-md transition-all hover:scale-105"
+              >
+                <User className="w-4 h-4" />
+                <span>My Profile &amp; KYC</span>
+              </Link>
+              <Link
+                to="/dashboard"
+                className="flex items-center gap-1.5 px-3.5 py-2 bg-white/10 hover:bg-white/20 text-white font-semibold text-xs rounded-xl border border-white/15 transition-all"
+              >
+                <LayoutDashboard className="w-3.5 h-3.5" />
+                <span>My Dashboard</span>
+              </Link>
+              <Link
+                to="/my-bookings"
+                className="flex items-center gap-1.5 px-3.5 py-2 bg-white/10 hover:bg-white/20 text-white font-semibold text-xs rounded-xl border border-white/15 transition-all"
+              >
+                <Calendar className="w-3.5 h-3.5" />
+                <span>Bookings</span>
+              </Link>
+              <button
+                type="button"
+                onClick={logout}
+                className="flex items-center gap-1.5 px-3 py-2 bg-red-500/20 hover:bg-red-500 text-red-200 hover:text-white font-semibold text-xs rounded-xl border border-red-500/30 transition-all ml-1 cursor-pointer"
+                title="Log Out"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>Logout</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* 1. Hero Carousel */}
       <HeroCarousel />
 
@@ -365,12 +427,12 @@ export default function HomePage() {
           </div>
           <div className="mt-12 text-center">
             <Link
-              to="/register"
-              id="home-get-started-btn"
-              className="inline-flex items-center gap-2 px-8 py-3.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm rounded-xl shadow-2xl shadow-emerald-500/25 transition-all hover:scale-105"
+              to="/equipment"
+              id="home-primary-rent-btn"
+              className="inline-flex items-center gap-2 px-8 py-3.5 bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-sm rounded-xl shadow-2xl shadow-emerald-500/25 transition-all hover:scale-105"
             >
-              <Sparkles className="w-4 h-4" />
-              {t('getStarted')}
+              <Tractor className="w-4 h-4" />
+              Rent Equipment
             </Link>
           </div>
         </div>
@@ -384,7 +446,7 @@ export default function HomePage() {
               <Star className="w-3.5 h-3.5 fill-amber-500" /> {t('testimonialsTag')}
             </span>
             <h2 className="text-2xl font-extrabold text-slate-900">{t('testimonialsTitle')}</h2>
-            <p className="text-xs text-slate-500 mt-1">{t('testimonialsSubtitle')}</p>
+            <p className="text-xs text-slate-600 mt-1">{t('testimonialsSubtitle')}</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {testimonials.map((tItem, i) => (
@@ -416,11 +478,12 @@ export default function HomePage() {
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-8">
             <Link
-              to="/register"
-              id="home-cta-register-btn"
-              className="w-full sm:w-auto px-8 py-3.5 bg-white text-emerald-700 font-extrabold text-sm rounded-xl shadow-2xl hover:bg-emerald-50 transition-all hover:scale-105"
+              to="/equipment"
+              id="home-cta-rent-btn"
+              className="w-full sm:w-auto px-8 py-3.5 bg-white text-emerald-800 font-extrabold text-sm rounded-xl shadow-2xl hover:bg-emerald-50 transition-all hover:scale-105 flex items-center justify-center gap-2"
             >
-              {t('ctaRegisterFarmer')}
+              <Tractor className="w-4 h-4 text-emerald-600" />
+              Rent Equipment
             </Link>
             <Link
               to="/owner/register"

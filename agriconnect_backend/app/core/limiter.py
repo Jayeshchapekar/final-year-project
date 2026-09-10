@@ -4,9 +4,7 @@ Uses SlowAPI backed by Redis (with seamless automatic in-memory fallback).
 Provides RFC 6585 compliant 429 JSON responses with Retry-After and X-RateLimit headers.
 """
 import time
-import math
 import logging
-from typing import Optional
 
 from fastapi import Request, Response
 from fastapi.responses import JSONResponse

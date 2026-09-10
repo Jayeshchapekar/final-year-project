@@ -6,12 +6,23 @@ from typing import Optional
 from fastapi import APIRouter, Depends, Query, Path, status
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.database import get_db
 from app.models.models import User
-from app.utils.auth import get_current_user
+from app.utils.auth import get_current_user, require_admin
 from app.admin import schemas, service
 
 router = APIRouter(prefix="/admin", tags=["Admin Panel & Dispute Resolution"])
+
+
+# ── System Version Endpoint (Authenticated Admin Only) ───────────────────────
+
+@router.get("/system/version")
+def get_system_version(
+    current_user: User = Depends(require_admin),
+):
+    """Get platform application name and version (Admin only)."""
+    return {"app": settings.APP_NAME, "version": "1.0.0"}
 
 
 # ── Analytics Endpoints ───────────────────────────────────────────────────────
@@ -23,6 +34,7 @@ def get_platform_analytics(
 ):
     """Get platform-wide metrics (users breakdown, revenue, commission, equipment, bookings, orders, disputes)."""
     return service.get_platform_analytics(db, current_user)
+
 
 
 # ── User Management Endpoints ─────────────────────────────────────────────────

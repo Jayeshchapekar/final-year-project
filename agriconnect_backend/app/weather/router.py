@@ -3,7 +3,7 @@ FastAPI router for the Weather & Smart Crop Advisory module.
 Prefix in main.py: /api/v1 -> Full endpoints start with /api/v1/weather
 """
 from typing import Optional
-from fastapi import APIRouter, Query, Path, status, Request
+from fastapi import APIRouter, Query, Path, Request
 from app.core.config import settings
 from app.core.limiter import limiter
 from app.weather import schemas, service

@@ -22,9 +22,9 @@ export const equipmentApi = {
   deleteAvailability: (slotId) => axiosClient.delete(`/api/v1/equipment/availability/${slotId}`),
 
   // Bookings Workflow
-  bookEquipment: (id, data) => axiosClient.post(`/api/v1/equipment/${id}/book`, data),
-  getMyBookings: () => axiosClient.get('/api/v1/equipment/bookings/my'),
-  getReceivedBookings: () => axiosClient.get('/api/v1/equipment/bookings/received'),
-  getBookingDetail: (id) => axiosClient.get(`/api/v1/equipment/bookings/${id}`),
-  updateBookingStatus: (id, data) => axiosClient.put(`/api/v1/equipment/bookings/${id}/status`, data),
+  bookEquipment: (id, data) => axiosClient.post('/api/v1/bookings', { equipment_id: id, ...data }),
+  getMyBookings: () => axiosClient.get('/api/v1/bookings/my'),
+  getReceivedBookings: () => axiosClient.get('/api/v1/bookings/received'),
+  getBookingDetail: (id) => axiosClient.get(`/api/v1/bookings/${id}`),
+  updateBookingStatus: (id, data) => axiosClient.put(`/api/v1/bookings/${id}/status`, data),
 };

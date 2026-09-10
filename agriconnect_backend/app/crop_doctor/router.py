@@ -4,40 +4,16 @@ Prefix: /api/v1/crop-doctor
 """
 from typing import Optional
 from fastapi import APIRouter, Depends, Query, Path, HTTPException, status, UploadFile, File, Form, Request
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.limiter import limiter
 from app.core.database import get_db
 from app.models.models import User
-from app.utils.auth import decode_token, is_token_blacklisted, get_current_user
+from app.utils.auth import get_current_user, get_optional_current_user
 from app.crop_doctor import schemas, service
 
 router = APIRouter(prefix="/crop-doctor", tags=["AI Crop Doctor & Plant Pathology"])
-bearer_scheme = HTTPBearer(auto_error=False)
-
-
-def get_optional_current_user(
-    credentials: Optional[HTTPAuthorizationCredentials] = Depends(bearer_scheme),
-    db: Session = Depends(get_db),
-) -> Optional[User]:
-    """Helper to retrieve logged-in user if token is present, without failing on anonymous scans."""
-    if not credentials:
-        return None
-    try:
-        payload = decode_token(credentials.credentials)
-        if payload.get("type") != "access":
-            return None
-        jti = payload.get("jti")
-        if jti and is_token_blacklisted(jti, db):
-            return None
-        user_id = payload.get("sub")
-        if not user_id:
-            return None
-        return db.query(User).filter(User.id == user_id, User.is_active == True).first()
-    except Exception:
-        return None
 
 
 @router.post("/diagnose", response_model=schemas.DiagnosisResponse)

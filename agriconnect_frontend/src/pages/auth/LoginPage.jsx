@@ -4,6 +4,7 @@ import { useAuthStore } from '../../context/useAuthStore';
 import { authApi } from '../../api/authApi';
 import { toast } from 'react-hot-toast';
 import { Tractor, Phone, Lock, ArrowRight, MessageSquare, Eye, EyeOff, ShieldCheck } from 'lucide-react';
+import GoogleLoginButton from '../../components/auth/GoogleLoginButton';
 
 const TABS = [
   { id: 'password', label: 'Password Login', icon: Lock },
@@ -215,6 +216,18 @@ export default function LoginPage() {
                 )}
               </form>
             )}
+
+            {/* ── GOOGLE SIGN-IN ── */}
+            <div className="relative my-6">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-slate-200" />
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-white px-3 text-slate-400 font-bold tracking-wider">Or continue with</span>
+              </div>
+            </div>
+
+            <GoogleLoginButton text="signin_with" roleCode="FARMER" />
 
             {/* Bottom Links */}
             <div className="mt-6 pt-5 border-t border-slate-100 text-center text-xs text-slate-400 space-y-2">

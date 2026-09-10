@@ -1,18 +1,11 @@
-import random
-import string
+from typing import List, Optional
 from sqlalchemy.orm import Session
 from fastapi import HTTPException, status
-from typing import List, Optional
-from datetime import datetime
 
 from app.models import models
 from app.schemas import equipment as schemas
 from app.utils.cloudinary_upload import upload_image
-
-def generate_code(prefix: str, length: int = 6) -> str:
-    chars = string.ascii_uppercase + string.digits
-    random_str = ''.join(random.choices(chars, k=length))
-    return f"{prefix}-{random_str}"
+from app.utils.helpers import generate_code
 
 
 # ── Categories ────────────────────────────────────────────────────────────────

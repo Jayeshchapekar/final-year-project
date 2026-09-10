@@ -420,7 +420,14 @@ export default function EquipmentDetailPage() {
                       }`}
                     >
                       {img ? (
-                        <img src={img} className="w-full h-full object-cover" alt="" />
+                        <img
+                          src={img}
+                          loading="lazy"
+                          decoding="async"
+                          className="w-full h-full object-cover"
+                          alt={`${equipment.equipment_name || 'Equipment'} thumbnail ${idx + 1}`}
+                          onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                        />
                       ) : (
                         <div className="w-full h-full bg-slate-100 flex items-center justify-center">
                           <Tractor className="w-5 h-5 text-slate-300" />

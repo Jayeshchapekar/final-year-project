@@ -3,15 +3,14 @@ Business logic and OpenWeatherMap integration for the Weather & Smart Crop Advis
 Supports live OpenWeatherMap API queries with seamless fallback to Mock Weather Engine.
 """
 import re
-import random
 import logging
 from datetime import datetime, timedelta, timezone
-from typing import Optional, List, Dict, Any
+from typing import Optional, List, Dict
 import httpx
 from fastapi import HTTPException, status
 
 from app.core.config import settings
-from app.weather import schemas, constants
+from app.weather import schemas
 from app.weather.constants import (
     AlertSeverity,
     AdvisoryCategory,

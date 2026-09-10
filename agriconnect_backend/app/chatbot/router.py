@@ -12,6 +12,7 @@ from app.core.limiter import limiter, get_chatbot_limit, get_user_or_ip_key
 from app.chatbot.schemas import ChatQueryRequest, ChatResetRequest, ChatQueryResponse
 from app.models.models import User
 from app.utils.auth import get_optional_current_user
+from app.services.gemini_service import ask_farming_expert
 import app.chatbot.app as chatbot_engine
 
 logger = logging.getLogger(__name__)
@@ -90,7 +91,14 @@ def chat_with_agribot(
         elif intent == "cancel_booking":
             reply = chatbot_engine.handle_cancel_booking(effective_user_id, message=message)
         else:
-            reply = chatbot_engine.handle_fallback()
+            # Consult Gemini AI as Kisan Sahayak for general farming / agronomy queries
+            gemini_reply = ask_farming_expert(message)
+            if gemini_reply:
+                reply = gemini_reply
+                intent = "agri_advisory"
+                confidence = 0.95
+            else:
+                reply = chatbot_engine.handle_fallback()
     except HTTPException:
         raise
     except Exception as e:

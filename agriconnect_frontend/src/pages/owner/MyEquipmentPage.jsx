@@ -335,7 +335,7 @@ function AddEquipmentModal({ onClose, onSuccess }) {
                   className="border-2 border-dashed border-slate-200 hover:border-emerald-400 rounded-2xl p-8 flex flex-col items-center gap-3 cursor-pointer transition-all group"
                 >
                   {imagePreview ? (
-                    <img src={imagePreview} alt="Preview" className="w-32 h-32 object-cover rounded-xl shadow-md" />
+                    <img src={imagePreview} alt="Selected farm equipment photo preview" className="w-32 h-32 object-cover rounded-xl shadow-md" />
                   ) : (
                     <div className="w-16 h-16 rounded-2xl bg-slate-100 group-hover:bg-emerald-50 flex items-center justify-center transition-colors">
                       <Upload className="w-7 h-7 text-slate-300 group-hover:text-emerald-500 transition-colors" />

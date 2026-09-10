@@ -1,3 +1,5 @@
+from typing import Optional
+from pydantic import model_validator
 from pydantic_settings import BaseSettings
 from urllib.parse import quote_plus
 
@@ -32,9 +34,17 @@ class Settings(BaseSettings):
     # Agmarknet Mandi
     AGMARKNET_API_KEY: str = ""
 
+    # Google OAuth
+    GOOGLE_CLIENT_ID: str = "876476857418-nu9dcil9hpnnnck5srpq55ohk0r1fj54.apps.googleusercontent.com"
+
+    # Google Gemini AI
+    GEMINI_API_KEY: str = ""
+
     # App
     APP_NAME: str = "AgriConnect"
     DEBUG: bool = False
+    ENABLE_DOCS: Optional[bool] = None
+    FORCE_HTTPS: bool = False
     ALLOWED_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000,http://127.0.0.1:3000,https://agriconnect.in,https://www.agriconnect.in"
 
     # Redis & Rate Limiting Policies
@@ -55,9 +65,15 @@ class Settings(BaseSettings):
     LOGIN_LOCKOUT_MINUTES: int = 15
 
     @property
+    def enable_docs(self) -> bool:
+        """In production (DEBUG=False), docs are disabled by default unless explicitly configured."""
+        if self.ENABLE_DOCS is not None:
+            return self.ENABLE_DOCS
+        return self.DEBUG
+
+    @property
     def cors_origins(self) -> list[str]:
         return [origin.strip() for origin in self.ALLOWED_ORIGINS.split(",") if origin.strip()]
-
 
     @property
     def DATABASE_URL(self) -> str:
@@ -67,7 +83,14 @@ class Settings(BaseSettings):
             f"@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}"
         )
 
+    @model_validator(mode="after")
+    def validate_production_security(self):
+        if not self.DEBUG and self.SECRET_KEY in ("changeme", "", None):
+            raise ValueError("In production mode (DEBUG=False), SECRET_KEY cannot be set to default 'changeme'.")
+        return self
+
     class Config:
         env_file = ".env"
 
 settings = Settings()
+

@@ -13,9 +13,9 @@ export default function HeroCarousel() {
       badge: t('heroSlide1Badge'),
       title: t('heroSlide1Title'),
       description: t('heroSlide1Desc'),
-      ctaText: t('heroSlide1Cta1'),
+      ctaText: 'Rent Equipment',
       ctaLink: '/equipment',
-      secondaryCta: t('heroSlide1Cta2'),
+      secondaryCta: 'List Your Equipment',
       secondaryLink: '/owner/register',
       bgGradient: 'from-emerald-900 via-teal-900 to-slate-900',
       accentColor: 'emerald',
@@ -25,10 +25,10 @@ export default function HeroCarousel() {
       badge: t('heroSlide2Badge'),
       title: t('heroSlide2Title'),
       description: t('heroSlide2Desc'),
-      ctaText: t('heroSlide2Cta1'),
-      ctaLink: '/mandi',
-      secondaryCta: t('heroSlide2Cta2'),
-      secondaryLink: '/weather',
+      ctaText: 'Rent Equipment',
+      ctaLink: '/equipment',
+      secondaryCta: 'Check Mandi Rates',
+      secondaryLink: '/mandi',
       bgGradient: 'from-amber-950 via-emerald-950 to-slate-900',
       accentColor: 'amber',
     },
@@ -37,10 +37,10 @@ export default function HeroCarousel() {
       badge: t('heroSlide3Badge'),
       title: t('heroSlide3Title'),
       description: t('heroSlide3Desc'),
-      ctaText: t('heroSlide3Cta1'),
-      ctaLink: '/marketplace',
-      secondaryCta: t('heroSlide3Cta2'),
-      secondaryLink: '/seller/register',
+      ctaText: 'Rent Equipment',
+      ctaLink: '/equipment',
+      secondaryCta: 'Browse Marketplace',
+      secondaryLink: '/marketplace',
       bgGradient: 'from-blue-950 via-teal-950 to-slate-900',
       accentColor: 'blue',
     },
@@ -145,13 +145,15 @@ export default function HeroCarousel() {
       </button>
 
       {/* Dot Indicators */}
-      <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-2">
+      <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-2" role="tablist" aria-label="Slide Selection">
         {slides.map((_, idx) => (
           <button
             key={idx}
             onClick={() => setCurrentSlide(idx)}
-            className={`w-2.5 h-2.5 rounded-full transition-all ${
-              currentSlide === idx ? 'w-8 bg-emerald-400' : 'bg-white/40'
+            aria-label={`Go to slide ${idx + 1}`}
+            aria-current={currentSlide === idx ? 'true' : 'false'}
+            className={`w-2.5 h-2.5 rounded-full transition-all cursor-pointer ${
+              currentSlide === idx ? 'w-8 bg-emerald-400' : 'bg-white/40 hover:bg-white/70'
             }`}
           />
         ))}
