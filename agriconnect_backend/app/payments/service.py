@@ -452,12 +452,15 @@ def generate_invoice(
     inv_number = generate_invoice_number(db)
     now = datetime.now(timezone.utc)
 
+    # VULN-05 Fix: Always derive customer_id and seller_id from the authoritative
+    # Payment record — never trust client-supplied values, which could attribute
+    # the invoice to arbitrary users (tax fraud / false billing).
     invoice = models.Invoice(
         invoice_number=inv_number,
         payment_id=data.payment_id,
         transaction_id=data.transaction_id,
-        customer_id=data.customer_id,
-        seller_id=data.seller_id,
+        customer_id=payment.payer_id,   # derived from payment, not request body
+        seller_id=payment.payee_id,     # derived from payment, not request body
         billing_address=data.billing_address,
         seller_gst_number=data.seller_gst_number,
         subtotal=subtotal,

@@ -316,6 +316,14 @@ def checkout_order(db: Session, user_id: str, data: schemas.CheckoutRequest) -> 
             if product.stock_quantity < item.quantity:
                 raise HTTPException(status_code=400, detail=f"Insufficient stock for {product.product_name}. Available: {product.stock_quantity}")
 
+            # VULN-06 Fix: Re-validate price from the live locked product record.
+            # Cart unit_price was snapshotted at add-time; it may be stale if the
+            # seller updated the price between cart-addition and checkout.
+            current_price = float(product.price)
+            if float(item.unit_price) != current_price:
+                item.unit_price = current_price
+                item.total_price = current_price * item.quantity
+
             seller_id = product.seller_id
             if seller_id not in items_by_seller:
                 items_by_seller[seller_id] = []
@@ -406,6 +414,7 @@ def checkout_order(db: Session, user_id: str, data: schemas.CheckoutRequest) -> 
 
     return created_orders
 
+
 def list_my_orders(db: Session, user_id: str, skip: int = 0, limit: int = 100) -> List[models.Order]:
     return db.query(models.Order).filter(models.Order.buyer_id == user_id).order_by(models.Order.ordered_at.desc()).offset(skip).limit(limit).all()
 
@@ -448,12 +457,27 @@ def update_order_status(db: Session, order_id: int, data: schemas.OrderStatusUpd
                         product.product_status = "AVAILABLE"
 
     order.order_status = data.order_status
+
+    # VULN-04 Fix: Prevent sellers (or buyers) from arbitrarily marking an order as PAID
+    # via the status-update endpoint. Payment status is controlled exclusively by:
+    #   1. The Razorpay payment verification callback (verify_razorpay_signature).
+    #   2. Automatic gateway-driven transitions coded below (e.g. COD → PAID on delivery).
+    #   3. Admin users who may override it for dispute resolution.
     if data.payment_status:
-        order.payment_status = data.payment_status
+        # Check if caller is admin
+        from app.models.models import UserRole, Role
+        is_admin = db.query(UserRole).join(Role, UserRole.role_id == Role.id).filter(
+            UserRole.user_id == current_user_id,
+            Role.role_code == "ADMIN",
+        ).first() is not None
+        if is_admin:
+            order.payment_status = data.payment_status
+        # else: silently ignore non-admin payment_status overrides
     elif data.order_status == "DELIVERED" and order.payment_method == "COD":
         order.payment_status = "PAID"
     elif data.order_status == "CANCELLED" and order.payment_status == "PAID":
         order.payment_status = "REFUNDED"
+
 
     db.commit()
     db.refresh(order)

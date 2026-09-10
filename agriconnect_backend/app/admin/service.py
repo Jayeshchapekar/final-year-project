@@ -15,6 +15,11 @@ from app.admin import schemas
 from app.admin.constants import DisputeStatus, ResolutionType
 from app.reviews.service import create_notification
 from app.utils.sanitizer import sanitize_text
+# VULN-03: Explicit model aliases used for dispute ownership validation
+_Booking = models.Booking
+_Equipment = models.Equipment
+_Order = models.Order
+_Payment = models.Payment
 
 logger = logging.getLogger(__name__)
 
@@ -291,6 +296,54 @@ def create_dispute(
     if not against_user:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Target user to dispute not found.")
 
+    # VULN-03 Fix: Verify the caller is actually a party to the referenced entity.
+    # Prevents any authenticated user from filing a dispute over arbitrary transaction IDs.
+    dispute_type_upper = data.dispute_type.upper()
+    reference_id = data.reference_id
+
+    if dispute_type_upper == "BOOKING":
+        booking = db.query(models.Booking).filter(
+            models.Booking.id == str(reference_id)
+        ).first()
+        if not booking:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Referenced booking not found.")
+        equip = db.query(models.Equipment).filter(
+            models.Equipment.id == booking.equipment_id
+        ).first()
+        is_party = (
+            booking.user_id == current_user.id
+            or (equip is not None and equip.owner_id == current_user.id)
+        )
+        if not is_party:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You are not a party to this booking and cannot file a dispute for it.",
+            )
+
+    elif dispute_type_upper == "ORDER":
+        order = db.query(models.Order).filter(
+            models.Order.order_id == reference_id
+        ).first()
+        if not order:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Referenced order not found.")
+        if order.buyer_id != current_user.id and order.seller_id != current_user.id:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You are not a party to this order and cannot file a dispute for it.",
+            )
+
+    elif dispute_type_upper == "PAYMENT":
+        payment = db.query(models.Payment).filter(
+            models.Payment.payment_id == reference_id
+        ).first()
+        if not payment:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Referenced payment not found.")
+        if payment.payer_id != current_user.id and payment.payee_id != current_user.id:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You are not a party to this payment and cannot file a dispute for it.",
+            )
+
     clean_title = sanitize_text(data.dispute_title)
     clean_desc = sanitize_text(data.dispute_description)
 
@@ -322,6 +375,7 @@ def create_dispute(
     )
 
     return _format_dispute_response(dispute, is_admin=False)
+
 
 
 def get_disputes(
@@ -397,6 +451,19 @@ def assign_dispute_to_admin(
     if not admin_user:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Assigned admin user not found.")
 
+    # VULN-08 Fix: Verify the target user actually holds the ADMIN role.
+    # Previously any user UUID could be assigned, sending misleading notifications to farmers/sellers.
+    is_target_admin = any(
+        r.role and r.role.role_code == "ADMIN"
+        for r in admin_user.roles
+        if hasattr(r, "role") and r.role
+    )
+    if not is_target_admin:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Target user does not hold an ADMIN role. Disputes can only be assigned to platform admins.",
+        )
+
     try:
         dispute.assigned_admin = assigned_id
         dispute.dispute_status = DisputeStatus.IN_REVIEW.value
@@ -419,6 +486,7 @@ def assign_dispute_to_admin(
         db.rollback()
         logger.error(f"Error in assign_dispute_to_admin: {e}")
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to assign dispute due to an internal server error.")
+
 
 
 def resolve_dispute(

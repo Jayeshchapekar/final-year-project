@@ -192,12 +192,23 @@ def update_booking_status(
             f"Allowed: {VALID_TRANSITIONS.get(current, [])}",
         )
 
-    # Permission checks
+    # VULN-02 Fix: Re-verify ownership inside the service (defense-in-depth).
+    # The router passes is_owner=True, but we must not blindly trust it.
     if is_owner:
-        if new_status == "CANCELLED" and booking.user_id != user_id:
-            raise HTTPException(status_code=403, detail="Only the renter can cancel a booking")
+        equipment = db.query(models.Equipment).filter(
+            models.Equipment.id == booking.equipment_id
+        ).first()
+        if not equipment or equipment.owner_id != user_id:
+            raise HTTPException(
+                status_code=403,
+                detail="Not authorized to update this booking",
+            )
+        # VULN-02 Fix: Owners ARE allowed to cancel (e.g. equipment breakdown).
+        # The old guard `if new_status == "CANCELLED" and booking.user_id != user_id`
+        # was always True for the owner (owner_id != renter_id), incorrectly blocking them.
         changed_by_role = "OWNER"
     else:
+        # Renter path: only cancellation of their own booking is permitted.
         if new_status != "CANCELLED":
             raise HTTPException(status_code=403, detail="You can only cancel your own booking")
         if booking.user_id != user_id:
@@ -243,6 +254,7 @@ def update_booking_status(
             pass
 
     return booking
+
 
 
 def get_booking_dashboard(db: Session, owner_id: str) -> schemas.BookingDashboardStats:

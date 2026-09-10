@@ -6,7 +6,7 @@ import uuid
 from sqlalchemy import (
     Column, String, Integer, BigInteger, Text, DateTime,
     Date, Enum, Boolean, DECIMAL, ForeignKey, TIMESTAMP,
-    func
+    func, UniqueConstraint
 )
 from sqlalchemy.orm import relationship
 from app.core.database import Base
@@ -773,6 +773,26 @@ class ReviewReply(Base):
 
     review          = relationship("Review", back_populates="replies")
     replier         = relationship("User", foreign_keys=[replied_by])
+
+
+class ReviewHelpfulVote(Base):
+    """
+    VULN-07 Fix: Tracks per-user helpful votes on reviews.
+    Unique constraint on (review_id, user_id) prevents vote-bombing by a single user.
+    """
+    __tablename__ = "review_helpful_votes"
+
+    id          = Column(Integer, primary_key=True, autoincrement=True)
+    review_id   = Column(Integer, ForeignKey("reviews.review_id"), nullable=False, index=True)
+    user_id     = Column(String(36), ForeignKey("users.id"), nullable=False, index=True)
+    created_at  = Column(TIMESTAMP, server_default=func.now())
+
+    review      = relationship("Review")
+    user        = relationship("User")
+
+    __table_args__ = (
+        UniqueConstraint("review_id", "user_id", name="uq_review_helpful_vote"),
+    )
 
 
 # ── notifications ─────────────────────────────────────────────────────────────

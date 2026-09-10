@@ -62,8 +62,14 @@ def get_booking_details(
     """Get detailed booking information including full status transition history."""
     booking = service.get_booking(db, booking_id)
 
+    # VULN-01 Fix: null-check equipment before accessing owner_id to prevent
+    # AttributeError crash on soft-deleted equipment that bypasses auth check.
     equipment = db.query(Equipment).filter(Equipment.id == booking.equipment_id).first()
-    if booking.user_id != current_user.id and equipment.owner_id != current_user.id:
+    if equipment is None:
+        # Equipment was deleted; only the renter can still view their own booking.
+        if booking.user_id != current_user.id:
+            raise HTTPException(status_code=403, detail="Not authorized to view this booking")
+    elif booking.user_id != current_user.id and equipment.owner_id != current_user.id:
         raise HTTPException(status_code=403, detail="Not authorized to view this booking")
 
     return booking

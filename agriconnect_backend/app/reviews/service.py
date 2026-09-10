@@ -205,11 +205,25 @@ def vote_review_helpful(
     review_id: int,
     current_user: models.User,
 ) -> models.Review:
-    """Increment helpful counter for a review."""
+    """Increment helpful counter for a review. Each user may only vote once (VULN-07 fix)."""
     review = db.query(models.Review).filter(models.Review.review_id == review_id).first()
     if not review:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Review not found.")
 
+    # VULN-07 Fix: Prevent vote-bombing by enforcing one vote per user per review.
+    existing_vote = db.query(models.ReviewHelpfulVote).filter(
+        models.ReviewHelpfulVote.review_id == review_id,
+        models.ReviewHelpfulVote.user_id == current_user.id,
+    ).first()
+    if existing_vote:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="You have already marked this review as helpful.",
+        )
+
+    # Record the vote and increment the counter atomically
+    vote = models.ReviewHelpfulVote(review_id=review_id, user_id=current_user.id)
+    db.add(vote)
     review.helpful_count += 1
     db.commit()
     db.refresh(review)

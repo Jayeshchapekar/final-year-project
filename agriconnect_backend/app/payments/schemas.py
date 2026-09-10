@@ -103,8 +103,11 @@ class InvoiceItemCreate(BaseModel):
 class InvoiceCreate(BaseModel):
     payment_id: int
     transaction_id: int
-    customer_id: str
-    seller_id: str
+    # VULN-05 Fix: customer_id and seller_id are now IGNORED by the service layer.
+    # They are derived directly from the payment record (payer_id / payee_id).
+    # These fields are kept optional here only for backward API compatibility.
+    customer_id: Optional[str] = None  # deprecated — ignored by service
+    seller_id: Optional[str] = None    # deprecated — ignored by service
     billing_address: str
     seller_gst_number: Optional[str] = None
     due_date: Optional[datetime] = None
