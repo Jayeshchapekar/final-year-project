@@ -1,8 +1,9 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { mandiApi } from '../../api/mandiApi';
 import { formatCurrency, formatDate } from '../../utils/formatters';
 import { useLanguageStore } from '../../context/useLanguageStore';
+import { getCachedReferenceData } from '../../utils/referenceDataCache';
 import { toast } from 'react-hot-toast';
 import {
   TrendingUp, Calculator, Search, MapPin, Navigation, ArrowRight,
@@ -16,8 +17,98 @@ const COMMON_DISTRICTS = [
   'Latur', 'Ahmednagar', 'Sangli', 'Indore', 'Delhi', 'Ahmedabad', 'Bengaluru'
 ];
 
+// ── Memoized Arbitrage Candidate Row ──────────────────────────────────────────
+const ArbitrageCandidateRow = React.memo(function ArbitrageCandidateRow({ mandi, idx }) {
+  return (
+    <tr
+      className={`hover:bg-slate-50/80 transition-colors ${
+        mandi.is_recommended ? 'bg-emerald-50/40 font-bold' : ''
+      }`}
+    >
+      <td className="px-4 py-3.5">
+        <div className="flex items-center gap-2">
+          <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black ${
+            idx === 0 ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-600'
+          }`}>
+            {idx + 1}
+          </span>
+          <div>
+            <p className="font-extrabold text-slate-900">{mandi.mandi_name}</p>
+            <p className="text-[10px] text-slate-400">{mandi.district}, {mandi.state}</p>
+          </div>
+        </div>
+      </td>
+      <td className="px-4 py-3.5 font-bold text-slate-600">
+        {mandi.distance_km} km
+      </td>
+      <td className="px-4 py-3.5">
+        <span className="font-extrabold text-slate-900">
+          {formatCurrency(mandi.modal_price_per_quintal)}
+        </span>
+        <span className="text-[10px] text-slate-400 block">{mandi.variety}</span>
+      </td>
+      <td className="px-4 py-3.5">
+        {formatCurrency(mandi.gross_revenue)}
+      </td>
+      <td className="px-4 py-3.5 text-red-500 font-semibold">
+        -{formatCurrency(mandi.transport_cost)}
+      </td>
+      <td className="px-4 py-3.5 text-right">
+        <span className="text-sm font-black text-emerald-600 block">
+          {formatCurrency(mandi.net_profit)}
+        </span>
+        <span className="text-[10px] text-slate-400 font-semibold">
+          {mandi.profit_margin_percent}% margin
+        </span>
+      </td>
+    </tr>
+  );
+});
+
+// ── Memoized Mandi Live Price Card ───────────────────────────────────────────
+const MandiPriceCard = React.memo(function MandiPriceCard({ price, modalLabel, minLabel, maxLabel }) {
+  return (
+    <div className="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm hover:shadow-md hover:border-emerald-200 transition-all flex flex-col justify-between">
+      <div>
+        <div className="flex items-start justify-between gap-2 mb-2">
+          <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full">
+            {price.commodity} · {price.variety || 'Standard'}
+          </span>
+          <span className="text-[10px] text-slate-400 font-medium">
+            {price.arrival_date || 'Today'}
+          </span>
+        </div>
+
+        <h4 className="text-base font-extrabold text-slate-900 leading-snug">
+          {price.market}
+        </h4>
+        <p className="text-xs text-slate-500 mt-0.5">
+          {price.district}, {price.state}
+        </p>
+      </div>
+
+      <div className="mt-5 pt-4 border-t border-slate-100">
+        <div className="flex items-baseline justify-between">
+          <div>
+            <p className="text-[10px] text-slate-400 uppercase font-bold">{modalLabel || 'Modal Price'}</p>
+            <p className="text-xl font-black text-slate-900">
+              {formatCurrency(price.modal_price)}
+              <span className="text-xs font-normal text-slate-400">/Quintal</span>
+            </p>
+          </div>
+
+          <div className="text-right text-[11px] text-slate-500 font-semibold">
+            <p>{minLabel || 'Min'}: <span className="font-bold text-slate-700">{formatCurrency(price.min_price)}</span></p>
+            <p>{maxLabel || 'Max'}: <span className="font-bold text-slate-700">{formatCurrency(price.max_price)}</span></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+});
+
 export default function MandiPage() {
-  const { t } = useLanguageStore();
+  const t = useLanguageStore((s) => s.t);
   const [activeTab, setActiveTab] = useState('arbitrage'); // 'arbitrage' | 'rates'
   const [commodities, setCommodities] = useState([]);
   const [states, setStates] = useState([]);
@@ -47,9 +138,9 @@ export default function MandiPage() {
   const [loadingPrices, setLoadingPrices] = useState(false);
   const [ratesSearchQ, setRatesSearchQ] = useState('');
 
-  // ── 1. Fetch initial commodities & states ───────────────────────────────────
+  // ── 1. Fetch initial commodities & states with static cache ─────────────────
   useEffect(() => {
-    mandiApi.getCommodities()
+    getCachedReferenceData('mandi_commodities_states', () => mandiApi.getCommodities())
       .then((res) => {
         if (res?.commodities) setCommodities(res.commodities);
         if (res?.states) setStates(res.states);
@@ -136,15 +227,15 @@ export default function MandiPage() {
     runArbitrage(calcForm);
   };
 
-  const filteredPrices = livePrices.filter((p) => {
-    if (!ratesSearchQ) return true;
-    const q = ratesSearchQ.toLowerCase();
-    return (
+  const filteredPrices = useMemo(() => {
+    if (!ratesSearchQ.trim()) return livePrices;
+    const q = ratesSearchQ.toLowerCase().trim();
+    return livePrices.filter((p) =>
       p.market?.toLowerCase().includes(q) ||
       p.district?.toLowerCase().includes(q) ||
       p.variety?.toLowerCase().includes(q)
     );
-  });
+  }, [livePrices, ratesSearchQ]);
 
   return (
     <div className="bg-slate-50 min-h-screen">
@@ -531,49 +622,11 @@ export default function MandiPage() {
                         </thead>
                         <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
                           {arbitrageResult.candidate_mandis.map((mandi, idx) => (
-                            <tr
+                            <ArbitrageCandidateRow
                               key={mandi.mandi_name}
-                              className={`hover:bg-slate-50/80 transition-colors ${
-                                mandi.is_recommended ? 'bg-emerald-50/40 font-bold' : ''
-                              }`}
-                            >
-                              <td className="px-4 py-3.5">
-                                <div className="flex items-center gap-2">
-                                  <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black ${
-                                    idx === 0 ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-600'
-                                  }`}>
-                                    {idx + 1}
-                                  </span>
-                                  <div>
-                                    <p className="font-extrabold text-slate-900">{mandi.mandi_name}</p>
-                                    <p className="text-[10px] text-slate-400">{mandi.district}, {mandi.state}</p>
-                                  </div>
-                                </div>
-                              </td>
-                              <td className="px-4 py-3.5 font-bold text-slate-600">
-                                {mandi.distance_km} km
-                              </td>
-                              <td className="px-4 py-3.5">
-                                <span className="font-extrabold text-slate-900">
-                                  {formatCurrency(mandi.modal_price_per_quintal)}
-                                </span>
-                                <span className="text-[10px] text-slate-400 block">{mandi.variety}</span>
-                              </td>
-                              <td className="px-4 py-3.5">
-                                {formatCurrency(mandi.gross_revenue)}
-                              </td>
-                              <td className="px-4 py-3.5 text-red-500 font-semibold">
-                                -{formatCurrency(mandi.transport_cost)}
-                              </td>
-                              <td className="px-4 py-3.5 text-right">
-                                <span className="text-sm font-black text-emerald-600 block">
-                                  {formatCurrency(mandi.net_profit)}
-                                </span>
-                                <span className="text-[10px] text-slate-400 font-semibold">
-                                  {mandi.profit_margin_percent}% margin
-                                </span>
-                              </td>
-                            </tr>
+                              mandi={mandi}
+                              idx={idx}
+                            />
                           ))}
                         </tbody>
                       </table>
@@ -648,45 +701,13 @@ export default function MandiPage() {
             ) : (
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {filteredPrices.map((price, idx) => (
-                  <div
+                  <MandiPriceCard
                     key={`${price.market}-${idx}`}
-                    className="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm hover:shadow-md hover:border-emerald-200 transition-all flex flex-col justify-between"
-                  >
-                    <div>
-                      <div className="flex items-start justify-between gap-2 mb-2">
-                        <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full">
-                          {price.commodity} · {price.variety || 'Standard'}
-                        </span>
-                        <span className="text-[10px] text-slate-400 font-medium">
-                          {price.arrival_date || 'Today'}
-                        </span>
-                      </div>
-
-                      <h4 className="text-base font-extrabold text-slate-900 leading-snug">
-                        {price.market}
-                      </h4>
-                      <p className="text-xs text-slate-500 mt-0.5">
-                        {price.district}, {price.state}
-                      </p>
-                    </div>
-
-                    <div className="mt-5 pt-4 border-t border-slate-100">
-                      <div className="flex items-baseline justify-between">
-                        <div>
-                          <p className="text-[10px] text-slate-400 uppercase font-bold">{t('modalPrice') || "Modal Price"}</p>
-                          <p className="text-xl font-black text-slate-900">
-                            {formatCurrency(price.modal_price)}
-                            <span className="text-xs font-normal text-slate-400">/Quintal</span>
-                          </p>
-                        </div>
-
-                        <div className="text-right text-[11px] text-slate-500 font-semibold">
-                          <p>{t('minPrice') || "Min"}: <span className="font-bold text-slate-700">{formatCurrency(price.min_price)}</span></p>
-                          <p>{t('maxPrice') || "Max"}: <span className="font-bold text-slate-700">{formatCurrency(price.max_price)}</span></p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                    price={price}
+                    modalLabel={t('modalPrice')}
+                    minLabel={t('minPrice')}
+                    maxLabel={t('maxPrice')}
+                  />
                 ))}
               </div>
             )}

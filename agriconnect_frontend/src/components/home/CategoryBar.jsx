@@ -1,11 +1,11 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Tractor, Sprout, ShieldAlert, Droplets, Wrench, Leaf, Sparkles, Tag } from 'lucide-react';
 import { useLanguageStore } from '../../context/useLanguageStore';
 
-export default function CategoryBar() {
-  const { t } = useLanguageStore();
+function CategoryBarComponent() {
+  const t = useLanguageStore((s) => s.t);
 
-  const categories = [
+  const categories = useMemo(() => [
     { id: 'tractors', name: t('catTractors'), icon: Tractor, color: 'bg-emerald-500', href: '/equipment' },
     { id: 'seeds', name: t('catSeeds'), icon: Sprout, color: 'bg-amber-500', href: '/marketplace?cat=seeds' },
     { id: 'protection', name: t('catProtection'), icon: ShieldAlert, color: 'bg-blue-500', href: '/marketplace?cat=protection' },
@@ -13,7 +13,7 @@ export default function CategoryBar() {
     { id: 'sprayers', name: t('catSprayers'), icon: Wrench, color: 'bg-indigo-500', href: '/equipment?cat=sprayers' },
     { id: 'organic', name: t('catOrganic'), icon: Leaf, color: 'bg-green-600', href: '/marketplace?cat=organic' },
     { id: 'offers', name: t('catOffers'), icon: Tag, color: 'bg-red-500', href: '/offers' },
-  ];
+  ], [t]);
 
   return (
     <section className="py-6 bg-white border-b border-slate-100">
@@ -52,3 +52,5 @@ export default function CategoryBar() {
   );
 }
 
+const CategoryBar = React.memo(CategoryBarComponent);
+export default CategoryBar;

@@ -3,6 +3,7 @@ import { cropDoctorApi } from '../../api/cropDoctorApi';
 import { useAuthStore } from '../../context/useAuthStore';
 import { useCartStore } from '../../context/useCartStore';
 import { useLanguageStore } from '../../context/useLanguageStore';
+import { validateUploadFile } from '../../utils/fileValidation';
 import { toast } from 'react-hot-toast';
 import {
   Camera, Upload, Sparkles, AlertTriangle, ShieldCheck,
@@ -57,9 +58,9 @@ const CROPS_LIST = [
 ];
 
 export default function CropDoctorPage() {
-  const { t } = useLanguageStore();
-  const { isAuthenticated } = useAuthStore();
-  const { addToCart } = useCartStore();
+  const t = useLanguageStore((s) => s.t);
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const addToCart = useCartStore((s) => s.addToCart);
 
   const [activeTab, setActiveTab] = useState('scanner'); // 'scanner' | 'encyclopedia' | 'history'
   const [selectedCrop, setSelectedCrop] = useState('tomato');
@@ -89,11 +90,10 @@ export default function CropDoctorPage() {
   const canvasRef = useRef(null);
   const fileInputRef = useRef(null);
 
-  // ── Load Catalog & Initial Sample Diagnosis on Mount ────────────────────────
+  // ── Load Initial Sample Diagnosis on Mount ──────────────────────────────────
   useEffect(() => {
     // Run an initial quick diagnosis with the default sample
     runDiagnosis(SAMPLE_LEAF_PRESETS[0].crop, SAMPLE_LEAF_PRESETS[0].symptoms, SAMPLE_LEAF_PRESETS[0].image_url);
-    fetchCatalog();
   }, []);
 
   const fetchCatalog = async () => {
@@ -163,6 +163,13 @@ export default function CropDoctorPage() {
   const handleFileUpload = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    const validation = validateUploadFile(file, { maxSizeBytes: 5 * 1024 * 1024 });
+    if (!validation.valid) {
+      toast.error(validation.error);
+      e.target.value = '';
+      return;
+    }
 
     setUploadedFile(file);
     const reader = new FileReader();
@@ -371,6 +378,8 @@ export default function CropDoctorPage() {
                       <img
                         src={imagePreview}
                         alt="Crop leaf under inspection"
+                        loading="lazy"
+                        decoding="async"
                         className={`w-full h-full object-cover transition-opacity ${
                           isScanning ? 'opacity-50 blur-[1px]' : 'opacity-100'
                         }`}
@@ -466,6 +475,8 @@ export default function CropDoctorPage() {
                       <img
                         src={preset.image_url}
                         alt={preset.title}
+                        loading="lazy"
+                        decoding="async"
                         className="w-10 h-10 rounded-lg object-cover shrink-0"
                       />
                       <div className="truncate">
@@ -617,6 +628,8 @@ export default function CropDoctorPage() {
                             <img
                               src={product.image_url || 'https://images.unsplash.com/photo-1585314062340-f1a5a7c9328d?w=300'}
                               alt={product.product_name}
+                              loading="lazy"
+                              decoding="async"
                               className="w-14 h-14 rounded-xl object-cover shrink-0 border border-slate-100"
                             />
                             <div className="flex-1 min-w-0">
@@ -810,6 +823,8 @@ export default function CropDoctorPage() {
                       <img
                         src={item.image_url}
                         alt={item.disease_name}
+                        loading="lazy"
+                        decoding="async"
                         className="w-14 h-14 rounded-xl object-cover border border-slate-200"
                       />
                       <div className="space-y-0.5">

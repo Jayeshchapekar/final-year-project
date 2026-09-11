@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { equipmentApi } from '../../api/equipmentApi';
 import { marketplaceApi } from '../../api/marketplaceApi';
@@ -34,7 +34,7 @@ const ORDER_STATUS_CONFIG = {
   cancelled:   { label: 'Cancelled',   color: 'bg-red-100 text-red-700 border-red-200',           dot: 'bg-red-400'     },
 };
 
-function StatusBadge({ status, configMap = STATUS_CONFIG }) {
+const StatusBadge = React.memo(function StatusBadge({ status, configMap = STATUS_CONFIG }) {
   const key = status?.toLowerCase().replace(/\s+/g, '_') || 'pending';
   const cfg = configMap[key] || configMap.pending || Object.values(configMap)[0];
   return (
@@ -43,10 +43,10 @@ function StatusBadge({ status, configMap = STATUS_CONFIG }) {
       {cfg.label}
     </span>
   );
-}
+});
 
 // ─── Stat Card ──────────────────────────────────────────────────────────────────
-function StatCard({ label, value, icon: Icon, gradient, iconBg, suffix = '' }) {
+const StatCard = React.memo(function StatCard({ label, value, icon: Icon, gradient, iconBg, suffix = '' }) {
   return (
     <div className={`relative overflow-hidden rounded-2xl p-5 ${gradient} shadow-lg`}>
       <div className="flex items-start justify-between">
@@ -65,10 +65,10 @@ function StatCard({ label, value, icon: Icon, gradient, iconBg, suffix = '' }) {
       <div className="absolute -bottom-8 -right-8 w-32 h-32 rounded-full bg-white/5" />
     </div>
   );
-}
+});
 
 // ─── Quick Action Card ──────────────────────────────────────────────────────────
-function QuickAction({ to, icon: Icon, label, desc, color }) {
+const QuickAction = React.memo(function QuickAction({ to, icon: Icon, label, desc, color }) {
   return (
     <Link
       to={to}
@@ -84,10 +84,10 @@ function QuickAction({ to, icon: Icon, label, desc, color }) {
       <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-slate-500 shrink-0" />
     </Link>
   );
-}
+});
 
 // ─── Weather Icon Selector ──────────────────────────────────────────────────────
-function WeatherIcon({ condition, className = 'w-8 h-8' }) {
+const WeatherIcon = React.memo(function WeatherIcon({ condition, className = 'w-8 h-8' }) {
   const c = (condition || '').toLowerCase();
   if (c.includes('rain') || c.includes('drizzle')) return <CloudRain className={`${className} text-blue-500`} />;
   if (c.includes('cloud') || c.includes('overcast')) return <Cloud className={`${className} text-slate-400`} />;
@@ -95,7 +95,7 @@ function WeatherIcon({ condition, className = 'w-8 h-8' }) {
   if (c.includes('clear') || c.includes('sunny')) return <Sun className={`${className} text-amber-400`} />;
   if (c.includes('haze') || c.includes('mist') || c.includes('fog')) return <Eye className={`${className} text-slate-400`} />;
   return <CloudSun className={`${className} text-amber-500`} />;
-}
+});
 
 // ─── Greeting Helper ────────────────────────────────────────────────────────────
 function getGreeting() {
@@ -109,7 +109,7 @@ function getGreeting() {
 
 // ─── Main Farmer Dashboard ──────────────────────────────────────────────────────
 export default function FarmerDashboardPage() {
-  const { user } = useAuthStore();
+  const user = useAuthStore((s) => s.user);
 
   const [bookings, setBookings] = useState([]);
   const [orders, setOrders] = useState([]);
@@ -117,7 +117,7 @@ export default function FarmerDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [weatherLoading, setWeatherLoading] = useState(true);
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     setLoading(true);
     try {
       const [bRes, oRes] = await Promise.all([
@@ -131,9 +131,9 @@ export default function FarmerDashboardPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const fetchWeather = async () => {
+  const fetchWeather = useCallback(async () => {
     setWeatherLoading(true);
     try {
       const wRes = await weatherApi.getCurrentWeather({ city: 'Delhi' });
@@ -143,38 +143,45 @@ export default function FarmerDashboardPage() {
     } finally {
       setWeatherLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchData();
     fetchWeather();
-  }, []);
+  }, [fetchData, fetchWeather]);
 
-  // ── Computed stats ──────────────────────────────────────────────────────────
-  const bookingsList = Array.isArray(bookings) ? bookings : [];
-  const ordersList = Array.isArray(orders) ? orders : [];
+  // ── Computed stats (memoized) ─────────────────────────────────────────────────
+  const stats = useMemo(() => {
+    const bookingsList = Array.isArray(bookings) ? bookings : [];
+    const ordersList = Array.isArray(orders) ? orders : [];
+    return {
+      activeBookings: bookingsList.filter(b =>
+        ['pending', 'confirmed', 'in_progress'].includes(b.status?.toLowerCase())
+      ).length,
+      completedBookings: bookingsList.filter(b => b.status?.toLowerCase() === 'completed').length,
+      totalOrders: ordersList.length,
+      totalSpent: [
+        ...bookingsList.filter(b => b.status?.toLowerCase() === 'completed').map(b => b.total_price || 0),
+        ...ordersList.filter(o => o.status?.toLowerCase() === 'delivered').map(o => o.total_amount || o.total_price || 0),
+      ].reduce((sum, v) => sum + v, 0),
+    };
+  }, [bookings, orders]);
 
-  const stats = {
-    activeBookings: bookingsList.filter(b =>
-      ['pending', 'confirmed', 'in_progress'].includes(b.status?.toLowerCase())
-    ).length,
-    completedBookings: bookingsList.filter(b => b.status?.toLowerCase() === 'completed').length,
-    totalOrders: ordersList.length,
-    totalSpent: [
-      ...bookingsList.filter(b => b.status?.toLowerCase() === 'completed').map(b => b.total_price || 0),
-      ...ordersList.filter(o => o.status?.toLowerCase() === 'delivered').map(o => o.total_amount || o.total_price || 0),
-    ].reduce((sum, v) => sum + v, 0),
-  };
+  const recentBookings = useMemo(() => {
+    const bookingsList = Array.isArray(bookings) ? bookings : [];
+    return [...bookingsList]
+      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+      .slice(0, 5);
+  }, [bookings]);
 
-  const recentBookings = [...bookingsList]
-    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
-    .slice(0, 5);
+  const recentOrders = useMemo(() => {
+    const ordersList = Array.isArray(orders) ? orders : [];
+    return [...ordersList]
+      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+      .slice(0, 4);
+  }, [orders]);
 
-  const recentOrders = [...ordersList]
-    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
-    .slice(0, 4);
-
-  const greeting = getGreeting();
+  const greeting = useMemo(() => getGreeting(), []);
 
   return (
     <div className="bg-slate-50 min-h-screen">

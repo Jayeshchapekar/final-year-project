@@ -8,10 +8,18 @@ import NotificationsDrawer from './NotificationsDrawer';
 import { Tractor, User, LogOut, ShoppingBag, CloudSun, Calendar, Phone, Search, Globe, ChevronDown, PackageCheck, LayoutDashboard, CalendarCheck, Settings, ShoppingCart, Tag, Package, MessageSquare, TrendingUp, Shield, CreditCard, Star, Menu, X, Bot } from 'lucide-react';
 
 export default function Navbar() {
-  const { user, isAuthenticated, logout, hasRole } = useAuthStore();
-  const { itemCount, toggleCart } = useCartStore();
-  const { language, setLanguage, t } = useLanguageStore();
-  const [trackPhone, setTrackPhone] = useState('');
+  const user = useAuthStore((s) => s.user);
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const logout = useAuthStore((s) => s.logout);
+  const hasRole = useAuthStore((s) => s.hasRole);
+
+  const itemCount = useCartStore((s) => s.itemCount);
+  const toggleCart = useCartStore((s) => s.toggleCart);
+
+  const language = useLanguageStore((s) => s.language);
+  const setLanguage = useLanguageStore((s) => s.setLanguage);
+  const t = useLanguageStore((s) => s.t);
+
   const [ownerMenuOpen, setOwnerMenuOpen] = useState(false);
   const [sellerMenuOpen, setSellerMenuOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -21,11 +29,11 @@ export default function Navbar() {
   const isSeller = hasRole('SELLER');
   const isAdmin  = hasRole('ADMIN');
 
-  const handleLogout = () => {
+  const handleLogout = React.useCallback(() => {
     logout();
     setMobileMenuOpen(false);
     navigate('/login');
-  };
+  }, [logout, navigate]);
 
   return (
     <>

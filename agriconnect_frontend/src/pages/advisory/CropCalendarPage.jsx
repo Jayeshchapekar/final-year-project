@@ -1,8 +1,9 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { cropCalendarApi } from '../../api/cropCalendarApi';
 import { useAuthStore } from '../../context/useAuthStore';
 import { formatDate } from '../../utils/formatters';
+import { getCachedReferenceData } from '../../utils/referenceDataCache';
 import { toast } from 'react-hot-toast';
 import {
   Calendar, Sprout, CheckCircle2, Clock, AlertCircle,
@@ -69,7 +70,7 @@ const STAGE_CONFIG = {
 };
 
 export default function CropCalendarPage() {
-  const { isAuthenticated } = useAuthStore();
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
 
   const [templates, setTemplates] = useState([]);
   const [schedules, setSchedules] = useState([]);
@@ -106,12 +107,12 @@ export default function CropCalendarPage() {
     dosage_instruction: '',
   });
 
-  // ── Fetch Initial Data ──────────────────────────────────────────────────────
+  // ── Fetch Initial Data (Templates Cached) ───────────────────────────────────
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
       const [tplRes, schRes] = await Promise.all([
-        cropCalendarApi.getTemplates().catch(() => []),
+        getCachedReferenceData('crop_calendar_templates', () => cropCalendarApi.getTemplates()).catch(() => []),
         isAuthenticated ? cropCalendarApi.getSchedules().catch(() => []) : [],
       ]);
       setTemplates(Array.isArray(tplRes) ? tplRes : []);
@@ -236,20 +237,22 @@ export default function CropCalendarPage() {
     }
   };
 
-  // ── Filtered Tasks ──────────────────────────────────────────────────────────
+  // ── Filtered Tasks (Memoized) ─────────────────────────────────────────────
   const tasks = scheduleDetail?.tasks || [];
-  const filteredTasks = tasks.filter((t) => {
-    if (taskFilter === 'PENDING') return !t.is_completed;
-    if (taskFilter === 'COMPLETED') return t.is_completed;
+  const filteredTasks = useMemo(() => {
+    if (taskFilter === 'PENDING') return tasks.filter((t) => !t.is_completed);
+    if (taskFilter === 'COMPLETED') return tasks.filter((t) => t.is_completed);
     if (['IRRIGATION', 'FERTILIZER', 'PESTICIDE', 'WEEDING', 'HARVESTING'].includes(taskFilter)) {
-      return t.task_type === taskFilter;
+      return tasks.filter((t) => t.task_type === taskFilter);
     }
-    return true;
-  });
+    return tasks;
+  }, [tasks, taskFilter]);
 
-  const totalAcres = schedules.reduce((acc, s) => acc + (s.field_area_acres || 0), 0);
-  const totalCompleted = schedules.reduce((acc, s) => acc + (s.completed_tasks || 0), 0);
-  const totalTasksCount = schedules.reduce((acc, s) => acc + (s.total_tasks || 0), 0);
+  const { totalAcres, totalCompleted, totalTasksCount } = useMemo(() => ({
+    totalAcres: schedules.reduce((acc, s) => acc + (s.field_area_acres || 0), 0),
+    totalCompleted: schedules.reduce((acc, s) => acc + (s.completed_tasks || 0), 0),
+    totalTasksCount: schedules.reduce((acc, s) => acc + (s.total_tasks || 0), 0),
+  }), [schedules]);
 
   return (
     <div className="bg-slate-50 min-h-screen">

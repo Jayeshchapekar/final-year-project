@@ -1,13 +1,15 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { marketplaceApi } from '../../api/marketplaceApi';
 import { useCartStore } from '../../context/useCartStore';
 import { useAuthStore } from '../../context/useAuthStore';
 import { formatCurrency } from '../../utils/formatters';
+import { getCachedReferenceData } from '../../utils/referenceDataCache';
+import { useVirtualList } from '../../hooks/useVirtualList';
 import {
-  ShoppingBag, Search, Filter, ShoppingCart, Plus, Star,
+  ShoppingBag, Search, Filter, ShoppingCart,
   Package, ChevronRight, Leaf, Droplets, Bug, Wrench,
-  Loader2, RefreshCw, Tag, CheckCircle2, XCircle, Zap
+  Loader2, RefreshCw
 } from 'lucide-react';
 
 // ── Category icon map ─────────────────────────────────────────────────────────
@@ -31,10 +33,10 @@ const STATUS_STYLES = {
   INACTIVE:     'bg-slate-100 text-slate-500 border-slate-200',
 };
 
-// ── Product Card ──────────────────────────────────────────────────────────────
-function ProductCard({ product }) {
-  const { addToCart } = useCartStore();
-  const { isAuthenticated } = useAuthStore();
+// ── Memoized Product Card ─────────────────────────────────────────────────────
+const ProductCard = React.memo(function ProductCard({ product }) {
+  const addToCart = useCartStore((s) => s.addToCart);
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const [adding, setAdding] = useState(false);
   const isAvailable = product.product_status === 'AVAILABLE' && product.stock_quantity > 0;
   const primaryImage = product.images?.find(i => i.is_primary) || product.images?.[0];
@@ -52,8 +54,13 @@ function ProductCard({ product }) {
       {/* Image */}
       <div className="relative h-44 bg-gradient-to-br from-emerald-50 to-teal-50 overflow-hidden">
         {primaryImage?.image_url ? (
-          <img src={primaryImage.image_url} alt={product.product_name}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+          <img
+            src={primaryImage.image_url}
+            alt={product.product_name}
+            loading="lazy"
+            decoding="async"
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+          />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
             <ShoppingBag className="w-14 h-14 text-emerald-200" />
@@ -103,7 +110,7 @@ function ProductCard({ product }) {
       </div>
     </Link>
   );
-}
+});
 
 // ── Skeleton ──────────────────────────────────────────────────────────────────
 function ProductSkeleton() {
@@ -136,36 +143,54 @@ export default function MarketplacePage() {
     return () => clearTimeout(t);
   }, [searchQ]);
 
-  const fetchData = useCallback(async () => {
+  // 1. Fetch categories with static reference cache (once per session)
+  useEffect(() => {
+    getCachedReferenceData('marketplace_categories', () =>
+      marketplaceApi.getCategories({ limit: 50 }).catch(() => [])
+    )
+      .then((cats) => setCategories(Array.isArray(cats) ? cats : []))
+      .catch(() => {});
+  }, []);
+
+  // 2. Fetch products whenever category or status filter changes
+  const fetchProducts = useCallback(async () => {
     setLoading(true);
     try {
-      const [cats, prods] = await Promise.all([
-        marketplaceApi.getCategories({ limit: 50 }).catch(() => []),
-        marketplaceApi.getProducts({
-          category_id: activeCat || undefined,
-          status: statusFilter || undefined,
-          limit: 100,
-        }).catch(() => []),
-      ]);
-      setCategories(Array.isArray(cats) ? cats : []);
+      const prods = await marketplaceApi.getProducts({
+        category_id: activeCat || undefined,
+        status: statusFilter || undefined,
+        limit: 100,
+      }).catch(() => []);
       setProducts(Array.isArray(prods) ? prods : []);
     } finally {
       setLoading(false);
     }
   }, [activeCat, statusFilter]);
 
-  useEffect(() => { fetchData(); }, [fetchData]);
+  useEffect(() => {
+    fetchProducts();
+  }, [fetchProducts]);
 
-  // Client-side search filter
-  const filtered = products.filter(p =>
-    !debouncedQ ||
-    p.product_name?.toLowerCase().includes(debouncedQ.toLowerCase()) ||
-    p.brand_name?.toLowerCase().includes(debouncedQ.toLowerCase())
-  );
+  // 3. Memoized client-side search filter
+  const filtered = useMemo(() => {
+    if (!debouncedQ.trim()) return products;
+    const q = debouncedQ.toLowerCase().trim();
+    return products.filter(
+      (p) =>
+        p.product_name?.toLowerCase().includes(q) ||
+        p.brand_name?.toLowerCase().includes(q)
+    );
+  }, [products, debouncedQ]);
+
+  // 4. Virtualize high-volume product list
+  const { virtualItems } = useVirtualList({
+    items: filtered,
+    itemHeight: 380,
+    overscan: 4,
+  });
 
   return (
     <div className="bg-slate-50 min-h-screen">
-
       {/* ── Hero Header ──────────────────────────────────────────────────────── */}
       <div className="bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -199,18 +224,13 @@ export default function MarketplacePage() {
                   className="w-full pl-11 pr-4 py-3 bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white/20 transition-all"
                 />
               </div>
-              {/* Quick stats */}
-              <div className="flex items-center gap-4 mt-3 text-xs text-slate-400">
-                <span className="flex items-center gap-1"><CheckCircle2 className="w-3 h-3 text-emerald-400" /> Verified Sellers</span>
-                <span className="flex items-center gap-1"><Zap className="w-3 h-3 text-amber-400" /> Fast Delivery</span>
-                <span className="flex items-center gap-1"><Tag className="w-3 h-3 text-blue-400" /> Best Prices</span>
-              </div>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      {/* ── Main content ─────────────────────────────────────────────────────── */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
 
         {/* ── Category Pills ────────────────────────────────────────────────── */}
         <div className="flex items-center gap-2 overflow-x-auto pb-2 mb-6">
@@ -242,26 +262,28 @@ export default function MarketplacePage() {
           })}
         </div>
 
-        {/* ── Filters row ───────────────────────────────────────────────────── */}
-        <div className="flex items-center justify-between mb-5">
-          <p className="text-sm text-slate-500">
-            {loading ? 'Loading…' : <><strong className="text-slate-800">{filtered.length}</strong> products found</>}
-          </p>
+        {/* Filter bar */}
+        <div className="flex items-center justify-between flex-wrap gap-4 bg-white p-4 rounded-2xl border border-slate-200">
           <div className="flex items-center gap-2">
-            {['AVAILABLE', ''].map((s, i) => (
+            <Filter className="w-4 h-4 text-emerald-600" />
+            <span className="text-xs font-bold text-slate-700">Filter:</span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {['AVAILABLE', ''].map(s => (
               <button
-                key={i}
+                key={s}
                 onClick={() => setStatusFilter(s)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                   statusFilter === s
-                    ? 'bg-emerald-600 text-white border-emerald-600'
-                    : 'bg-white text-slate-600 border-slate-200 hover:border-emerald-300'
+                    ? 'bg-emerald-100 text-emerald-800'
+                    : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
                 {s === 'AVAILABLE' ? 'In Stock Only' : 'All'}
               </button>
             ))}
-            <button onClick={fetchData} className="p-2 bg-white border border-slate-200 rounded-xl hover:border-emerald-300 text-slate-500 hover:text-emerald-600 transition-all">
+            <button onClick={fetchProducts} className="p-2 bg-white border border-slate-200 rounded-xl hover:border-emerald-300 text-slate-500 hover:text-emerald-600 transition-all">
               <RefreshCw className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -288,7 +310,7 @@ export default function MarketplacePage() {
           </div>
         ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-            {filtered.map(p => <ProductCard key={p.product_id} product={p} />)}
+            {virtualItems.map(({ item }) => <ProductCard key={item.product_id} product={item} />)}
           </div>
         )}
       </div>

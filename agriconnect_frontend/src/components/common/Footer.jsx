@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Tractor, Heart, ShieldCheck, PhoneCall, Mail } from 'lucide-react';
 import { siteConfig } from '../../config/siteConfig';
 
-export default function Footer() {
+function FooterComponent() {
   return (
     <footer className="bg-slate-950 text-slate-300 text-xs border-t border-slate-800 mt-auto" role="contentinfo" aria-label="Site Footer">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -135,3 +135,6 @@ export default function Footer() {
     </footer>
   );
 }
+
+const Footer = React.memo(FooterComponent);
+export default Footer;

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { marketplaceApi } from '../../api/marketplaceApi';
 import { reviewsApi } from '../../api/reviewsApi';
@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 
 // ── Status badge ──────────────────────────────────────────────────────────────
-function StatusBadge({ status }) {
+const StatusBadge = React.memo(function StatusBadge({ status }) {
   const cfg = {
     AVAILABLE:    { label: 'In Stock',      cls: 'bg-emerald-100 text-emerald-700 border-emerald-200', icon: CheckCircle2 },
     OUT_OF_STOCK: { label: 'Out of Stock',  cls: 'bg-red-100 text-red-600 border-red-200',             icon: XCircle },
@@ -28,13 +28,13 @@ function StatusBadge({ status }) {
       <Icon className="w-3.5 h-3.5" /> {cfg.label}
     </span>
   );
-}
+});
 
 // ── Delivery badge ────────────────────────────────────────────────────────────
 const DELIVERY_LABELS = { SELLER: 'Seller Delivery', PLATFORM: 'Platform Delivery', PICKUP: 'Self Pickup' };
 
 // ── Image Gallery ─────────────────────────────────────────────────────────────
-function ImageGallery({ images, name }) {
+const ImageGallery = React.memo(function ImageGallery({ images, name }) {
   const sorted = [...(images || [])].sort((a, b) => a.display_order - b.display_order);
   const [active, setActive] = useState(sorted[0]?.image_url || null);
 
@@ -43,7 +43,13 @@ function ImageGallery({ images, name }) {
       {/* Main image */}
       <div className="aspect-square rounded-2xl overflow-hidden bg-gradient-to-br from-emerald-50 to-teal-50 border border-slate-200 flex items-center justify-center">
         {active ? (
-          <img src={active} alt={name} className="w-full h-full object-cover" />
+          <img
+            src={active}
+            alt={name}
+            loading="lazy"
+            decoding="async"
+            className="w-full h-full object-cover"
+          />
         ) : (
           <ShoppingBag className="w-20 h-20 text-emerald-200" />
         )}
@@ -57,21 +63,28 @@ function ImageGallery({ images, name }) {
               onClick={() => setActive(img.image_url)}
               className={`w-16 h-16 rounded-xl overflow-hidden border-2 shrink-0 transition-all ${active === img.image_url ? 'border-emerald-500 shadow-md' : 'border-slate-200 hover:border-emerald-300'}`}
             >
-              <img src={img.image_url} alt={`${name} ${i + 1}`} className="w-full h-full object-cover" />
+              <img
+                src={img.image_url}
+                alt={`${name} ${i + 1}`}
+                loading="lazy"
+                decoding="async"
+                className="w-full h-full object-cover"
+              />
             </button>
           ))}
         </div>
       )}
     </div>
   );
-}
+});
 
 // ── Main Page ─────────────────────────────────────────────────────────────────
 export default function ProductDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { addToCart } = useCartStore();
-  const { isAuthenticated, user } = useAuthStore();
+  const addToCart = useCartStore((s) => s.addToCart);
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const user = useAuthStore((s) => s.user);
 
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -83,7 +96,7 @@ export default function ProductDetailPage() {
   const [reviews, setReviews] = useState([]);
   const [writeReviewOpen, setWriteReviewOpen] = useState(false);
 
-  const fetchReviewsData = async () => {
+  const fetchReviewsData = useCallback(async () => {
     try {
       const [sumRes, revRes] = await Promise.all([
         reviewsApi.getRatingSummary('PRODUCT', Number(id)).catch(() => null),
@@ -94,23 +107,29 @@ export default function ProductDetailPage() {
     } catch {
       // ignore
     }
-  };
+  }, [id]);
 
+  // Parallelized fetch eliminating waterfall requests
   useEffect(() => {
-    const load = async () => {
+    let active = true;
+    const loadAll = async () => {
       setLoading(true);
       try {
-        const p = await marketplaceApi.getProductById(id);
+        const [p] = await Promise.all([
+          marketplaceApi.getProductById(id),
+          fetchReviewsData(),
+        ]);
+        if (!active) return;
         setProduct(p);
       } catch {
-        navigate('/marketplace');
+        if (active) navigate('/marketplace');
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
-    load();
-    fetchReviewsData();
-  }, [id]);
+    loadAll();
+    return () => { active = false; };
+  }, [id, navigate, fetchReviewsData]);
 
   const handleAddToCart = async () => {
     if (!isAuthenticated) { navigate('/login'); return; }

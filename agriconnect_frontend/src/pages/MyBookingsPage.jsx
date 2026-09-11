@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { equipmentApi } from '../api/equipmentApi';
 import { formatCurrency, formatDate } from '../utils/formatters';
@@ -22,7 +22,7 @@ const STATUS_CONFIG = {
 };
 
 // ─── Status Badge ─────────────────────────────────────────────────────────────
-function StatusBadge({ status }) {
+const StatusBadge = React.memo(function StatusBadge({ status }) {
   const cfg = STATUS_CONFIG[status?.toLowerCase()] || STATUS_CONFIG.pending;
   const Icon = cfg.icon;
   return (
@@ -31,10 +31,10 @@ function StatusBadge({ status }) {
       {cfg.label}
     </span>
   );
-}
+});
 
 // ─── Stats Card ───────────────────────────────────────────────────────────────
-function StatCard({ label, value, icon: Icon, color, bg, border }) {
+const StatCard = React.memo(function StatCard({ label, value, icon: Icon, color, bg, border }) {
   return (
     <div className={`flex items-center gap-4 p-4 bg-white rounded-2xl border ${border} shadow-sm hover:shadow-md transition-all`}>
       <div className={`w-11 h-11 rounded-xl ${bg} ${color} flex items-center justify-center shrink-0`}>
@@ -46,10 +46,10 @@ function StatCard({ label, value, icon: Icon, color, bg, border }) {
       </div>
     </div>
   );
-}
+});
 
 // ─── Booking Card ─────────────────────────────────────────────────────────────
-function BookingCard({ booking, services, onCancel }) {
+const BookingCard = React.memo(function BookingCard({ booking, services, onCancel }) {
   const [expanded, setExpanded] = useState(false);
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const status = booking.status?.toLowerCase() || 'pending';
@@ -198,10 +198,10 @@ function BookingCard({ booking, services, onCancel }) {
       />
     </div>
   );
-}
+});
 
 // ─── Empty State ──────────────────────────────────────────────────────────────
-function EmptyState({ filter }) {
+const EmptyState = React.memo(function EmptyState({ filter }) {
   return (
     <div className="text-center py-20 bg-white rounded-2xl border border-dashed border-slate-200">
       <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 flex items-center justify-center mx-auto mb-4 border border-emerald-100">
@@ -223,11 +223,11 @@ function EmptyState({ filter }) {
       </Link>
     </div>
   );
-}
+});
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 export default function MyBookingsPage() {
-  const { user } = useAuthStore();
+  const user = useAuthStore((s) => s.user);
   const navigate = useNavigate();
 
   const [bookings, setBookings] = useState([]);
@@ -236,11 +236,7 @@ export default function MyBookingsPage() {
   const [activeFilter, setActiveFilter] = useState('all');
   const [searchQ, setSearchQ] = useState('');
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     setLoading(true);
     try {
       const [bRes, sRes] = await Promise.all([
@@ -254,9 +250,13 @@ export default function MyBookingsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const handleCancel = async (bookingId) => {
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  const handleCancel = useCallback(async (bookingId) => {
     if (!window.confirm('Are you sure you want to cancel this booking?')) return;
     try {
       await equipmentApi.updateBookingStatus(bookingId, { status: 'cancelled' });
@@ -265,31 +265,34 @@ export default function MyBookingsPage() {
     } catch {
       // handled by interceptor
     }
-  };
+  }, [fetchData]);
 
-  // ── Filter & search ──────────────────────────────────────────────
-  const filtered = bookings.filter(b => {
-    const matchFilter = activeFilter === 'all' || b.status?.toLowerCase() === activeFilter;
-    const matchSearch = !searchQ ||
-      b.equipment?.equipment_name?.toLowerCase().includes(searchQ.toLowerCase()) ||
-      b.equipment?.brand_name?.toLowerCase().includes(searchQ.toLowerCase());
-    return matchFilter && matchSearch;
-  });
+  // ── Filter & search (Memoized) ──────────────────────────────────
+  const filtered = useMemo(() => {
+    const q = searchQ.toLowerCase().trim();
+    return bookings.filter(b => {
+      const matchFilter = activeFilter === 'all' || b.status?.toLowerCase() === activeFilter;
+      const matchSearch = !q ||
+        b.equipment?.equipment_name?.toLowerCase().includes(q) ||
+        b.equipment?.brand_name?.toLowerCase().includes(q);
+      return matchFilter && matchSearch;
+    });
+  }, [bookings, activeFilter, searchQ]);
 
-  // ── Stats ────────────────────────────────────────────────────────
-  const stats = {
+  // ── Stats (Memoized) ───────────────────────────────────────────
+  const stats = useMemo(() => ({
     total: bookings.length,
     pending: bookings.filter(b => b.status?.toLowerCase() === 'pending').length,
     confirmed: bookings.filter(b => b.status?.toLowerCase() === 'confirmed').length,
     completed: bookings.filter(b => b.status?.toLowerCase() === 'completed').length,
-  };
+  }), [bookings]);
 
-  const FILTERS = [
+  const FILTERS = useMemo(() => [
     { key: 'all', label: 'All Bookings', count: stats.total },
     { key: 'pending', label: 'Pending', count: stats.pending },
     { key: 'confirmed', label: 'Confirmed', count: stats.confirmed },
     { key: 'completed', label: 'Completed', count: stats.completed },
-  ];
+  ], [stats]);
 
   return (
     <div className="bg-slate-50 min-h-screen">

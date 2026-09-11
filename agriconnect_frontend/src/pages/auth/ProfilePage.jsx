@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../context/useAuthStore';
 import { authApi } from '../../api/authApi';
+import { sanitizeUrl } from '../../utils/security';
 import { formatDate } from '../../utils/formatters';
 import { toast } from 'react-hot-toast';
 import {
@@ -204,7 +205,7 @@ function KycDocumentRow({ doc, uploadedDoc, onUpload }) {
         {/* Actions */}
         <div className="flex items-center gap-2 shrink-0">
           {uploadedDoc?.document_url && (
-            <a href={uploadedDoc.document_url} target="_blank" rel="noopener noreferrer"
+            <a href={sanitizeUrl(uploadedDoc.document_url)} target="_blank" rel="noopener noreferrer"
               className="w-8 h-8 flex items-center justify-center bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors"
               title="View uploaded document">
               <Eye className="w-3.5 h-3.5 text-slate-500" />

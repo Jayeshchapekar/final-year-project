@@ -1,11 +1,11 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { ShieldCheck, Truck, Headphones, CheckCircle2 } from 'lucide-react';
 import { useLanguageStore } from '../../context/useLanguageStore';
 
-export default function TrustBadges() {
-  const { t } = useLanguageStore();
+function TrustBadgesComponent() {
+  const t = useLanguageStore((s) => s.t);
 
-  const badges = [
+  const badges = useMemo(() => [
     {
       icon: ShieldCheck,
       title: t('badgeEscrowSafety'),
@@ -26,7 +26,7 @@ export default function TrustBadges() {
       title: t('badgeFastSupport'),
       description: t('badgeSupportDesc'),
     },
-  ];
+  ], [t]);
 
   return (
     <section className="py-10 bg-slate-50 border-t border-b border-slate-200">
@@ -54,3 +54,6 @@ export default function TrustBadges() {
     </section>
   );
 }
+
+const TrustBadges = React.memo(TrustBadgesComponent);
+export default TrustBadges;

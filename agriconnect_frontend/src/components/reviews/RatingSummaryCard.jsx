@@ -1,7 +1,7 @@
 import React from 'react';
 import { Star, ShieldCheck, PenTool, MessageSquarePlus } from 'lucide-react';
 
-export default function RatingSummaryCard({
+function RatingSummaryCardComponent({
   summary,
   onWriteReview,
   canReview = true,
@@ -116,3 +116,6 @@ export default function RatingSummaryCard({
     </div>
   );
 }
+
+const RatingSummaryCard = React.memo(RatingSummaryCardComponent);
+export default RatingSummaryCard;

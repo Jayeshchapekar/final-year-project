@@ -26,7 +26,7 @@ const SUPPORTED_CROPS = [
 ];
 
 export default function WeatherPage() {
-  const { t } = useLanguageStore();
+  const t = useLanguageStore((s) => s.t);
   const [activeTab, setActiveTab] = useState('forecast'); // 'forecast' | 'advisory' | 'suitability'
   const [searchCity, setSearchCity] = useState('Shirpur');
   const [inputCity, setInputCity] = useState('Shirpur');
@@ -82,11 +82,12 @@ export default function WeatherPage() {
     fetchAllData(params);
   }, [searchCity, gpsCoords, fetchAllData]);
 
-  // Load suitability when tab is suitability or selected crop changes
+  // Load suitability lazily when tab is suitability or selected crop changes
   useEffect(() => {
+    if (activeTab !== 'suitability') return;
     const params = gpsCoords ? { lat: gpsCoords.lat, lon: gpsCoords.lon } : { city: searchCity };
     fetchCropSuitability(selectedCrop, params);
-  }, [selectedCrop, searchCity, gpsCoords, fetchCropSuitability]);
+  }, [activeTab, selectedCrop, searchCity, gpsCoords, fetchCropSuitability]);
 
   // ── Handle City Search Form ─────────────────────────────────────────────────
   const handleSearchSubmit = (e) => {

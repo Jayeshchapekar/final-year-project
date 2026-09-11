@@ -4,7 +4,7 @@ import { useAuthStore } from '../../context/useAuthStore';
 import { authApi } from '../../api/authApi';
 import { toast } from 'react-hot-toast';
 
-const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '876476857418-nu9dcil9hpnnnck5srpq55ohk0r1fj54.apps.googleusercontent.com';
+const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
 
 export default function GoogleLoginButton({
   roleCode = 'FARMER',
@@ -42,7 +42,9 @@ export default function GoogleLoginButton({
         }
       }
     } catch (err) {
-      console.error('Google OAuth error:', err);
+      if (import.meta.env.DEV) {
+        console.error('Google OAuth error:', err?.message || 'OAuth failure');
+      }
       const detail = err.response?.data?.detail || 'Failed to authenticate with Google';
       toast.error(detail);
     } finally {
@@ -54,6 +56,10 @@ export default function GoogleLoginButton({
     let checkInterval = null;
 
     const initializeGoogle = () => {
+      if (!CLIENT_ID) {
+        return false;
+      }
+
       if (window.google?.accounts?.id) {
         try {
           window.google.accounts.id.initialize({
@@ -64,7 +70,9 @@ export default function GoogleLoginButton({
           });
 
           if (buttonRef.current) {
-            buttonRef.current.innerHTML = '';
+            while (buttonRef.current.firstChild) {
+              buttonRef.current.removeChild(buttonRef.current.firstChild);
+            }
             window.google.accounts.id.renderButton(buttonRef.current, {
               type: 'standard',
               theme: 'outline',
@@ -78,7 +86,9 @@ export default function GoogleLoginButton({
           setIsGsiLoaded(true);
           return true;
         } catch (e) {
-          console.warn('Google GSI initialization error:', e);
+          if (import.meta.env.DEV) {
+            console.warn('Google GSI initialization error:', e?.message);
+          }
         }
       }
       return false;

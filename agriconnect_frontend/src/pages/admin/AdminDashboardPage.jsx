@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { adminApi } from '../../api/adminApi';
+import { sanitizeUrl } from '../../utils/security';
 import { formatCurrency, formatDate } from '../../utils/formatters';
 import { toast } from 'react-hot-toast';
 import {
@@ -1214,7 +1215,7 @@ export default function AdminDashboardPage() {
                 {detailData.evidence_url && (
                   <div className="bg-amber-50 rounded-2xl border border-amber-200 p-4">
                     <p className="text-[10px] text-amber-600 font-bold uppercase mb-1">Evidence Submitted</p>
-                    <a href={detailData.evidence_url} target="_blank" rel="noopener noreferrer" className="text-xs text-indigo-600 font-bold hover:underline flex items-center gap-1">
+                    <a href={sanitizeUrl(detailData.evidence_url)} target="_blank" rel="noopener noreferrer" className="text-xs text-indigo-600 font-bold hover:underline flex items-center gap-1">
                       <ExternalLink className="w-3 h-3" /> View evidence attachment
                     </a>
                   </div>

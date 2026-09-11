@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { marketplaceApi } from '../../api/marketplaceApi';
+import { validateUploadFile, createSafeObjectUrl } from '../../utils/fileValidation';
 import { formatCurrency } from '../../utils/formatters';
 import { toast } from 'react-hot-toast';
 import {
@@ -168,9 +169,20 @@ function AddProductModal({ onClose, onSuccess }) {
                     </div>
                 }
                 <p className="text-sm font-bold text-slate-700">{imagePreview ? 'Change Photo' : 'Upload Product Photo'}</p>
-                <p className="text-xs text-slate-400">JPG, PNG · Max 5MB</p>
-                <input ref={fileRef} type="file" accept="image/*" className="hidden"
-                  onChange={e => { const f = e.target.files[0]; if (f) { setImageFile(f); setImagePreview(URL.createObjectURL(f)); } }} />
+                <p className="text-xs text-slate-400">JPG, PNG, WebP · Max 5MB</p>
+                <input ref={fileRef} type="file" accept=".jpg,.jpeg,.png,.webp" className="hidden"
+                  onChange={e => {
+                    const f = e.target.files?.[0];
+                    if (!f) return;
+                    const val = validateUploadFile(f, { maxSizeBytes: 5 * 1024 * 1024 });
+                    if (!val.valid) {
+                      toast.error(val.error);
+                      e.target.value = '';
+                      return;
+                    }
+                    setImageFile(f);
+                    setImagePreview(prev => createSafeObjectUrl(f, prev));
+                  }} />
               </div>
               <div className="flex gap-3">
                 <button onClick={onSuccess} className="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl">Skip</button>

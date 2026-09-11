@@ -9,8 +9,9 @@ import {
 } from 'lucide-react';
 
 // ── Cart Item Row ─────────────────────────────────────────────────────────────
-function CartItemRow({ item }) {
-  const { updateQuantity, removeItem } = useCartStore();
+const CartItemRow = React.memo(function CartItemRow({ item }) {
+  const updateQuantity = useCartStore((s) => s.updateQuantity);
+  const removeItem = useCartStore((s) => s.removeItem);
   const [updating, setUpdating] = React.useState(false);
 
   const handleQty = async (newQty) => {
@@ -27,7 +28,13 @@ function CartItemRow({ item }) {
       {/* Image */}
       <div className="w-14 h-14 rounded-xl overflow-hidden bg-gradient-to-br from-emerald-50 to-teal-50 border border-slate-200 shrink-0">
         {primaryImage?.image_url ? (
-          <img src={primaryImage.image_url} alt={item.product?.product_name} className="w-full h-full object-cover" />
+          <img
+            src={primaryImage.image_url}
+            alt={item.product?.product_name}
+            loading="lazy"
+            decoding="async"
+            className="w-full h-full object-cover"
+          />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
             <Package className="w-6 h-6 text-emerald-200" />
@@ -75,12 +82,17 @@ function CartItemRow({ item }) {
       </button>
     </div>
   );
-}
+});
 
 // ── Cart Drawer ───────────────────────────────────────────────────────────────
-export default function CartDrawer() {
-  const { cart, isOpen, closeCart, fetchCart, clearCart, isLoading } = useCartStore();
-  const { isAuthenticated } = useAuthStore();
+function CartDrawerComponent() {
+  const cart = useCartStore((s) => s.cart);
+  const isOpen = useCartStore((s) => s.isOpen);
+  const closeCart = useCartStore((s) => s.closeCart);
+  const fetchCart = useCartStore((s) => s.fetchCart);
+  const clearCart = useCartStore((s) => s.clearCart);
+  const isLoading = useCartStore((s) => s.isLoading);
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -208,3 +220,6 @@ export default function CartDrawer() {
     </>
   );
 }
+
+const CartDrawer = React.memo(CartDrawerComponent);
+export default CartDrawer;

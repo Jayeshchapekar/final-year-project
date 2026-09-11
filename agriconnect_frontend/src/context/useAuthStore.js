@@ -1,11 +1,12 @@
 import { create } from 'zustand';
 import { authApi } from '../api/authApi';
 import { toast } from 'react-hot-toast';
+import { safeStorage } from '../utils/security';
 
 export const useAuthStore = create((set, get) => ({
   user: null,
-  token: localStorage.getItem('access_token') || null,
-  isAuthenticated: !!localStorage.getItem('access_token'),
+  token: safeStorage.getItem('access_token') || null,
+  isAuthenticated: !!safeStorage.getItem('access_token'),
   isLoading: false,
 
   /**
@@ -28,16 +29,16 @@ export const useAuthStore = create((set, get) => ({
 
   setToken: (token) => {
     if (token) {
-      localStorage.setItem('access_token', token);
+      safeStorage.setItem('access_token', token);
       set({ token, isAuthenticated: true });
     } else {
-      localStorage.removeItem('access_token');
+      safeStorage.removeItem('access_token');
       set({ token: null, user: null, isAuthenticated: false });
     }
   },
 
   fetchUser: async () => {
-    if (!localStorage.getItem('access_token')) return;
+    if (!safeStorage.getItem('access_token')) return;
     set({ isLoading: true });
     try {
       const user = await authApi.getCurrentUser();

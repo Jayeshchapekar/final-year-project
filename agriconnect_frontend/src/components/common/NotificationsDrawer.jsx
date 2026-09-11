@@ -9,7 +9,25 @@ import {
   Loader2, Check
 } from 'lucide-react';
 
-export default function NotificationsDrawer() {
+import { useAuthStore } from '../../context/useAuthStore';
+
+function getNotifIcon(type) {
+  switch (type) {
+    case 'BOOKING':
+      return <Calendar className="w-4 h-4 text-emerald-600" />;
+    case 'ORDER':
+      return <ShoppingBag className="w-4 h-4 text-blue-600" />;
+    case 'DISPUTE':
+      return <ShieldAlert className="w-4 h-4 text-red-600" />;
+    case 'PAYMENT':
+      return <DollarSign className="w-4 h-4 text-amber-600" />;
+    default:
+      return <MessageSquare className="w-4 h-4 text-indigo-600" />;
+  }
+}
+
+function NotificationsDrawerComponent() {
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const [isOpen, setIsOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -24,7 +42,7 @@ export default function NotificationsDrawer() {
       setNotifications(res?.items || []);
       setUnreadCount(res?.unread_count || 0);
     } catch {
-      // silently fail if not authenticated
+      // silently fail if not logged in or error
     }
   }, []);
 
@@ -81,28 +99,15 @@ export default function NotificationsDrawer() {
     }
   };
 
-  const getNotifIcon = (type) => {
-    switch (type) {
-      case 'BOOKING':
-        return <Calendar className="w-4 h-4 text-emerald-600" />;
-      case 'ORDER':
-        return <ShoppingBag className="w-4 h-4 text-blue-600" />;
-      case 'DISPUTE':
-        return <ShieldAlert className="w-4 h-4 text-red-600" />;
-      case 'PAYMENT':
-        return <DollarSign className="w-4 h-4 text-amber-600" />;
-      default:
-        return <MessageSquare className="w-4 h-4 text-indigo-600" />;
-    }
-  };
-
   return (
     <div className="relative" ref={drawerRef}>
       {/* Bell Trigger Button */}
       <button
         onClick={() => {
-          setIsOpen((prev) => !prev);
-          if (!isOpen) fetchNotifications();
+          setIsOpen((prev) => {
+            if (!prev) fetchNotifications();
+            return !prev;
+          });
         }}
         className="relative flex items-center justify-center w-9 h-9 rounded-xl text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 border border-slate-200 hover:border-emerald-200 transition-all"
         title="Notifications"
@@ -201,3 +206,6 @@ export default function NotificationsDrawer() {
     </div>
   );
 }
+
+const NotificationsDrawer = React.memo(NotificationsDrawerComponent);
+export default NotificationsDrawer;

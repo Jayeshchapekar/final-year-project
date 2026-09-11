@@ -3,11 +3,11 @@ import { Tractor, ChevronLeft, ChevronRight, PhoneCall, ShieldCheck, Sparkles } 
 import { Link } from 'react-router-dom';
 import { useLanguageStore } from '../../context/useLanguageStore';
 
-export default function HeroCarousel() {
-  const { t } = useLanguageStore();
+function HeroCarouselComponent() {
+  const t = useLanguageStore((s) => s.t);
   const [currentSlide, setCurrentSlide] = useState(0);
 
-  const slides = [
+  const slides = React.useMemo(() => [
     {
       id: 1,
       badge: t('heroSlide1Badge'),
@@ -44,7 +44,7 @@ export default function HeroCarousel() {
       bgGradient: 'from-blue-950 via-teal-950 to-slate-900',
       accentColor: 'blue',
     },
-  ];
+  ], [t]);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -161,3 +161,6 @@ export default function HeroCarousel() {
     </div>
   );
 }
+
+const HeroCarousel = React.memo(HeroCarouselComponent);
+export default HeroCarousel;

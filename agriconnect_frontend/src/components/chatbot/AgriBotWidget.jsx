@@ -2,8 +2,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Bot, MessageSquare, Send, X, RotateCcw, Sparkles, Tractor, CheckCircle2, Calendar, Loader2 } from 'lucide-react';
 import { chatbotApi } from '../../api/chatbotApi';
 import { useAuthStore } from '../../context/useAuthStore';
-import { useLanguageStore } from '../../context/useLanguageStore';
-import { useNavigate } from 'react-router-dom';
 
 const DEFAULT_SUGGESTIONS = [
   'Tractor available hai kya?',
@@ -13,10 +11,8 @@ const DEFAULT_SUGGESTIONS = [
   'Booking cancel karni hai',
 ];
 
-export default function AgriBotWidget() {
-  const { user } = useAuthStore();
-  const { t } = useLanguageStore();
-  const navigate = useNavigate();
+function AgriBotWidgetComponent() {
+  const user = useAuthStore((s) => s.user);
   const [isOpen, setIsOpen] = useState(false);
   const [inputMessage, setInputMessage] = useState('');
   const [loading, setLoading] = useState(false);
@@ -302,3 +298,6 @@ export default function AgriBotWidget() {
     </>
   );
 }
+
+const AgriBotWidget = React.memo(AgriBotWidgetComponent);
+export default AgriBotWidget;

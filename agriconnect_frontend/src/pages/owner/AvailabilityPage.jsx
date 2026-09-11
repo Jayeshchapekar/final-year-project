@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, memo } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { equipmentApi } from '../../api/equipmentApi';
 import { formatDate } from '../../utils/formatters';
@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 
 // ─── Slot Card ─────────────────────────────────────────────────────────────────
-function SlotCard({ slot, onDelete, deleting }) {
+const SlotCard = memo(function SlotCard({ slot, onDelete, deleting }) {
   const isBlocked = slot.status === 'BLOCKED';
   return (
     <div className={`bg-white rounded-2xl border p-4 flex items-center gap-4 hover:shadow-md transition-all ${isBlocked ? 'border-red-200' : 'border-emerald-200'}`}>
@@ -51,10 +51,10 @@ function SlotCard({ slot, onDelete, deleting }) {
       </button>
     </div>
   );
-}
+});
 
 // ─── Add Slot Form ─────────────────────────────────────────────────────────────
-function AddSlotForm({ equipmentId, onAdded }) {
+const AddSlotForm = memo(function AddSlotForm({ equipmentId, onAdded }) {
   const [form, setForm] = useState({
     available_from: '',
     available_to: '',
@@ -101,70 +101,49 @@ function AddSlotForm({ equipmentId, onAdded }) {
       <form onSubmit={handleSubmit} className="p-5 space-y-4">
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1.5">From *</label>
+            <label className="block text-xs font-bold text-slate-700 mb-1.5">Available From *</label>
             <input
               type="datetime-local"
               name="available_from"
               value={form.available_from}
               onChange={handleChange}
-              required
-              className="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-slate-50"
+              className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-slate-50"
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1.5">To *</label>
+            <label className="block text-xs font-bold text-slate-700 mb-1.5">Available To *</label>
             <input
               type="datetime-local"
               name="available_to"
               value={form.available_to}
               onChange={handleChange}
-              required
-              className="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-slate-50"
+              className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-slate-50"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-700 mb-1.5">Status</label>
-          <div className="grid grid-cols-2 gap-2">
-            {['BLOCKED', 'AVAILABLE'].map(s => (
-              <label
-                key={s}
-                className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border cursor-pointer transition-all ${
-                  form.status === s
-                    ? s === 'BLOCKED' ? 'bg-red-50 border-red-300 text-red-700' : 'bg-emerald-50 border-emerald-300 text-emerald-700'
-                    : 'bg-slate-50 border-slate-200 text-slate-500 hover:border-slate-300'
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="status"
-                  value={s}
-                  checked={form.status === s}
-                  onChange={handleChange}
-                  className="hidden"
-                />
-                {s === 'BLOCKED'
-                  ? <XCircle className="w-3.5 h-3.5" />
-                  : <CheckCircle2 className="w-3.5 h-3.5" />
-                }
-                <span className="text-xs font-bold">{s === 'BLOCKED' ? 'Blocked' : 'Available'}</span>
-              </label>
-            ))}
-          </div>
+          <label className="block text-xs font-bold text-slate-700 mb-1.5">Slot Status</label>
+          <select
+            name="status"
+            value={form.status}
+            onChange={handleChange}
+            className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-slate-50"
+          >
+            <option value="BLOCKED">BLOCKED (Maintenance / Unavailable)</option>
+            <option value="AVAILABLE">AVAILABLE (Open for booking)</option>
+          </select>
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-700 mb-1.5">
-            Reason <span className="text-slate-400 font-normal">(optional)</span>
-          </label>
-          <textarea
+          <label className="block text-xs font-bold text-slate-700 mb-1.5">Reason / Note</label>
+          <input
+            type="text"
             name="reason"
             value={form.reason}
             onChange={handleChange}
-            placeholder="e.g. Annual maintenance, holiday, already booked externally..."
-            rows={2}
-            className="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-slate-50 resize-none"
+            placeholder="e.g. Scheduled engine servicing"
+            className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-slate-50"
           />
         </div>
 
@@ -179,7 +158,7 @@ function AddSlotForm({ equipmentId, onAdded }) {
       </form>
     </div>
   );
-}
+});
 
 // ─── Main Page ─────────────────────────────────────────────────────────────────
 export default function AvailabilityPage() {
@@ -190,7 +169,7 @@ export default function AvailabilityPage() {
   const [deleting, setDeleting] = useState(null);
   const [filterStatus, setFilterStatus] = useState('all');
 
-  const fetchSlots = async () => {
+  const fetchSlots = useCallback(async () => {
     setLoading(true);
     try {
       const res = await equipmentApi.getAvailability(id);
@@ -200,11 +179,11 @@ export default function AvailabilityPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [id]);
 
-  useEffect(() => { fetchSlots(); }, [id]);
+  useEffect(() => { fetchSlots(); }, [fetchSlots]);
 
-  const handleDelete = async (slotId) => {
+  const handleDelete = useCallback(async (slotId) => {
     if (!window.confirm('Delete this availability slot?')) return;
     setDeleting(slotId);
     try {
@@ -216,17 +195,17 @@ export default function AvailabilityPage() {
     } finally {
       setDeleting(null);
     }
-  };
+  }, []);
 
-  const filtered = slots.filter(s =>
+  const filtered = useMemo(() => slots.filter(s =>
     filterStatus === 'all' || s.status === filterStatus
-  );
+  ), [slots, filterStatus]);
 
-  const stats = {
+  const stats = useMemo(() => ({
     total: slots.length,
     blocked: slots.filter(s => s.status === 'BLOCKED').length,
     available: slots.filter(s => s.status === 'AVAILABLE').length,
-  };
+  }), [slots]);
 
   return (
     <div className="bg-slate-50 min-h-screen">

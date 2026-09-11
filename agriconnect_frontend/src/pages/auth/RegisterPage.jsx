@@ -336,11 +336,11 @@ export default function RegisterPage({ defaultRole }) {
                 />
                 <label htmlFor="agree-terms" className="text-xs text-slate-600 cursor-pointer leading-relaxed">
                   I agree to AgriConnect's{' '}
-                  <Link to="/terms-and-conditions" target="_blank" className="text-emerald-700 font-bold hover:underline">
+                  <Link to="/terms-and-conditions" target="_blank" rel="noopener noreferrer" className="text-emerald-700 font-bold hover:underline">
                     Terms & Conditions
                   </Link>{' '}
                   and{' '}
-                  <Link to="/privacy-policy" target="_blank" className="text-emerald-700 font-bold hover:underline">
+                  <Link to="/privacy-policy" target="_blank" rel="noopener noreferrer" className="text-emerald-700 font-bold hover:underline">
                     Privacy Policy
                   </Link>.
                 </label>

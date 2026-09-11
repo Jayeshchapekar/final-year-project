@@ -5,7 +5,7 @@ import { updateAnalyticsConsent } from '../../utils/analytics';
 
 const CONSENT_STORAGE_KEY = 'agriconnect_cookie_consent';
 
-export default function CookieConsentBanner() {
+function CookieConsentBannerComponent() {
   const [visible, setVisible] = useState(false);
   const [showPreferences, setShowPreferences] = useState(false);
   const [analyticsConsent, setAnalyticsConsent] = useState(false);
@@ -150,3 +150,6 @@ export default function CookieConsentBanner() {
     </aside>
   );
 }
+
+const CookieConsentBanner = React.memo(CookieConsentBannerComponent);
+export default CookieConsentBanner;

@@ -8,10 +8,8 @@ import CookieConsentBanner from './components/common/CookieConsentBanner';
 import ProtectedRoute from './components/auth/ProtectedRoute';
 import RoleGuard from './components/auth/RoleGuard';
 
-// Eager load critical landing page for fastest LCP
-import HomePage from './pages/HomePage';
-
 // Route-level code splitting via React.lazy() to reduce initial bundle size
+const HomePage = lazy(() => import('./pages/HomePage'));
 const EquipmentCatalogPage = lazy(() => import('./pages/equipment/EquipmentCatalogPage'));
 const EquipmentDetailPage = lazy(() => import('./pages/equipment/EquipmentDetailPage'));
 const MyBookingsPage = lazy(() => import('./pages/MyBookingsPage'));
@@ -54,7 +52,7 @@ const PrivacyPolicyPage = lazy(() => import('./pages/legal/PrivacyPolicyPage'));
 const TermsPage = lazy(() => import('./pages/legal/TermsPage'));
 
 // AI AgriBot Assistant
-import AgriBotWidget from './components/chatbot/AgriBotWidget';
+const AgriBotWidget = lazy(() => import('./components/chatbot/AgriBotWidget'));
 
 function PageLoadingFallback() {
   return (
@@ -68,7 +66,7 @@ function PageLoadingFallback() {
 }
 
 export default function App() {
-  const { fetchUser } = useAuthStore();
+  const fetchUser = useAuthStore((state) => state.fetchUser);
 
   useEffect(() => {
     fetchUser();
@@ -161,7 +159,9 @@ export default function App() {
 
         <Footer />
         <CookieConsentBanner />
-        <AgriBotWidget />
+        <Suspense fallback={null}>
+          <AgriBotWidget />
+        </Suspense>
       </div>
     </Router>
   );

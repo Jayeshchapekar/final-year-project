@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { equipmentApi } from '../../api/equipmentApi';
 import { useAuthStore } from '../../context/useAuthStore';
@@ -21,7 +21,7 @@ const STATUS_CONFIG = {
   rejected:    { label: 'Rejected',    color: 'bg-slate-100 text-slate-600 border-slate-200',     dot: 'bg-slate-400',   icon: XCircle      },
 };
 
-function StatusBadge({ status }) {
+const StatusBadge = React.memo(function StatusBadge({ status }) {
   const key = status?.toLowerCase().replace(' ', '_') || 'pending';
   const cfg = STATUS_CONFIG[key] || STATUS_CONFIG.pending;
   return (
@@ -30,10 +30,10 @@ function StatusBadge({ status }) {
       {cfg.label}
     </span>
   );
-}
+});
 
 // ─── Stat Card ─────────────────────────────────────────────────────────────────
-function StatCard({ label, value, icon: Icon, gradient, iconBg, textColor, suffix = '' }) {
+const StatCard = React.memo(function StatCard({ label, value, icon: Icon, gradient, iconBg, textColor, suffix = '' }) {
   return (
     <div className={`relative overflow-hidden rounded-2xl p-5 ${gradient} shadow-lg`}>
       <div className="flex items-start justify-between">
@@ -52,10 +52,10 @@ function StatCard({ label, value, icon: Icon, gradient, iconBg, textColor, suffi
       <div className="absolute -bottom-8 -right-8 w-32 h-32 rounded-full bg-white/5" />
     </div>
   );
-}
+});
 
 // ─── Quick Action Card ──────────────────────────────────────────────────────────
-function QuickAction({ to, icon: Icon, label, desc, color }) {
+const QuickAction = React.memo(function QuickAction({ to, icon: Icon, label, desc, color }) {
   return (
     <Link
       to={to}
@@ -71,18 +71,18 @@ function QuickAction({ to, icon: Icon, label, desc, color }) {
       <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-slate-500 shrink-0" />
     </Link>
   );
-}
+});
 
 // ─── Main Page ─────────────────────────────────────────────────────────────────
 export default function OwnerDashboardPage() {
-  const { user } = useAuthStore();
+  const user = useAuthStore((s) => s.user);
   const navigate = useNavigate();
 
   const [equipment, setEquipment] = useState([]);
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     setLoading(true);
     try {
       const [eRes, bRes] = await Promise.all([
@@ -96,23 +96,25 @@ export default function OwnerDashboardPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  useEffect(() => { fetchData(); }, []);
+  useEffect(() => { fetchData(); }, [fetchData]);
 
-  // ── Computed stats ────────────────────────────────────────────────────────────
-  const stats = {
+  // ── Computed stats (memoized) ─────────────────────────────────────────────────
+  const stats = useMemo(() => ({
     totalListings: equipment.length,
     pendingRequests: bookings.filter(b => b.status?.toLowerCase() === 'pending').length,
     activeRentals: bookings.filter(b => ['confirmed', 'in_progress'].includes(b.status?.toLowerCase())).length,
     totalEarnings: bookings
       .filter(b => b.status?.toLowerCase() === 'completed')
       .reduce((sum, b) => sum + (b.total_price || 0), 0),
-  };
+  }), [equipment.length, bookings]);
 
-  const recentBookings = [...bookings]
-    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
-    .slice(0, 5);
+  const recentBookings = useMemo(() => (
+    [...bookings]
+      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+      .slice(0, 5)
+  ), [bookings]);
 
   return (
     <div className="bg-slate-50 min-h-screen">

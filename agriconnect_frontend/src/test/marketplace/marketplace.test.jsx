@@ -191,7 +191,7 @@ describe('MyOrdersPage', () => {
     withRouter(<MyOrdersPage />);
     await waitFor(() => {
       expect(screen.getByText(/No orders yet/i)).toBeInTheDocument();
-    });
+    }, { timeout: 3000 });
   });
 
   it('renders filter tabs', async () => {

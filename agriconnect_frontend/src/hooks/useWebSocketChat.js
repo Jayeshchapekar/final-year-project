@@ -7,7 +7,8 @@ import { chatApi } from '../api/chatApi';
  * @param {number|null} conversationId
  */
 export function useWebSocketChat(conversationId) {
-  const { token, user } = useAuthStore();
+  const token = useAuthStore((s) => s.token);
+  const user = useAuthStore((s) => s.user);
   const [messages, setMessages] = useState([]);
   const [isConnected, setIsConnected] = useState(false);
   const [isOtherUserTyping, setIsOtherUserTyping] = useState(false);
@@ -217,6 +218,10 @@ export function useWebSocketChat(conversationId) {
     [conversationId]
   );
 
+  const reloadHistory = useCallback(() => {
+    loadHistory(conversationId);
+  }, [conversationId, loadHistory]);
+
   return {
     messages,
     isConnected,
@@ -225,6 +230,6 @@ export function useWebSocketChat(conversationId) {
     sendMessage,
     sendTyping,
     sendReadAck,
-    reloadHistory: () => loadHistory(conversationId),
+    reloadHistory,
   };
 }

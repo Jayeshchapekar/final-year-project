@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, memo } from 'react';
 import { Link } from 'react-router-dom';
 import { equipmentApi } from '../../api/equipmentApi';
 import { formatDate, formatCurrency } from '../../utils/formatters';
@@ -24,7 +24,7 @@ function getStatusKey(status) {
   return status?.toLowerCase().replace(/ /g, '_') || 'pending';
 }
 
-function StatusBadge({ status }) {
+const StatusBadge = memo(function StatusBadge({ status }) {
   const cfg = STATUS_CONFIG[getStatusKey(status)] || STATUS_CONFIG.pending;
   return (
     <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider border ${cfg.color}`}>
@@ -32,10 +32,10 @@ function StatusBadge({ status }) {
       {cfg.label}
     </span>
   );
-}
+});
 
 // ─── Status History Timeline Modal ─────────────────────────────────────────────
-function StatusTimelineModal({ bookingId, onClose }) {
+const StatusTimelineModal = memo(function StatusTimelineModal({ bookingId, onClose }) {
   const [booking, setBooking] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -52,7 +52,7 @@ function StatusTimelineModal({ bookingId, onClose }) {
       }
     };
     load();
-  }, [bookingId]);
+  }, [bookingId, onClose]);
 
   const history = booking?.status_history || [];
 
@@ -126,10 +126,10 @@ function StatusTimelineModal({ bookingId, onClose }) {
       </div>
     </div>
   );
-}
+});
 
 // ─── Action buttons by status ───────────────────────────────────────────────────
-function ActionButtons({ booking, onAction, loadingId }) {
+const ActionButtons = memo(function ActionButtons({ booking, onAction, loadingId }) {
   const status = getStatusKey(booking.status);
   const isLoading = loadingId === booking.id;
 
@@ -164,10 +164,10 @@ function ActionButtons({ booking, onAction, loadingId }) {
   );
 
   return null; // terminal states
-}
+});
 
 // ─── Booking Card ──────────────────────────────────────────────────────────────
-function BookingCard({ booking, onAction, loadingId, onViewLog }) {
+const BookingCard = memo(function BookingCard({ booking, onAction, loadingId, onViewLog }) {
   const [expanded, setExpanded] = useState(false);
   const status = getStatusKey(booking.status);
   const cfg = STATUS_CONFIG[status] || STATUS_CONFIG.pending;
@@ -227,15 +227,12 @@ function BookingCard({ booking, onAction, loadingId, onViewLog }) {
               {booking.booking_end ? formatDate(booking.booking_end) : '—'}
             </p>
           </div>
-          {booking.total_price != null && (
-            <div>
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Est. Amount</p>
-              <p className="text-xs font-semibold text-slate-700 mt-0.5 flex items-center gap-1">
-                <IndianRupee className="w-3 h-3 text-emerald-500" />
-                {formatCurrency(booking.total_price)}
-              </p>
-            </div>
-          )}
+          <div>
+            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Amount</p>
+            <p className="text-xs font-extrabold text-emerald-600 mt-0.5">
+              {formatCurrency(booking.total_cost || 0)}
+            </p>
+          </div>
         </div>
 
         {/* Notes */}
@@ -269,7 +266,7 @@ function BookingCard({ booking, onAction, loadingId, onViewLog }) {
       </div>
     </div>
   );
-}
+});
 
 // ─── Main Page ─────────────────────────────────────────────────────────────────
 export default function ReceivedBookingsPage() {
@@ -280,7 +277,7 @@ export default function ReceivedBookingsPage() {
   const [searchQ, setSearchQ] = useState('');
   const [timelineId, setTimelineId] = useState(null);
 
-  const fetchBookings = async () => {
+  const fetchBookings = useCallback(async () => {
     setLoading(true);
     try {
       const res = await equipmentApi.getReceivedBookings();
@@ -290,11 +287,11 @@ export default function ReceivedBookingsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  useEffect(() => { fetchBookings(); }, []);
+  useEffect(() => { fetchBookings(); }, [fetchBookings]);
 
-  const handleAction = async (bookingId, newStatus) => {
+  const handleAction = useCallback(async (bookingId, newStatus) => {
     setLoadingId(bookingId);
     try {
       await equipmentApi.updateBookingStatus(bookingId, { status: newStatus });
@@ -305,32 +302,32 @@ export default function ReceivedBookingsPage() {
     } finally {
       setLoadingId(null);
     }
-  };
+  }, [fetchBookings]);
 
   // ── Stats ─────────────────────────────────────────────────────────────────────
-  const stats = {
+  const stats = useMemo(() => ({
     total: bookings.length,
     pending: bookings.filter(b => getStatusKey(b.status) === 'pending').length,
     confirmed: bookings.filter(b => getStatusKey(b.status) === 'confirmed').length,
     in_progress: bookings.filter(b => getStatusKey(b.status) === 'in_progress').length,
     completed: bookings.filter(b => getStatusKey(b.status) === 'completed').length,
-  };
+  }), [bookings]);
 
-  const FILTERS = [
+  const FILTERS = useMemo(() => [
     { key: 'all',         label: 'All',         count: stats.total },
     { key: 'pending',     label: 'Pending',      count: stats.pending },
     { key: 'confirmed',   label: 'Confirmed',    count: stats.confirmed },
     { key: 'in_progress', label: 'In Progress',  count: stats.in_progress },
     { key: 'completed',   label: 'Completed',    count: stats.completed },
-  ];
+  ], [stats]);
 
-  const filtered = bookings.filter(b => {
+  const filtered = useMemo(() => bookings.filter(b => {
     const matchFilter = activeFilter === 'all' || getStatusKey(b.status) === activeFilter;
     const matchSearch = !searchQ ||
       b.equipment?.equipment_name?.toLowerCase().includes(searchQ.toLowerCase()) ||
       b.renter?.first_name?.toLowerCase().includes(searchQ.toLowerCase());
     return matchFilter && matchSearch;
-  });
+  }), [bookings, activeFilter, searchQ]);
 
   return (
     <div className="bg-slate-50 min-h-screen">

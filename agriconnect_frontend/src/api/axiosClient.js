@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { toast } from 'react-hot-toast';
+import { safeStorage } from '../utils/security';
 
 const axiosClient = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL !== undefined ? import.meta.env.VITE_API_BASE_URL : '',
@@ -8,10 +9,10 @@ const axiosClient = axios.create({
   },
 });
 
-// Request Interceptor: Attach JWT token automatically
+// Request Interceptor: Attach JWT token automatically via safe storage
 axiosClient.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('access_token');
+    const token = safeStorage.getItem('access_token');
     if (token) {
       config.headers['Authorization'] = `Bearer ${token}`;
     }
@@ -20,20 +21,28 @@ axiosClient.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Response Interceptor: Global error handling & 401 token redirect
+// Response Interceptor: Global error handling, 401 token redirect & error sanitization
 axiosClient.interceptors.response.use(
   (response) => response.data,
   (error) => {
-    const message = error.response?.data?.detail || error.message || 'Something went wrong';
-    
-    if (error.response?.status === 401) {
+    const status = error.response?.status;
+
+    if (status === 401) {
       toast.error('Session expired. Please log in again.');
-      localStorage.removeItem('access_token');
+      safeStorage.removeItem('access_token');
       if (window.location.pathname !== '/login') {
         window.location.href = '/login';
       }
-    } else if (error.response?.status >= 400) {
-      toast.error(typeof message === 'string' ? message : 'An error occurred');
+    } else if (status >= 500) {
+      // Prevent backend stack trace and database error leakage on server faults
+      toast.error('A server error occurred. Please try again later.');
+    } else if (status >= 400) {
+      const detail = error.response?.data?.detail;
+      const rawMsg = typeof detail === 'string' ? detail : error.message;
+      const sanitizedMsg = typeof rawMsg === 'string' && !rawMsg.includes('ECONNREFUSED') && !rawMsg.includes('Network Error')
+        ? rawMsg
+        : 'Request could not be completed.';
+      toast.error(sanitizedMsg);
     }
     
     return Promise.reject(error);

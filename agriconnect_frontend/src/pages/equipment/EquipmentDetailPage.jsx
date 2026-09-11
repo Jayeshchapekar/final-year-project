@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { equipmentApi } from '../../api/equipmentApi';
 import { useAuthStore } from '../../context/useAuthStore';
@@ -18,7 +18,7 @@ import {
 
 // ─── Mini Components ──────────────────────────────────────────────────────────
 
-function SpecItem({ icon: Icon, label, value, highlight }) {
+const SpecItem = React.memo(function SpecItem({ icon: Icon, label, value, highlight }) {
   return (
     <div className={`flex items-start gap-3 p-3 rounded-xl border transition-all ${
       highlight ? 'bg-emerald-50 border-emerald-100' : 'bg-slate-50 border-slate-100 hover:border-slate-200'
@@ -34,20 +34,20 @@ function SpecItem({ icon: Icon, label, value, highlight }) {
       </div>
     </div>
   );
-}
+});
 
-function TrustItem({ icon: Icon, text }) {
+const TrustItem = React.memo(function TrustItem({ icon: Icon, text }) {
   return (
     <div className="flex items-center gap-2 text-xs text-slate-600">
       <Icon className="w-4 h-4 text-emerald-500 shrink-0" />
       <span>{text}</span>
     </div>
   );
-}
+});
 
 // ─── Availability Mini Calendar ───────────────────────────────────────────────
 
-function AvailabilityCalendar({ slots }) {
+const AvailabilityCalendar = React.memo(function AvailabilityCalendar({ slots }) {
   const [monthOffset, setMonthOffset] = useState(0);
 
   const now = new Date();
@@ -57,15 +57,18 @@ function AvailabilityCalendar({ slots }) {
   const firstDay = displayMonth.getDay();
   const daysInMonth = new Date(displayMonth.getFullYear(), displayMonth.getMonth() + 1, 0).getDate();
 
-  // Build a set of available date strings (YYYY-MM-DD)
-  const availableDates = new Set();
-  (slots || []).forEach((slot) => {
-    const start = new Date(slot.available_start);
-    const end = new Date(slot.available_end);
-    for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
-      availableDates.add(d.toISOString().slice(0, 10));
-    }
-  });
+  // Build a set of available date strings (YYYY-MM-DD) memoized on slots
+  const availableDates = useMemo(() => {
+    const dates = new Set();
+    (slots || []).forEach((slot) => {
+      const start = new Date(slot.available_start);
+      const end = new Date(slot.available_end);
+      for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+        dates.add(d.toISOString().slice(0, 10));
+      }
+    });
+    return dates;
+  }, [slots]);
 
   const todayStr = now.toISOString().slice(0, 10);
 
@@ -160,14 +163,15 @@ function AvailabilityCalendar({ slots }) {
       </div>
     </div>
   );
-}
+});
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
 export default function EquipmentDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { isAuthenticated, user } = useAuthStore();
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const user = useAuthStore((s) => s.user);
 
   const [equipment, setEquipment] = useState(null);
   const [services, setServices] = useState([]);
@@ -230,10 +234,10 @@ export default function EquipmentDetailPage() {
     }
   };
 
-  // ── Cost Calculator ────────────────────────────────────────
+  // ── Cost Calculator (Memoized) ─────────────────────────────
   const selectedPricing = equipment?.pricing?.find((p) => p.service_id === form.service_id);
 
-  const calcCost = () => {
+  const cost = useMemo(() => {
     if (!form.booking_start || !form.booking_end || !selectedPricing) return null;
     const ms = new Date(form.booking_end) - new Date(form.booking_start);
     const hours = ms / (1000 * 60 * 60);
@@ -249,9 +253,7 @@ export default function EquipmentDetailPage() {
       operator: operatorCharge,
       total: machineCharge + operatorCharge,
     };
-  };
-
-  const cost = calcCost();
+  }, [form.booking_start, form.booking_end, form.operator_selected, selectedPricing, equipment?.operator_charge]);
 
   // ── Booking Submit ─────────────────────────────────────────
   const handleBook = async (e) => {
@@ -363,6 +365,8 @@ export default function EquipmentDetailPage() {
                   <img
                     src={images[activeImg]}
                     alt={equipment.equipment_name}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover"
                   />
                 ) : (

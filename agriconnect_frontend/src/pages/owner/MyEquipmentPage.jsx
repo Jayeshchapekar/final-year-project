@@ -1,6 +1,8 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback, memo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { equipmentApi } from '../../api/equipmentApi';
+import { referenceDataCache } from '../../utils/referenceDataCache';
+import { validateUploadFile, createSafeObjectUrl } from '../../utils/fileValidation';
 import { formatCurrency } from '../../utils/formatters';
 import { toast } from 'react-hot-toast';
 import {
@@ -11,7 +13,7 @@ import {
 } from 'lucide-react';
 
 // ─── Step Indicator ────────────────────────────────────────────────────────────
-function StepIndicator({ step, total }) {
+const StepIndicator = memo(function StepIndicator({ step, total }) {
   return (
     <div className="flex items-center gap-0 mb-6">
       {Array.from({ length: total }).map((_, i) => (
@@ -30,10 +32,10 @@ function StepIndicator({ step, total }) {
       ))}
     </div>
   );
-}
+});
 
 // ─── Add Equipment Wizard Modal ────────────────────────────────────────────────
-function AddEquipmentModal({ onClose, onSuccess }) {
+const AddEquipmentModal = memo(function AddEquipmentModal({ onClose, onSuccess }) {
   const [step, setStep] = useState(1);
   const [categories, setCategories] = useState([]);
   const [services, setServices] = useState([]);
@@ -60,8 +62,8 @@ function AddEquipmentModal({ onClose, onSuccess }) {
       setLoading(true);
       try {
         const [cats, svcs] = await Promise.all([
-          equipmentApi.getCategories().catch(() => []),
-          equipmentApi.getServices().catch(() => []),
+          referenceDataCache.getOrFetch('equipment-categories', () => equipmentApi.getCategories().catch(() => [])),
+          referenceDataCache.getOrFetch('equipment-services', () => equipmentApi.getServices().catch(() => [])),
         ]);
         setCategories(Array.isArray(cats) ? cats : []);
         setServices(Array.isArray(svcs) ? svcs : []);
@@ -89,10 +91,16 @@ function AddEquipmentModal({ onClose, onSuccess }) {
   };
 
   const handleImageChange = (e) => {
-    const file = e.target.files[0];
+    const file = e.target.files?.[0];
     if (!file) return;
+    const validation = validateUploadFile(file, { maxSizeBytes: 5 * 1024 * 1024 });
+    if (!validation.valid) {
+      toast.error(validation.error);
+      e.target.value = '';
+      return;
+    }
     setImageFile(file);
-    setImagePreview(URL.createObjectURL(file));
+    setImagePreview((prev) => createSafeObjectUrl(file, prev));
   };
 
   // ── Step 1: Basic info validation & submit → Step 2
@@ -335,7 +343,13 @@ function AddEquipmentModal({ onClose, onSuccess }) {
                   className="border-2 border-dashed border-slate-200 hover:border-emerald-400 rounded-2xl p-8 flex flex-col items-center gap-3 cursor-pointer transition-all group"
                 >
                   {imagePreview ? (
-                    <img src={imagePreview} alt="Selected farm equipment photo preview" className="w-32 h-32 object-cover rounded-xl shadow-md" />
+                    <img
+                      src={imagePreview}
+                      alt="Selected farm equipment photo preview"
+                      loading="lazy"
+                      decoding="async"
+                      className="w-32 h-32 object-cover rounded-xl shadow-md"
+                    />
                   ) : (
                     <div className="w-16 h-16 rounded-2xl bg-slate-100 group-hover:bg-emerald-50 flex items-center justify-center transition-colors">
                       <Upload className="w-7 h-7 text-slate-300 group-hover:text-emerald-500 transition-colors" />
@@ -370,10 +384,10 @@ function AddEquipmentModal({ onClose, onSuccess }) {
       </div>
     </div>
   );
-}
+});
 
 // ─── Equipment Card ─────────────────────────────────────────────────────────────
-function EquipmentCard({ equipment, onDelete, onAvailability }) {
+const EquipmentCard = memo(function EquipmentCard({ equipment, onDelete, onAvailability }) {
   const [deleting, setDeleting] = useState(false);
   const isActive = equipment.status === 'AVAILABLE' || equipment.is_active !== false;
 
@@ -399,6 +413,8 @@ function EquipmentCard({ equipment, onDelete, onAvailability }) {
           <img
             src={equipment.images[0].image_url}
             alt={equipment.equipment_name}
+            loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
           />
         ) : (
@@ -451,7 +467,7 @@ function EquipmentCard({ equipment, onDelete, onAvailability }) {
       </div>
     </div>
   );
-}
+});
 
 // ─── Main Page ─────────────────────────────────────────────────────────────────
 export default function MyEquipmentPage() {
@@ -461,7 +477,7 @@ export default function MyEquipmentPage() {
   const [showWizard, setShowWizard] = useState(false);
   const [searchQ, setSearchQ] = useState('');
 
-  const fetchEquipment = async () => {
+  const fetchEquipment = useCallback(async () => {
     setLoading(true);
     try {
       const res = await equipmentApi.getMyEquipment();
@@ -471,17 +487,21 @@ export default function MyEquipmentPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  useEffect(() => { fetchEquipment(); }, []);
+  useEffect(() => { fetchEquipment(); }, [fetchEquipment]);
 
-  const handleDelete = (id) => setEquipment(eq => eq.filter(e => e.id !== id));
+  const handleDelete = useCallback((id) => setEquipment(eq => eq.filter(e => e.id !== id)), []);
+  const handleAvailability = useCallback((id) => navigate(`/owner/equipment/${id}/availability`), [navigate]);
 
-  const filtered = equipment.filter(e =>
-    !searchQ ||
-    e.equipment_name?.toLowerCase().includes(searchQ.toLowerCase()) ||
-    e.brand_name?.toLowerCase().includes(searchQ.toLowerCase())
-  );
+  const filtered = useMemo(() => {
+    if (!searchQ) return equipment;
+    const lower = searchQ.toLowerCase();
+    return equipment.filter(e =>
+      e.equipment_name?.toLowerCase().includes(lower) ||
+      e.brand_name?.toLowerCase().includes(lower)
+    );
+  }, [equipment, searchQ]);
 
   return (
     <div className="bg-slate-50 min-h-screen">
@@ -569,7 +589,7 @@ export default function MyEquipmentPage() {
                 key={eq.id}
                 equipment={eq}
                 onDelete={handleDelete}
-                onAvailability={(id) => navigate(`/owner/equipment/${id}/availability`)}
+                onAvailability={handleAvailability}
               />
             ))}
           </div>

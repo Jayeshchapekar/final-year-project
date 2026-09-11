@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { chatApi } from '../../api/chatApi';
 import { useWebSocketChat } from '../../hooks/useWebSocketChat';
@@ -35,7 +35,7 @@ function getOtherParticipant(conv, currentUserId) {
 }
 
 // ── Conversation Card in Sidebar ──────────────────────────────────────────────
-function ConversationCard({ conv, currentUserId, isActive, onSelect }) {
+const ConversationCard = React.memo(function ConversationCard({ conv, currentUserId, isActive, onSelect }) {
   const otherUser = getOtherParticipant(conv, currentUserId);
   const initials = otherUser?.first_name ? otherUser.first_name[0].toUpperCase() : 'U';
   const name = otherUser ? `${otherUser.first_name} ${otherUser.last_name || ''}` : conv.title || 'Conversation';
@@ -81,12 +81,54 @@ function ConversationCard({ conv, currentUserId, isActive, onSelect }) {
       </div>
     </button>
   );
-}
+});
+
+// ── Memoized Chat Message Item ───────────────────────────────────────────────
+const ChatMessageItem = React.memo(function ChatMessageItem({ msg, isMe, otherUser }) {
+  const timeStr = msg.sent_at
+    ? new Date(msg.sent_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    : '';
+
+  return (
+    <div
+      className={`flex items-end gap-2 ${isMe ? 'justify-end' : 'justify-start'}`}
+    >
+      {!isMe && (
+        <div className="w-7 h-7 rounded-xl bg-slate-200 text-slate-600 font-bold text-[10px] flex items-center justify-center shrink-0 mb-1">
+          {otherUser?.first_name ? otherUser.first_name[0].toUpperCase() : 'U'}
+        </div>
+      )}
+
+      <div className={`max-w-[78%] sm:max-w-md ${isMe ? 'items-end' : 'items-start'} flex flex-col`}>
+        <div
+          className={`px-4 py-2.5 rounded-2xl text-xs leading-relaxed shadow-sm break-words ${
+            isMe
+              ? 'bg-gradient-to-tr from-emerald-600 to-teal-600 text-white rounded-br-none'
+              : 'bg-white text-slate-800 border border-slate-200/80 rounded-bl-none'
+          }`}
+        >
+          <p className="whitespace-pre-wrap">{msg.message_text}</p>
+        </div>
+
+        <div className="flex items-center gap-1 text-[9px] text-slate-400 mt-1 px-1">
+          <span>{timeStr}</span>
+          {isMe && (
+            msg.read_at ? (
+              <CheckCheck className="w-3 h-3 text-emerald-600" title="Read" />
+            ) : (
+              <Check className="w-3 h-3 text-slate-400" title="Sent" />
+            )
+          )}
+        </div>
+      </div>
+    </div>
+  );
+});
 
 // ── Main Chat Page ─────────────────────────────────────────────────────────────
 export default function ChatPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { user } = useAuthStore();
+  const user = useAuthStore((s) => s.user);
 
   const [conversations, setConversations] = useState([]);
   const [selectedConvId, setSelectedConvId] = useState(null);
@@ -98,8 +140,14 @@ export default function ChatPage() {
   const messagesEndRef = useRef(null);
   const typingTimerRef = useRef(null);
 
-  const activeConv = conversations.find((c) => c.conversation_id === selectedConvId) || null;
-  const otherUser = activeConv ? getOtherParticipant(activeConv, user?.id) : null;
+  const activeConv = useMemo(
+    () => conversations.find((c) => c.conversation_id === selectedConvId) || null,
+    [conversations, selectedConvId]
+  );
+  const otherUser = useMemo(
+    () => (activeConv ? getOtherParticipant(activeConv, user?.id) : null),
+    [activeConv, user?.id]
+  );
 
   // Real-time WebSocket hook for active room
   const {
@@ -216,13 +264,22 @@ export default function ChatPage() {
     }, 2000);
   };
 
-  // ── 7. Filtered conversations ───────────────────────────────────────────────
-  const filteredConversations = conversations.filter((c) => {
-    if (!searchQuery) return true;
-    const other = getOtherParticipant(c, user?.id);
-    const fullName = `${other?.first_name || ''} ${other?.last_name || ''}`.toLowerCase();
-    return fullName.includes(searchQuery.toLowerCase());
-  });
+  // ── 7. Filtered conversations (memoized) ──────────────────────────────────
+  const filteredConversations = useMemo(() => {
+    if (!searchQuery) return conversations;
+    const q = searchQuery.toLowerCase();
+    return conversations.filter((c) => {
+      const other = getOtherParticipant(c, user?.id);
+      const fullName = `${other?.first_name || ''} ${other?.last_name || ''}`.toLowerCase();
+      return fullName.includes(q);
+    });
+  }, [conversations, searchQuery, user?.id]);
+
+  const handleSelectConv = useCallback((id) => {
+    setSelectedConvId(id);
+    setMobileShowChat(true);
+    setSearchParams({ conversationId: String(id) });
+  }, [setSearchParams]);
 
   return (
     <div className="bg-slate-50 min-h-[calc(100vh-4rem)] flex flex-col">
@@ -299,11 +356,7 @@ export default function ChatPage() {
                     conv={conv}
                     currentUserId={user?.id}
                     isActive={conv.conversation_id === selectedConvId}
-                    onSelect={(id) => {
-                      setSelectedConvId(id);
-                      setMobileShowChat(true);
-                      setSearchParams({ conversationId: String(id) });
-                    }}
+                    onSelect={handleSelectConv}
                   />
                 ))
               )}
@@ -376,48 +429,14 @@ export default function ChatPage() {
                       </p>
                     </div>
                   ) : (
-                    messages.map((msg) => {
-                      const isMe = msg.sender_id === user?.id;
-                      const timeStr = msg.sent_at
-                        ? new Date(msg.sent_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-                        : '';
-
-                      return (
-                        <div
-                          key={msg.message_id}
-                          className={`flex items-end gap-2 ${isMe ? 'justify-end' : 'justify-start'}`}
-                        >
-                          {!isMe && (
-                            <div className="w-7 h-7 rounded-xl bg-slate-200 text-slate-600 font-bold text-[10px] flex items-center justify-center shrink-0 mb-1">
-                              {otherUser.first_name ? otherUser.first_name[0].toUpperCase() : 'U'}
-                            </div>
-                          )}
-
-                          <div className={`max-w-[78%] sm:max-w-md ${isMe ? 'items-end' : 'items-start'} flex flex-col`}>
-                            <div
-                              className={`px-4 py-2.5 rounded-2xl text-xs leading-relaxed shadow-sm break-words ${
-                                isMe
-                                  ? 'bg-gradient-to-tr from-emerald-600 to-teal-600 text-white rounded-br-none'
-                                  : 'bg-white text-slate-800 border border-slate-200/80 rounded-bl-none'
-                              }`}
-                            >
-                              <p className="whitespace-pre-wrap">{msg.message_text}</p>
-                            </div>
-
-                            <div className="flex items-center gap-1 text-[9px] text-slate-400 mt-1 px-1">
-                              <span>{timeStr}</span>
-                              {isMe && (
-                                msg.read_at ? (
-                                  <CheckCheck className="w-3 h-3 text-emerald-600" title="Read" />
-                                ) : (
-                                  <Check className="w-3 h-3 text-slate-400" title="Sent" />
-                                )
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })
+                    messages.map((msg) => (
+                      <ChatMessageItem
+                        key={msg.message_id}
+                        msg={msg}
+                        isMe={msg.sender_id === user?.id}
+                        otherUser={otherUser}
+                      />
+                    ))
                   )}
                   <div ref={messagesEndRef} />
                 </div>

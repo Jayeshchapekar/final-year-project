@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { marketplaceApi } from '../../api/marketplaceApi';
 import { paymentsApi } from '../../api/paymentsApi';
@@ -9,7 +9,7 @@ import { toast } from 'react-hot-toast';
 import {
   Package, ChevronRight, RefreshCw, ShoppingBag, CheckCircle2,
   XCircle, Truck, Clock, BadgeCheck, AlertCircle, Loader2,
-  IndianRupee, RotateCcw, X, ChevronDown, ChevronUp, FileText
+  IndianRupee, RotateCcw, X, ChevronDown, ChevronUp, FileText, CreditCard
 } from 'lucide-react';
 
 // ── Order status config ───────────────────────────────────────────────────────
@@ -38,7 +38,7 @@ const REFUND_REASONS = [
   'Other',
 ];
 
-function StatusBadge({ status }) {
+const StatusBadge = React.memo(function StatusBadge({ status }) {
   const cfg = ORDER_STATUS[status?.toUpperCase()] || ORDER_STATUS.PENDING;
   return (
     <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider border ${cfg.color}`}>
@@ -46,7 +46,7 @@ function StatusBadge({ status }) {
       {cfg.label}
     </span>
   );
-}
+});
 
 const PAY_STYLES = {
   PENDING:  'bg-amber-50 text-amber-700 border-amber-200',
@@ -171,7 +171,7 @@ function RefundModal({ order, onClose, onSuccess }) {
 }
 
 // ── Order Card ────────────────────────────────────────────────────────────────
-function OrderCard({ order, refunds, onCancel, onRefund, onPayNow }) {
+const OrderCard = React.memo(function OrderCard({ order, refunds, onCancel, onRefund, onPayNow }) {
   const [expanded, setExpanded] = useState(false);
   const [showRefunds, setShowRefunds] = useState(false);
 
@@ -315,11 +315,11 @@ function OrderCard({ order, refunds, onCancel, onRefund, onPayNow }) {
       </div>
     </div>
   );
-}
+});
 
 // ── Main Page ─────────────────────────────────────────────────────────────────
 export default function MyOrdersPage() {
-  const { user } = useAuthStore();
+  const user = useAuthStore((s) => s.user);
   const [orders, setOrders]         = useState([]);
   const [refunds, setRefunds]       = useState([]);
   const [loading, setLoading]       = useState(true);
@@ -344,16 +344,16 @@ export default function MyOrdersPage() {
 
   useEffect(() => { fetchData(); }, [fetchData]);
 
-  const handleCancel = async (orderId) => {
+  const handleCancel = useCallback(async (orderId) => {
     if (!window.confirm('Cancel this order?')) return;
     try {
       await marketplaceApi.updateOrderStatus(orderId, { order_status: 'CANCELLED' });
       toast.success('Order cancelled.');
       fetchData();
     } catch { /* handled by interceptor */ }
-  };
+  }, [fetchData]);
 
-  const handlePayNow = async (order) => {
+  const handlePayNow = useCallback(async (order) => {
     await initiateRazorpayPayment({
       payee_id: order.seller_id,
       reference_type: 'PRODUCT_ORDER',
@@ -364,26 +364,26 @@ export default function MyOrdersPage() {
         fetchData();
       },
     });
-  };
+  }, [user, fetchData]);
 
-  const stats = {
+  const stats = useMemo(() => ({
     total:     orders.length,
     pending:   orders.filter(o => o.order_status?.toUpperCase() === 'PENDING').length,
     delivered: orders.filter(o => o.order_status?.toUpperCase() === 'DELIVERED').length,
     cancelled: orders.filter(o => o.order_status?.toUpperCase() === 'CANCELLED').length,
     refunds:   refunds.length,
-  };
+  }), [orders, refunds.length]);
 
-  const FILTERS = [
+  const FILTERS = useMemo(() => [
     { key: 'all',       label: 'All Orders',  count: stats.total },
     { key: 'PENDING',   label: 'Pending',     count: stats.pending },
     { key: 'DELIVERED', label: 'Delivered',   count: stats.delivered },
     { key: 'CANCELLED', label: 'Cancelled',   count: stats.cancelled },
-  ];
+  ], [stats]);
 
-  const filtered = orders.filter(o =>
+  const filtered = useMemo(() => orders.filter(o =>
     activeFilter === 'all' || o.order_status?.toUpperCase() === activeFilter
-  );
+  ), [orders, activeFilter]);
 
   return (
     <div className="bg-slate-50 min-h-screen">
