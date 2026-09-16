@@ -17,7 +17,7 @@ export const loadRazorpayScript = () => {
 
 export const initiateRazorpayPayment = async ({
   payee_id,
-  reference_type, // 'PRODUCT_ORDER' | 'EQUIPMENT_BOOKING'
+  reference_type, // 'MARKETPLACE_ORDER' | 'EQUIPMENT_BOOKING'
   reference_id,
   amount,
   user,

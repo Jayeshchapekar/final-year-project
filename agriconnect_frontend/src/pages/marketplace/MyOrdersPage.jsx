@@ -356,7 +356,7 @@ export default function MyOrdersPage() {
   const handlePayNow = useCallback(async (order) => {
     await initiateRazorpayPayment({
       payee_id: order.seller_id,
-      reference_type: 'PRODUCT_ORDER',
+      reference_type: 'MARKETPLACE_ORDER',
       reference_id: order.order_id,
       amount: order.total_amount,
       user,

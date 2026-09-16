@@ -5,7 +5,7 @@ export const paymentsApi = {
    * Step 1: Create Razorpay order and initialize pending payment
    * @param {{
    *   payee_id: string,
-   *   reference_type: 'EQUIPMENT_BOOKING' | 'PRODUCT_ORDER' | 'CROP_TRANSACTION',
+   *   reference_type: 'EQUIPMENT_BOOKING' | 'MARKETPLACE_ORDER' | 'PRODUCT_ORDER' | 'CROP_TRANSACTION',
    *   reference_id: number,
    *   amount: number,
    *   payment_purpose?: 'FULL_PAYMENT' | 'ADVANCE' | 'REFUND',

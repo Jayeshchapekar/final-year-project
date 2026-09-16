@@ -8,7 +8,7 @@ from decimal import Decimal
 
 class RazorpayOrderCreate(BaseModel):
     payee_id: str = Field(..., description="ID of the seller or equipment owner receiving payment")
-    reference_type: str = Field(..., description="EQUIPMENT_BOOKING, PRODUCT_ORDER, CROP_TRANSACTION")
+    reference_type: str = Field(..., description="EQUIPMENT_BOOKING, MARKETPLACE_ORDER, PRODUCT_ORDER, CROP_TRANSACTION")
     reference_id: int = Field(..., description="ID of the reference entity (booking_id, order_id, etc.)")
     amount: Decimal = Field(..., gt=0, description="Payment amount in INR")
     payment_purpose: str = Field("FULL_PAYMENT", description="FULL_PAYMENT, ADVANCE, REFUND")

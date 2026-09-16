@@ -174,7 +174,7 @@ export default function CheckoutPage() {
       if (paymentMethod === 'ONLINE' && primaryOrder) {
         await initiateRazorpayPayment({
           payee_id: primaryOrder.seller_id,
-          reference_type: 'PRODUCT_ORDER',
+          reference_type: 'MARKETPLACE_ORDER',
           reference_id: primaryOrder.order_id,
           amount: primaryOrder.total_amount,
           user,

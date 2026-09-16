@@ -79,8 +79,11 @@ def create_razorpay_order(
             detail="Payee user not found.",
         )
 
+    # Normalize reference_type alias to valid DB enum
+    ref_type = ReferenceType.MARKETPLACE_ORDER.value if data.reference_type == "PRODUCT_ORDER" else data.reference_type
+
     # Security: Validate amount and ownership against reference entity if it exists
-    if data.reference_type == ReferenceType.EQUIPMENT_BOOKING.value:
+    if ref_type == ReferenceType.EQUIPMENT_BOOKING.value:
         # Booking.id is a UUID string; reference_id is an int, so we try both forms
         booking = (
             db.query(models.Booking)
@@ -99,7 +102,7 @@ def create_razorpay_order(
                 raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Payment amount does not match booking total price.")
         elif not settings.DEBUG:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reference booking entity not found.")
-    elif data.reference_type in (ReferenceType.MARKETPLACE_ORDER.value, "PRODUCT_ORDER"):
+    elif ref_type in (ReferenceType.MARKETPLACE_ORDER.value, "PRODUCT_ORDER"):
         order = db.query(models.Order).filter(models.Order.order_id == data.reference_id).first()
         if order:
             if order.seller_id != data.payee_id:
@@ -108,7 +111,7 @@ def create_razorpay_order(
                 raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Payment amount does not match order total amount.")
         elif not settings.DEBUG:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reference order entity not found.")
-    elif data.reference_type == ReferenceType.CROP_TRANSACTION.value:
+    elif ref_type == ReferenceType.CROP_TRANSACTION.value:
         crop_tx = db.query(models.CropTransaction).filter(models.CropTransaction.transaction_id == data.reference_id).first()
         if crop_tx:
             # CropTransaction has farmer_id (the seller/farmer receiving payment)
@@ -131,7 +134,7 @@ def create_razorpay_order(
                 "notes": {
                     "payer_id": current_user.id,
                     "payee_id": data.payee_id,
-                    "reference_type": data.reference_type,
+                    "reference_type": ref_type,
                     "reference_id": str(data.reference_id),
                 }
             })
@@ -153,7 +156,7 @@ def create_razorpay_order(
     payment = models.Payment(
         payer_id=current_user.id,
         payee_id=data.payee_id,
-        reference_type=data.reference_type,
+        reference_type=ref_type,
         reference_id=data.reference_id,
         amount=data.amount,
         currency=DEFAULT_CURRENCY,
@@ -226,6 +229,7 @@ def _mark_payment_successful(
         ).first()
         if order:
             order.payment_status = "PAID"
+            order.order_status = "CONFIRMED"
     elif payment.reference_type == ReferenceType.CROP_TRANSACTION.value:
         crop_tx = db.query(models.CropTransaction).filter(
             models.CropTransaction.transaction_id == payment.reference_id
