@@ -1,0 +1,49 @@
+# ── Python ────────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg
+*.egg-info/
+
+# ── Virtual Environment ───────────────────────────────────────────────────────
+# IMPORTANT: never copy venv into the image; pip install runs fresh inside Docker
+venv/
+env/
+ENV/
+.venv/
+
+# ── Tests & Coverage ──────────────────────────────────────────────────────────
+tests/
+.pytest_cache/
+.coverage
+htmlcov/
+*.cover
+
+# ── Environment / Secrets ─────────────────────────────────────────────────────
+# Secrets are injected at runtime via docker-compose env_file or Docker secrets
+.env
+.env.local
+.env.production
+
+# ── Logs & Reports ────────────────────────────────────────────────────────────
+*.log
+fuzz_report.json
+rate_limit_audit_results.json
+
+# ── Git ───────────────────────────────────────────────────────────────────────
+.git/
+.gitignore
+
+# ── Editor / OS ───────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# ── Not needed at runtime ─────────────────────────────────────────────────────
+migrations/
+scripts/

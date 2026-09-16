@@ -1,0 +1,38 @@
+# ── Dependencies ──────────────────────────────────────────────────────────────
+# IMPORTANT: node_modules is huge (~200MB+). npm ci runs fresh inside Docker.
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# ── Build Output ──────────────────────────────────────────────────────────────
+# The builder stage generates dist/ itself; don't copy your local one
+dist/
+dist-ssr/
+
+# ── Environment / Secrets ─────────────────────────────────────────────────────
+# VITE_* vars are passed as --build-arg at docker build time, not from .env files
+.env
+.env.local
+.env.production
+
+# ── Tests ─────────────────────────────────────────────────────────────────────
+src/test/
+
+# ── Cache ─────────────────────────────────────────────────────────────────────
+.cache/
+.vite/
+.eslintcache
+
+# ── Git ───────────────────────────────────────────────────────────────────────
+.git/
+.gitignore
+
+# ── Editor / OS ───────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
