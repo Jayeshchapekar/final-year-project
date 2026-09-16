@@ -92,3 +92,5 @@ Thumbs.db
 # ── Binaries & Executables ───────────────────────────────────────────────────
 *.exe
 
+# ── Research Papers (not for repo) ───────────────────────────────────────────
+AgriConnect_IEEE_Paper.md

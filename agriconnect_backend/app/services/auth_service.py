@@ -10,6 +10,7 @@ from fastapi import HTTPException, UploadFile
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
+from app.core.constants import ALLOWED_REGISTRATION_ROLES, DEFAULT_REGISTRATION_ROLE
 from app.models.models import User, Role, UserRole, LoginAttempt
 from app.utils.auth import (
     hash_password, verify_password,
@@ -37,7 +38,6 @@ async def register_user(data: RegisterRequest, db: Session) -> dict:
         raise HTTPException(400, "Email already registered")
 
     # Validate role (SEC-01: prevent privilege escalation to ADMIN or unapproved roles)
-    ALLOWED_REGISTRATION_ROLES = {"FARMER", "EQUIPMENT_OWNER", "PRODUCT_SELLER", "DRIVER"}
     normalized_role = data.role_code.upper().strip() if data.role_code else ""
     if normalized_role not in ALLOWED_REGISTRATION_ROLES:
         raise HTTPException(
@@ -372,10 +372,12 @@ async def authenticate_google_user(credential: str, role_code: Optional[str], db
         db.commit()
     else:
         # Create new user
-        role_code_clean = (role_code or "FARMER").upper()
+        # Sanitize role: OAuth is self-serve, so invalid/unauthorized roles (e.g. ADMIN) or missing roles default safely to FARMER
+        requested_role = (role_code or DEFAULT_REGISTRATION_ROLE).upper().strip()
+        role_code_clean = requested_role if requested_role in ALLOWED_REGISTRATION_ROLES else DEFAULT_REGISTRATION_ROLE
         role = db.query(Role).filter(Role.role_code == role_code_clean, Role.is_active == True).first()
         if not role:
-            role = db.query(Role).filter(Role.role_code == "FARMER").first()
+            role = db.query(Role).filter(Role.role_code == DEFAULT_REGISTRATION_ROLE).first()
 
         user = User(
             first_name=first_name,

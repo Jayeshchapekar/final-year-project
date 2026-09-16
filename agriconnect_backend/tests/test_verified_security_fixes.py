@@ -12,6 +12,7 @@ import uuid
 import sys
 import os
 import threading
+from unittest.mock import AsyncMock, patch, MagicMock
 from decimal import Decimal
 from datetime import datetime, timedelta, timezone
 
@@ -24,6 +25,7 @@ from main import app
 from app.core.limiter import limiter
 limiter.enabled = False
 from app.core.config import settings
+from app.core.constants import ALLOWED_REGISTRATION_ROLES, DEFAULT_REGISTRATION_ROLE
 from app.core.database import SessionLocal
 from app.models.models import (
     User, Role, UserRole, OTPVerification, EquipmentCategory, Service,
@@ -178,6 +180,129 @@ class TestVerifiedSecurityFixes(unittest.TestCase):
             self.db.query(OTPVerification).filter(OTPVerification.phone == phone).delete()
             self.db.query(User).filter(User.id == u.id).delete()
             self.db.commit()
+
+    def test_sec_01_google_oauth_forces_farmer_when_admin_attempted(self):
+        """[SEC-01]: Google OAuth attempting role_code='ADMIN' must force role to 'FARMER'."""
+        email = f"attacker_oauth_{uuid.uuid4().hex[:6]}@secfix.com"
+        google_sub = f"sub_{uuid.uuid4().hex[:10]}"
+        mock_resp = MagicMock()
+        mock_resp.status_code = 200
+        mock_resp.json.return_value = {
+            "aud": settings.GOOGLE_CLIENT_ID or "mock-client-id",
+            "azp": settings.GOOGLE_CLIENT_ID or "mock-client-id",
+            "email": email,
+            "sub": google_sub,
+            "name": "Admin Attacker",
+            "picture": "https://example.com/pic.jpg",
+        }
+
+        with patch("httpx.AsyncClient.get", new_callable=AsyncMock) as mock_get:
+            mock_get.return_value = mock_resp
+            res = self.client.post("/api/v1/auth/google", json={"credential": "mock_id_token", "role_code": "ADMIN"})
+
+        self.assertEqual(res.status_code, 200)
+        data = res.json()
+        self.assertNotIn("ADMIN", data.get("roles", []))
+        self.assertIn("FARMER", data.get("roles", []))
+
+        # Verify database record: user must have FARMER role, NOT ADMIN
+        self.db.commit()
+        created = self.db.query(User).filter(User.email == email).first()
+        self.assertIsNotNone(created)
+        assigned_role_codes = [ur.role.role_code for ur in created.roles if ur.role]
+        self.assertNotIn("ADMIN", assigned_role_codes)
+        self.assertIn("FARMER", assigned_role_codes)
+
+        # Cleanup
+        self.db.query(UserRole).filter(UserRole.user_id == created.id).delete()
+        self.db.query(User).filter(User.id == created.id).delete()
+        self.db.commit()
+
+    def test_sec_01_google_oauth_forces_farmer_when_unauthorized_role_attempted(self):
+        """[SEC-01]: Google OAuth attempting arbitrary unapproved role must force role to 'FARMER'."""
+        email = f"attacker_oauth_{uuid.uuid4().hex[:6]}@secfix.com"
+        google_sub = f"sub_{uuid.uuid4().hex[:10]}"
+        mock_resp = MagicMock()
+        mock_resp.status_code = 200
+        mock_resp.json.return_value = {
+            "aud": settings.GOOGLE_CLIENT_ID or "mock-client-id",
+            "azp": settings.GOOGLE_CLIENT_ID or "mock-client-id",
+            "email": email,
+            "sub": google_sub,
+            "name": "Super Admin Attacker",
+            "picture": "https://example.com/pic.jpg",
+        }
+
+        with patch("httpx.AsyncClient.get", new_callable=AsyncMock) as mock_get:
+            mock_get.return_value = mock_resp
+            res = self.client.post("/api/v1/auth/google", json={"credential": "mock_id_token", "role_code": "SUPER_ADMIN"})
+
+        self.assertEqual(res.status_code, 200)
+        data = res.json()
+        self.assertNotIn("SUPER_ADMIN", data.get("roles", []))
+        self.assertIn("FARMER", data.get("roles", []))
+
+        # Cleanup
+        self.db.commit()
+        created = self.db.query(User).filter(User.email == email).first()
+        if created:
+            self.db.query(UserRole).filter(UserRole.user_id == created.id).delete()
+            self.db.query(User).filter(User.id == created.id).delete()
+            self.db.commit()
+
+    def test_sec_01_all_user_creation_endpoints_prevent_admin_escalation(self):
+        """[SEC-01]: Exhaustively assert that every user-creation endpoint prevents ADMIN role assignment."""
+        # 1. Standard registration endpoint (/api/v1/auth/register)
+        reg_email = f"reg_admin_attempt_{uuid.uuid4().hex[:6]}@secfix.com"
+        reg_phone = f"95{uuid.uuid4().int % 100000000:08d}"
+        reg_res = self.client.post("/api/v1/auth/register", json={
+            "first_name": "Admin",
+            "last_name": "Attempt",
+            "email": reg_email,
+            "phone": reg_phone,
+            "password": "Password123!",
+            "gender": "OTHER",
+            "role_code": "ADMIN"
+        })
+        self.assertEqual(reg_res.status_code, 400, "Registration must reject ADMIN role with HTTP 400")
+        self.assertIsNone(self.db.query(User).filter(User.email == reg_email).first(), "No user must be created in DB")
+
+        # 2. Google OAuth endpoint (/api/v1/auth/google)
+        oauth_email = f"oauth_admin_attempt_{uuid.uuid4().hex[:6]}@secfix.com"
+        mock_resp = MagicMock()
+        mock_resp.status_code = 200
+        mock_resp.json.return_value = {
+            "aud": settings.GOOGLE_CLIENT_ID or "mock-client-id",
+            "azp": settings.GOOGLE_CLIENT_ID or "mock-client-id",
+            "email": oauth_email,
+            "sub": f"sub_{uuid.uuid4().hex[:10]}",
+            "name": "OAuth Admin Attempt",
+            "picture": "https://example.com/pic.jpg",
+        }
+
+        with patch("httpx.AsyncClient.get", new_callable=AsyncMock) as mock_get:
+            mock_get.return_value = mock_resp
+            oauth_res = self.client.post("/api/v1/auth/google", json={
+                "credential": "mock_id_token",
+                "role_code": "ADMIN"
+            })
+
+        self.assertEqual(oauth_res.status_code, 200, "Google OAuth must succeed gracefully")
+        oauth_roles = oauth_res.json().get("roles", [])
+        self.assertNotIn("ADMIN", oauth_roles, "ADMIN must never be granted via Google OAuth")
+        self.assertIn("FARMER", oauth_roles, "Invalid role must safely default to FARMER")
+
+        self.db.commit()
+        created_oauth_user = self.db.query(User).filter(User.email == oauth_email).first()
+        self.assertIsNotNone(created_oauth_user)
+        db_roles = [ur.role.role_code for ur in created_oauth_user.roles if ur.role]
+        self.assertNotIn("ADMIN", db_roles, "ADMIN role must not exist in user_roles DB table")
+        self.assertIn("FARMER", db_roles, "FARMER role must be assigned in user_roles DB table")
+
+        # Cleanup
+        self.db.query(UserRole).filter(UserRole.user_id == created_oauth_user.id).delete()
+        self.db.query(User).filter(User.id == created_oauth_user.id).delete()
+        self.db.commit()
 
     # =========================================================================
     # SEC-02: SECURE OTP AUTHENTICATION
