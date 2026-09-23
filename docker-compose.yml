@@ -41,7 +41,7 @@ services:
       - agriconnect_network
 
   # ── FastAPI Backend ───────────────────────────────────────────────────────
-  backend:
+  agriconnect_backend:
     build:
       context: ./agriconnect_backend
       dockerfile: Dockerfile
@@ -71,11 +71,11 @@ services:
   frontend:
     build:
       context: ./agriconnect_frontend
-      dockerfile: Dockerfile
+      dockerfile: dockerfile
     container_name: agriconnect_frontend
     restart: unless-stopped
     depends_on:
-      - backend
+      - agriconnect_backend
     ports:
       - "80:80"
       - "5173:80"
