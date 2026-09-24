@@ -9,8 +9,6 @@ services:
       MYSQL_DATABASE: ${DB_NAME:-agriconnect}
       MYSQL_USER: ${DB_USER:-agriuser}
       MYSQL_PASSWORD: ${DB_PASSWORD:-agripassword}
-    ports:
-      - "3306:3306"
     volumes:
       - mysql_data:/var/lib/mysql
       - ./agriconnect.sql:/docker-entrypoint-initdb.d/init.sql:ro
@@ -28,8 +26,6 @@ services:
     image: redis:7-alpine
     container_name: agriconnect_redis
     restart: unless-stopped
-    ports:
-      - "6379:6379"
     volumes:
       - redis_data:/data
     healthcheck:
@@ -58,8 +54,8 @@ services:
       - DB_HOST=agriconnect_mysql
       - DB_PORT=3306
       - DB_NAME=${DB_NAME:-agriconnect}
-      - DB_USER=${DB_USER:-agriuser}
-      - DB_PASSWORD=${DB_PASSWORD:-agripassword}
+      - DB_USER=root
+      - DB_PASSWORD=rootpassword
       - REDIS_URL=redis://agriconnect_redis:6379/0
       - DEBUG=${DEBUG:-False}
     ports:
