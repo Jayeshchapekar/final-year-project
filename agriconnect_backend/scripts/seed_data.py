@@ -32,6 +32,7 @@ def seed():
                 conn.execute(text("ALTER TABLE users ADD COLUMN google_id VARCHAR(100) NULL UNIQUE"))
             conn.execute(text("ALTER TABLE users MODIFY phone VARCHAR(20) NULL"))
             conn.execute(text("ALTER TABLE users MODIFY password_hash VARCHAR(255) NULL"))
+            conn.execute(text("ALTER TABLE users MODIFY gender ENUM('MALE', 'FEMALE', 'OTHER') NOT NULL DEFAULT 'MALE'"))
             conn.commit()
     except Exception as e:
         print(f"Note: table migration skipped: {e}")
@@ -81,8 +82,8 @@ def seed():
                 "email": "seller@agriconnect.com",
                 "phone": "+919876543212",
                 "first_name": "Kisan",
-                "last_name": "Agro Supplies",
-                "gender": "OTHER",
+                "last_name": "Agro",
+                "gender": "MALE",
                 "village": "Hadapsar",
                 "taluka": "Haveli",
                 "district": "Pune",
