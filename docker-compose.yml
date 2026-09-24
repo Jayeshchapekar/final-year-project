@@ -21,7 +21,7 @@ services:
       retries: 5
       start_period: 30s
     networks:
-      - agriconnect_network
+      - agriconnect-net
 
   # ── Redis Cache & Rate Limiting ───────────────────────────────────────────
   redis:
@@ -38,7 +38,7 @@ services:
       timeout: 3s
       retries: 5
     networks:
-      - agriconnect_network
+      - agriconnect-net
 
   # ── FastAPI Backend ───────────────────────────────────────────────────────
   agriconnect_backend:
@@ -65,7 +65,7 @@ services:
     ports:
       - "8000:8000"
     networks:
-      - agriconnect_network
+      - agriconnect-net
 
   # ── React Frontend (Nginx) ────────────────────────────────────────────────
   frontend:
@@ -77,10 +77,9 @@ services:
     depends_on:
       - agriconnect_backend
     ports:
-      - "80:80"
-      - "5173:80"
+      - "5173:80"   # Port 80 is taken by kindest/node
     networks:
-      - agriconnect_network
+      - agriconnect-net
 
 volumes:
   mysql_data:
@@ -89,5 +88,6 @@ volumes:
     driver: local
 
 networks:
-  agriconnect_network:
+  agriconnect-net:
     driver: bridge
+    name: agriconnect-net   # Explicit name — prevents compose from adding a project prefix
