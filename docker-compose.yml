@@ -55,12 +55,12 @@ services:
     env_file:
       - ./agriconnect_backend/.env
     environment:
-      - DB_HOST=mysql
+      - DB_HOST=agriconnect_mysql
       - DB_PORT=3306
       - DB_NAME=${DB_NAME:-agriconnect}
       - DB_USER=${DB_USER:-agriuser}
       - DB_PASSWORD=${DB_PASSWORD:-agripassword}
-      - REDIS_URL=redis://redis:6379/0
+      - REDIS_URL=redis://agriconnect_redis:6379/0
       - DEBUG=True
     ports:
       - "8000:8000"
