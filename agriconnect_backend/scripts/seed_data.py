@@ -11,7 +11,8 @@ from datetime import datetime, date
 # Add parent directory to path
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from app.core.database import SessionLocal
+from sqlalchemy import text, inspect
+from app.core.database import SessionLocal, engine
 from app.models.models import (
     User, Role, UserRole,
     EquipmentCategory, Service, Equipment, EquipmentPricing, EquipmentImage, EquipmentAvailability,
@@ -22,6 +23,19 @@ def hash_pw(password: str) -> str:
     return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
 
 def seed():
+    # Auto-migrate missing columns in users table if needed
+    try:
+        inspector = inspect(engine)
+        cols = [c['name'] for c in inspector.get_columns('users')]
+        with engine.connect() as conn:
+            if 'google_id' not in cols:
+                conn.execute(text("ALTER TABLE users ADD COLUMN google_id VARCHAR(100) NULL UNIQUE"))
+            conn.execute(text("ALTER TABLE users MODIFY phone VARCHAR(20) NULL"))
+            conn.execute(text("ALTER TABLE users MODIFY password_hash VARCHAR(255) NULL"))
+            conn.commit()
+    except Exception as e:
+        print(f"Note: table migration skipped: {e}")
+
     db = SessionLocal()
     try:
         print("🌱 Seeding AgriConnect demo data...")
