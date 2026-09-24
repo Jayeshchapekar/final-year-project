@@ -107,23 +107,36 @@ def check_otp_rate_limit(phone: str, db: Session) -> bool:
 async def send_otp_sms(phone: str, otp: str) -> bool:
     """Send OTP via Fast2SMS (free tier). Returns True on success."""
     if settings.DEBUG:
-        # In dev mode, just print the OTP — no real SMS needed
+        # In dev mode, print the OTP to logs
         print(f"[DEV] OTP for {phone}: {otp}")
         return True
+
+    # Fast2SMS requires 10-digit Indian mobile number
+    digits_only = "".join(filter(str.isdigit, phone))
+    clean_phone = digits_only[-10:] if len(digits_only) >= 10 else digits_only
+
+    if not settings.FAST2SMS_API_KEY:
+        print(f"[OTP WARNING] No FAST2SMS_API_KEY set. OTP for {phone}: {otp}")
+        return False
 
     url = "https://www.fast2sms.com/dev/bulkV2"
     headers = {"authorization": settings.FAST2SMS_API_KEY}
     payload = {
         "route": "otp",
         "variables_values": otp,
-        "numbers": phone,
+        "numbers": clean_phone,
         "flash": 0,
     }
     try:
         async with httpx.AsyncClient() as client:
             resp = await client.post(url, json=payload, headers=headers, timeout=10)
             data = resp.json()
-            return data.get("return", False)
+            is_success = data.get("return", False)
+            if is_success:
+                print(f"[OTP SUCCESS] Real SMS sent to {clean_phone}")
+            else:
+                print(f"[OTP FAST2SMS RESPONSE] {data}")
+            return is_success
     except Exception as e:
-        print(f"[OTP] SMS send failed: {e}")
+        print(f"[OTP] SMS send error: {e}")
         return False
