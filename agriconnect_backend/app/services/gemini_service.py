@@ -69,6 +69,9 @@ def ask_farming_expert(message: str) -> Optional[str]:
                     parts = candidates[0]["content"].get("parts", [])
                     if parts and "text" in parts[0]:
                         return parts[0]["text"].strip()
+            elif resp.status_code == 429:
+                logger.warning("Gemini AI rate limit / quota reached (status 429). Falling back to rule-based agricultural advisor.")
+                return None
             else:
                 logger.error(f"Gemini API returned status {resp.status_code}: {resp.text[:200]}")
     except Exception as e:
@@ -161,6 +164,9 @@ def diagnose_crop_disease(
                             raw_json = "\n".join(lines[1:-1] if lines[-1].startswith("```") else lines[1:])
                         parsed = json.loads(raw_json)
                         return parsed
+            elif resp.status_code == 429:
+                logger.warning("Gemini Vision AI quota reached (status 429). Falling back to local crop pathology database.")
+                return None
             else:
                 logger.error(f"Gemini disease diagnosis failed with status {resp.status_code}: {resp.text[:200]}")
     except Exception as e:

@@ -121,53 +121,59 @@ def login_with_password(phone: str, password: str, db: Session, client_ip: Optio
     """
     now = datetime.now(timezone.utc)
 
-    # 1. Check account lockout in dedicated login_attempts table
-    attempt = db.query(LoginAttempt).filter(LoginAttempt.phone == phone).first()
-    if attempt and attempt.locked_until:
-        locked_until = attempt.locked_until.replace(tzinfo=timezone.utc) if attempt.locked_until.tzinfo is None else attempt.locked_until
-        if now < locked_until:
-            retry_after = max(1, int((locked_until - now).total_seconds()))
-            raise HTTPException(
-                status_code=429,
-                detail=f"Account is temporarily locked due to excessive failed login attempts. Please try again in {retry_after} seconds.",
-                headers={"Retry-After": str(retry_after), "X-RateLimit-Limit": str(settings.MAX_LOGIN_ATTEMPTS)},
-            )
-        else:
-            # Lockout period has elapsed; reset
-            attempt.locked_until = None
-            attempt.failed_attempts = 0
-            db.commit()
+    # 1. Check account lockout in dedicated login_attempts table (if rate limiting enabled)
+    if getattr(settings, "RATE_LIMITING_ENABLED", True):
+        attempt = db.query(LoginAttempt).filter(LoginAttempt.phone == phone).first()
+        if attempt and attempt.locked_until:
+            locked_until = attempt.locked_until.replace(tzinfo=timezone.utc) if attempt.locked_until.tzinfo is None else attempt.locked_until
+            if now < locked_until:
+                retry_after = max(1, int((locked_until - now).total_seconds()))
+                raise HTTPException(
+                    status_code=429,
+                    detail=f"Account is temporarily locked due to excessive failed login attempts. Please try again in {retry_after} seconds.",
+                    headers={"Retry-After": str(retry_after), "X-RateLimit-Limit": str(settings.MAX_LOGIN_ATTEMPTS)},
+                )
+            else:
+                # Lockout period has elapsed; reset
+                attempt.locked_until = None
+                attempt.failed_attempts = 0
+                db.commit()
+    else:
+        attempt = None
 
     user = db.query(User).filter(User.phone == phone, User.is_active == True).first()
     if not user:
         raise HTTPException(404, "No active account found with this phone number")
 
     if not verify_password(password, user.password_hash):
-        if not attempt:
-            attempt = LoginAttempt(
-                phone=phone,
-                ip_address=client_ip,
-                failed_attempts=1,
-            )
-            db.add(attempt)
-        else:
-            attempt.failed_attempts += 1
-            if client_ip:
-                attempt.ip_address = client_ip
+        if getattr(settings, "RATE_LIMITING_ENABLED", True):
+            if not attempt:
+                attempt = LoginAttempt(
+                    phone=phone,
+                    ip_address=client_ip,
+                    failed_attempts=1,
+                )
+                db.add(attempt)
+            else:
+                attempt.failed_attempts += 1
+                if client_ip:
+                    attempt.ip_address = client_ip
 
-        if attempt.failed_attempts >= settings.MAX_LOGIN_ATTEMPTS:
-            attempt.locked_until = now + timedelta(minutes=settings.LOGIN_LOCKOUT_MINUTES)
+            if attempt.failed_attempts >= settings.MAX_LOGIN_ATTEMPTS:
+                attempt.locked_until = now + timedelta(minutes=settings.LOGIN_LOCKOUT_MINUTES)
+                db.commit()
+                retry_after = settings.LOGIN_LOCKOUT_MINUTES * 60
+                raise HTTPException(
+                    status_code=429,
+                    detail=f"Too many failed login attempts. Account temporarily locked for {settings.LOGIN_LOCKOUT_MINUTES} minutes.",
+                    headers={"Retry-After": str(retry_after), "X-RateLimit-Limit": str(settings.MAX_LOGIN_ATTEMPTS)},
+                )
+
             db.commit()
-            retry_after = settings.LOGIN_LOCKOUT_MINUTES * 60
-            raise HTTPException(
-                status_code=429,
-                detail=f"Too many failed login attempts. Account temporarily locked for {settings.LOGIN_LOCKOUT_MINUTES} minutes.",
-                headers={"Retry-After": str(retry_after), "X-RateLimit-Limit": str(settings.MAX_LOGIN_ATTEMPTS)},
-            )
-
-        db.commit()
-        remaining = max(0, settings.MAX_LOGIN_ATTEMPTS - attempt.failed_attempts)
-        raise HTTPException(401, f"Invalid password. {remaining} attempt(s) remaining before temporary lockout.")
+            remaining = max(0, settings.MAX_LOGIN_ATTEMPTS - attempt.failed_attempts)
+            raise HTTPException(401, f"Invalid password. {remaining} attempt(s) remaining before temporary lockout.")
+        else:
+            raise HTTPException(401, "Invalid password")
 
     if not user.is_verified:
         raise HTTPException(403, "Phone number not verified. Please verify your phone first.")

@@ -18,13 +18,15 @@ import { useAuthStore } from '../context/useAuthStore';
 
 function StatCard({ value, label, icon: Icon, color, bg, border }) {
   return (
-    <div className={`flex items-center gap-4 p-5 bg-white rounded-2xl border ${border} shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-0.5`}>
-      <div className={`w-12 h-12 rounded-xl ${bg} ${color} flex items-center justify-center shrink-0 border ${border}`}>
-        <Icon className="w-6 h-6" />
-      </div>
-      <div>
-        <div className={`text-2xl font-extrabold ${color}`}>{value}</div>
-        <div className="text-xs font-semibold text-slate-500 mt-0.5">{label}</div>
+    <div className="double-bezel hover:-translate-y-1 transition-all duration-300">
+      <div className="double-bezel-inner p-5 flex items-center gap-4">
+        <div className={`w-12 h-12 rounded-xl ${bg} ${color} flex items-center justify-center shrink-0 border ${border} shadow-sm`}>
+          <Icon className="w-6 h-6" />
+        </div>
+        <div>
+          <div className={`text-2xl sm:text-3xl font-extrabold tracking-tight font-heading ${color}`}>{value}</div>
+          <div className="text-xs font-semibold text-slate-500 mt-0.5">{label}</div>
+        </div>
       </div>
     </div>
   );
@@ -34,24 +36,29 @@ function FeatureCard({ icon: Icon, title, description, link, gradient, badge, ba
   return (
     <Link
       to={link}
-      className="group bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 overflow-hidden flex flex-col"
+      className="group double-bezel hover:-translate-y-1.5 transition-all duration-300 flex flex-col"
     >
-      <div className={`h-1.5 w-full bg-gradient-to-r ${gradient}`} />
-      <div className="p-6 flex-1 flex flex-col gap-4">
-        <div className="flex items-start justify-between">
-          <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${gradient} text-white flex items-center justify-center shadow-md`}>
-            <Icon className="w-6 h-6" />
+      <div className="double-bezel-inner flex-1 flex flex-col overflow-hidden">
+        <div className={`h-1.5 w-full bg-gradient-to-r ${gradient}`} />
+        <div className="p-6 flex-1 flex flex-col gap-4">
+          <div className="flex items-start justify-between">
+            <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${gradient} text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform`}>
+              <Icon className="w-6 h-6" />
+            </div>
+            <span className={`text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full ${badgeColor}`}>
+              {badge}
+            </span>
           </div>
-          <span className={`text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full ${badgeColor}`}>
-            {badge}
-          </span>
-        </div>
-        <div>
-          <h3 className="text-base font-bold text-slate-900 group-hover:text-emerald-700 transition-colors">{title}</h3>
-          <p className="text-xs text-slate-500 mt-2 leading-relaxed">{description}</p>
-        </div>
-        <div className="mt-auto flex items-center gap-1 text-xs font-bold text-emerald-600 group-hover:gap-2 transition-all">
-          {exploreText || "Explore"} <ArrowRight className="w-3.5 h-3.5" />
+          <div>
+            <h3 className="text-base font-bold text-slate-900 font-heading group-hover:text-emerald-700 transition-colors">{title}</h3>
+            <p className="text-xs text-slate-500 mt-2 leading-relaxed">{description}</p>
+          </div>
+          <div className="mt-auto pt-3 flex items-center justify-between text-xs font-bold text-emerald-600 border-t border-slate-100">
+            <span>{exploreText || "Explore"}</span>
+            <span className="w-6 h-6 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center text-xs group-hover:translate-x-1 transition-transform">
+              →
+            </span>
+          </div>
         </div>
       </div>
     </Link>
@@ -60,75 +67,83 @@ function FeatureCard({ icon: Icon, title, description, link, gradient, badge, ba
 
 function StepCard({ step, title, description, icon: Icon, color }) {
   return (
-    <div className="flex flex-col items-center text-center relative">
-      <div className={`w-16 h-16 rounded-2xl ${color} text-white flex items-center justify-center shadow-lg mb-4 relative z-10`}>
-        <Icon className="w-8 h-8" />
-        <span className="absolute -top-2 -right-2 w-6 h-6 bg-white rounded-full text-slate-900 text-[10px] font-black flex items-center justify-center shadow border border-slate-100">
+    <div className="flex flex-col items-center text-center relative group">
+      <div className="relative mb-5">
+        <div className={`w-16 h-16 rounded-2xl ${color} text-white flex items-center justify-center shadow-xl relative z-10 group-hover:scale-105 transition-transform`}>
+          <Icon className="w-8 h-8" />
+        </div>
+        <span className="absolute -top-2 -right-2 w-7 h-7 bg-white rounded-full text-slate-950 text-[11px] font-black flex items-center justify-center shadow-md border border-slate-100 z-20">
           {step}
         </span>
       </div>
-      <h3 className="text-sm font-bold text-slate-100">{title}</h3>
-      <p className="text-xs text-slate-400 mt-2 max-w-[180px] leading-relaxed">{description}</p>
+      <h3 className="text-sm font-bold text-slate-100 font-heading">{title}</h3>
+      <p className="text-xs text-slate-400 mt-2 max-w-[190px] leading-relaxed">{description}</p>
     </div>
   );
 }
 
 function TestimonialCard({ name, location, avatar, avatarColor, rating, text, tag }) {
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg transition-all duration-300 p-6 flex flex-col gap-4 relative">
-      <Quote className="absolute top-4 right-4 w-8 h-8 text-slate-100" />
-      <div className="flex items-center gap-3">
-        <div className={`w-10 h-10 rounded-full ${avatarColor} text-white font-bold text-sm flex items-center justify-center shrink-0`}>
-          {avatar}
-        </div>
-        <div>
-          <div className="text-sm font-bold text-slate-900">{name}</div>
-          <div className="flex items-center gap-1 text-[10px] text-slate-500">
-            <MapPin className="w-3 h-3" /> {location}
+    <div className="double-bezel hover:-translate-y-1 transition-all duration-300">
+      <div className="double-bezel-inner p-6 flex flex-col gap-4 relative">
+        <Quote className="absolute top-4 right-4 w-7 h-7 text-slate-100" />
+        <div className="flex items-center gap-3">
+          <div className={`w-10 h-10 rounded-full ${avatarColor} text-white font-bold text-sm flex items-center justify-center shrink-0 shadow-sm`}>
+            {avatar}
           </div>
+          <div>
+            <div className="text-sm font-bold text-slate-900 font-heading">{name}</div>
+            <div className="flex items-center gap-1 text-[10px] text-slate-500">
+              <MapPin className="w-3 h-3 text-emerald-600" /> {location}
+            </div>
+          </div>
+          <span className="ml-auto text-[10px] px-2.5 py-1 bg-slate-100 text-slate-600 rounded-full font-semibold whitespace-nowrap">{tag}</span>
         </div>
-        <span className="ml-auto text-[10px] px-2 py-0.5 bg-slate-100 text-slate-600 rounded-full font-semibold whitespace-nowrap">{tag}</span>
+        <div className="flex gap-1">
+          {Array.from({ length: rating }).map((_, i) => (
+            <Star key={i} className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+          ))}
+        </div>
+        <p className="text-xs text-slate-600 leading-relaxed italic">"{text}"</p>
       </div>
-      <div className="flex gap-0.5">
-        {Array.from({ length: rating }).map((_, i) => (
-          <Star key={i} className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-        ))}
-      </div>
-      <p className="text-xs text-slate-600 leading-relaxed italic">"{text}"</p>
     </div>
   );
 }
 
 function EquipmentHighlightCard({ name, category, rate, rating, reviews, available, badge, bookNowText, availableText, bookedText }) {
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-0.5 overflow-hidden group">
-      <div className="h-32 bg-gradient-to-br from-slate-100 to-emerald-50 flex items-center justify-center relative">
-        <Tractor className="w-16 h-16 text-emerald-300 group-hover:scale-110 transition-transform duration-300" />
-        <div className="absolute top-2 left-2 flex gap-1">
-          {available ? (
-            <span className="text-[9px] font-bold px-2 py-0.5 bg-emerald-600 text-white rounded-md">{availableText || "Available"}</span>
-          ) : (
-            <span className="text-[9px] font-bold px-2 py-0.5 bg-slate-400 text-white rounded-md">{bookedText || "Booked"}</span>
-          )}
-          <span className="text-[9px] font-bold px-2 py-0.5 bg-amber-500 text-white rounded-md">{badge}</span>
+    <div className="double-bezel hover:-translate-y-1.5 transition-all duration-300 group flex flex-col">
+      <div className="double-bezel-inner flex-1 flex flex-col overflow-hidden">
+        <div className="h-36 bg-gradient-to-br from-slate-100 via-emerald-50/50 to-teal-50 flex items-center justify-center relative overflow-hidden">
+          <Tractor className="w-16 h-16 text-emerald-400/80 group-hover:scale-110 transition-transform duration-300" />
+          <div className="absolute top-2.5 left-2.5 flex gap-1.5">
+            {available ? (
+              <span className="text-[9px] font-bold px-2.5 py-0.5 bg-emerald-600 text-white rounded-full shadow-xs">{availableText || "Available"}</span>
+            ) : (
+              <span className="text-[9px] font-bold px-2.5 py-0.5 bg-slate-500 text-white rounded-full">{bookedText || "Booked"}</span>
+            )}
+            <span className="text-[9px] font-bold px-2.5 py-0.5 bg-amber-500 text-white rounded-full shadow-xs">{badge}</span>
+          </div>
         </div>
-      </div>
-      <div className="p-4">
-        <div className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider">{category}</div>
-        <h4 className="text-sm font-bold text-slate-900 mt-0.5 group-hover:text-emerald-700 transition-colors">{name}</h4>
-        <div className="flex items-center gap-1 mt-1">
-          <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-          <span className="text-xs font-bold text-slate-700">{rating}</span>
-          <span className="text-[10px] text-slate-400">({reviews})</span>
-        </div>
-        <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-100">
-          <span className="text-base font-black text-slate-900">{rate}</span>
-          <Link
-            to="/equipment"
-            className="text-[10px] font-bold px-3 py-1.5 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors"
-          >
-            {bookNowText || "Book Now"}
-          </Link>
+        <div className="p-4 flex-1 flex flex-col">
+          <div className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider">{category}</div>
+          <h4 className="text-sm font-bold text-slate-900 mt-0.5 group-hover:text-emerald-700 transition-colors font-heading">{name}</h4>
+          <div className="flex items-center gap-1 mt-1.5">
+            <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+            <span className="text-xs font-bold text-slate-800">{rating}</span>
+            <span className="text-[10px] text-slate-400">({reviews} reviews)</span>
+          </div>
+          <div className="flex items-center justify-between mt-4 pt-3 border-t border-slate-100">
+            <div>
+              <span className="text-base font-black text-slate-900 font-heading">{rate}</span>
+            </div>
+            <Link
+              to="/equipment"
+              className="text-[11px] font-bold px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg shadow-sm hover:shadow transition-all active:scale-95"
+            >
+              {bookNowText || "Book Now"}
+            </Link>
+          </div>
         </div>
       </div>
     </div>
@@ -333,9 +348,9 @@ export default function HomePage() {
       <HeroCarousel />
 
       {/* 2. Stats Bar */}
-      <section className="py-8 bg-white border-b border-slate-100">
+      <section className="py-10 bg-white border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
             {stats.map((stat, i) => (
               <StatCard key={i} {...stat} />
             ))}
@@ -347,18 +362,18 @@ export default function HomePage() {
       <CategoryBar />
 
       {/* 4. Core Features */}
-      <section className="py-14 bg-slate-50">
+      <section className="py-20 bg-slate-50/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-10">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-100 text-emerald-700 text-xs font-bold uppercase tracking-wider rounded-full mb-3">
-              <Sparkles className="w-3.5 h-3.5" /> {t('featSectionTag')}
+          <div className="text-center mb-12">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 bg-emerald-500/10 text-emerald-700 text-xs font-bold uppercase tracking-wider rounded-full mb-3 border border-emerald-500/20">
+              <Sparkles className="w-3.5 h-3.5 text-emerald-600" /> {t('featSectionTag')}
             </span>
-            <h2 className="text-3xl font-extrabold text-slate-900">{t('featSectionTitle')}</h2>
-            <p className="text-sm text-slate-500 mt-2 max-w-xl mx-auto">
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 font-heading tracking-tight">{t('featSectionTitle')}</h2>
+            <p className="text-sm text-slate-500 mt-2.5 max-w-xl mx-auto leading-relaxed">
               {t('featSectionSubtitle')}
             </p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {features.map((f, i) => (
               <FeatureCard key={i} {...f} exploreText={t('viewDetails')} />
             ))}
@@ -367,24 +382,25 @@ export default function HomePage() {
       </section>
 
       {/* 5. Featured Equipment Highlights */}
-      <section className="py-14 bg-white border-t border-slate-100">
+      <section className="py-20 bg-white border-t border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-end justify-between mb-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
             <div>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-teal-100 text-teal-700 text-xs font-bold uppercase tracking-wider rounded-full mb-2">
-                <Tractor className="w-3.5 h-3.5" /> {t('navEquipment')}
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 bg-teal-500/10 text-teal-700 text-xs font-bold uppercase tracking-wider rounded-full mb-2.5 border border-teal-500/20">
+                <Tractor className="w-3.5 h-3.5 text-teal-600" /> {t('navEquipment')}
               </span>
-              <h2 className="text-2xl font-extrabold text-slate-900">{t('heroSlide1Title')}</h2>
-              <p className="text-xs text-slate-500 mt-1">{t('badgeVerifiedDesc')}</p>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-heading tracking-tight">{t('heroSlide1Title')}</h2>
+              <p className="text-xs sm:text-sm text-slate-500 mt-1">{t('badgeVerifiedDesc')}</p>
             </div>
             <Link
               to="/equipment"
-              className="hidden sm:flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-emerald-700 hover:text-emerald-800 border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 rounded-xl transition-colors"
+              className="group inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-emerald-700 hover:text-emerald-800 border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 rounded-full transition-all self-start sm:self-auto"
             >
-              {t('viewDetails')} <ArrowRight className="w-3.5 h-3.5" />
+              <span>{t('viewDetails')}</span>
+              <span className="group-hover:translate-x-0.5 transition-transform">→</span>
             </Link>
           </div>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {equipmentHighlights.map((eq, i) => (
               <EquipmentHighlightCard
                 key={i}
@@ -395,10 +411,10 @@ export default function HomePage() {
               />
             ))}
           </div>
-          <div className="mt-6 sm:hidden">
+          <div className="mt-8 sm:hidden">
             <Link
               to="/equipment"
-              className="w-full flex items-center justify-center gap-2 py-3 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-colors shadow-md shadow-emerald-600/20"
+              className="w-full flex items-center justify-center gap-2 py-3.5 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-full transition-colors shadow-lg shadow-emerald-600/20"
             >
               {t('heroSlide1Cta1')} <ArrowRight className="w-4 h-4" />
             </Link>
@@ -407,15 +423,17 @@ export default function HomePage() {
       </section>
 
       {/* 6. How It Works */}
-      <section className="py-16 bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 text-white relative overflow-hidden">
-        <div className="absolute top-0 left-0 w-72 h-72 bg-emerald-500/5 rounded-full -translate-x-1/2 -translate-y-1/2 pointer-events-none" />
-        <div className="absolute bottom-0 right-0 w-96 h-96 bg-teal-500/5 rounded-full translate-x-1/3 translate-y-1/3 pointer-events-none" />
+      <section className="py-20 bg-slate-950 text-white relative overflow-hidden">
+        {/* Background Radial Orbs */}
+        <div className="absolute top-0 left-1/4 w-96 h-96 bg-emerald-500/10 rounded-full blur-[120px] pointer-events-none" />
+        <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-teal-500/10 rounded-full blur-[120px] pointer-events-none" />
+        
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="text-center mb-12">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/10 text-emerald-400 text-xs font-bold uppercase tracking-wider rounded-full mb-3 border border-white/10">
+          <div className="text-center mb-14">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 bg-white/10 text-emerald-400 text-xs font-bold uppercase tracking-wider rounded-full mb-3 border border-white/10 backdrop-blur-md">
               <Zap className="w-3.5 h-3.5" /> {t('howItWorksTag')}
             </span>
-            <h2 className="text-3xl font-extrabold">{t('howItWorksTitle')}</h2>
+            <h2 className="text-3xl sm:text-4xl font-extrabold font-heading tracking-tight">{t('howItWorksTitle')}</h2>
             <p className="text-sm text-slate-400 mt-2 max-w-lg mx-auto">
               {t('howItWorksSubtitle')}
             </p>
@@ -425,30 +443,32 @@ export default function HomePage() {
               <StepCard key={i} {...step} />
             ))}
           </div>
-          <div className="mt-12 text-center">
+          <div className="mt-14 text-center">
             <Link
               to="/equipment"
               id="home-primary-rent-btn"
-              className="inline-flex items-center gap-2 px-8 py-3.5 bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-sm rounded-xl shadow-2xl shadow-emerald-500/25 transition-all hover:scale-105"
+              className="group inline-flex items-center gap-3 pl-7 pr-2 py-2 bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-sm rounded-full shadow-2xl shadow-emerald-500/30 transition-all hover:scale-[1.02] active:scale-[0.98]"
             >
-              <Tractor className="w-4 h-4" />
-              Rent Equipment
+              <span>Rent Equipment</span>
+              <span className="w-8 h-8 rounded-full bg-slate-950/10 group-hover:bg-slate-950/20 flex items-center justify-center transition-transform group-hover:translate-x-0.5">
+                ↗
+              </span>
             </Link>
           </div>
         </div>
       </section>
 
       {/* 7. Testimonials */}
-      <section className="py-14 bg-white border-t border-slate-100">
+      <section className="py-20 bg-white border-t border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-10">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-100 text-amber-700 text-xs font-bold uppercase tracking-wider rounded-full mb-3">
+          <div className="text-center mb-12">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 bg-amber-500/10 text-amber-700 text-xs font-bold uppercase tracking-wider rounded-full mb-3 border border-amber-500/20">
               <Star className="w-3.5 h-3.5 fill-amber-500" /> {t('testimonialsTag')}
             </span>
-            <h2 className="text-2xl font-extrabold text-slate-900">{t('testimonialsTitle')}</h2>
-            <p className="text-xs text-slate-600 mt-1">{t('testimonialsSubtitle')}</p>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-heading tracking-tight">{t('testimonialsTitle')}</h2>
+            <p className="text-xs sm:text-sm text-slate-500 mt-1.5">{t('testimonialsSubtitle')}</p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {testimonials.map((tItem, i) => (
               <TestimonialCard key={i} {...tItem} />
             ))}
@@ -460,42 +480,44 @@ export default function HomePage() {
       <TrustBadges />
 
       {/* 9. CTA Banner */}
-      <section className="py-16 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 relative overflow-hidden">
+      <section className="py-20 bg-gradient-to-r from-emerald-700 via-teal-700 to-emerald-800 relative overflow-hidden">
         <div className="absolute inset-0 opacity-10 pointer-events-none select-none">
           <div className="absolute top-4 left-10 text-8xl">🌾</div>
           <div className="absolute bottom-4 right-10 text-8xl">🚜</div>
           <div className="absolute top-8 right-1/3 text-6xl">🌿</div>
         </div>
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/20 text-white text-xs font-bold uppercase tracking-wider rounded-full mb-4 border border-white/20">
-            <Wheat className="w-3.5 h-3.5" /> AgriConnect
+          <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white/15 text-white text-xs font-bold uppercase tracking-wider rounded-full mb-5 border border-white/20 backdrop-blur-md">
+            <Wheat className="w-3.5 h-3.5 text-emerald-300" /> AgriConnect Platform
           </span>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-white leading-tight">
+          <h2 className="text-3xl sm:text-5xl font-extrabold text-white leading-tight font-heading tracking-tight">
             {t('ctaTitle')}
           </h2>
-          <p className="text-emerald-100 text-sm mt-3 max-w-2xl mx-auto leading-relaxed">
+          <p className="text-emerald-100/90 text-sm sm:text-base mt-3.5 max-w-2xl mx-auto leading-relaxed">
             {t('ctaSubtitle')}
           </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-8">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-9">
             <Link
               to="/equipment"
               id="home-cta-rent-btn"
-              className="w-full sm:w-auto px-8 py-3.5 bg-white text-emerald-800 font-extrabold text-sm rounded-xl shadow-2xl hover:bg-emerald-50 transition-all hover:scale-105 flex items-center justify-center gap-2"
+              className="group w-full sm:w-auto inline-flex items-center justify-center gap-3 pl-7 pr-2 py-2.5 bg-white text-emerald-900 font-extrabold text-sm rounded-full shadow-2xl hover:bg-emerald-50 transition-all hover:scale-[1.02] active:scale-[0.98]"
             >
-              <Tractor className="w-4 h-4 text-emerald-600" />
-              Rent Equipment
+              <span>Rent Equipment</span>
+              <span className="w-8 h-8 rounded-full bg-emerald-900/10 flex items-center justify-center transition-transform group-hover:translate-x-0.5">
+                ↗
+              </span>
             </Link>
             <Link
               to="/owner/register"
               id="home-cta-equipment-btn"
-              className="w-full sm:w-auto px-8 py-3.5 bg-emerald-800/50 border border-white/30 text-white font-bold text-sm rounded-xl backdrop-blur-sm hover:bg-emerald-800/70 transition-all"
+              className="w-full sm:w-auto px-7 py-3.5 bg-emerald-900/40 border border-white/30 text-white font-bold text-sm rounded-full backdrop-blur-md hover:bg-emerald-900/60 transition-all active:scale-[0.98]"
             >
               {t('ctaRegisterOwner')} →
             </Link>
           </div>
-          <div className="mt-6 flex items-center justify-center gap-2 text-emerald-200 text-xs">
-            <PhoneCall className="w-3.5 h-3.5" />
-            <span>{t('helpline')} ({t('tollFree')}): <strong className="text-white">1800-3000-2434</strong> · 24/7</span>
+          <div className="mt-8 flex items-center justify-center gap-2 text-emerald-100 text-xs">
+            <PhoneCall className="w-3.5 h-3.5 text-emerald-300" />
+            <span>{t('helpline')} ({t('tollFree')}): <strong className="text-white">1800-3000-2434</strong> · 24/7 Dedicated Line</span>
           </div>
         </div>
       </section>

@@ -64,6 +64,7 @@ limiter = Limiter(
     storage_uri=get_storage_uri(),
     headers_enabled=False,  # Custom handler injects standard RFC 6585 headers cleanly
     strategy="fixed-window",
+    enabled=getattr(settings, "RATE_LIMITING_ENABLED", True),
 )
 
 

@@ -36,6 +36,11 @@ axiosClient.interceptors.response.use(
     } else if (status >= 500) {
       // Prevent backend stack trace and database error leakage on server faults
       toast.error('A server error occurred. Please try again later.');
+    } else if (status === 429) {
+      const retryAfter = error.response?.headers?.['retry-after'] || error.response?.data?.retry_after_seconds;
+      const detail = error.response?.data?.detail;
+      const msg = detail || (retryAfter ? `Rate limit exceeded. Please wait ${retryAfter} seconds before trying again.` : 'Too many requests. Please wait a moment.');
+      toast.error(msg, { id: 'rate-limit-toast', duration: 4000 });
     } else if (status >= 400) {
       const detail = error.response?.data?.detail;
       const rawMsg = typeof detail === 'string' ? detail : error.message;

@@ -4,6 +4,8 @@
 !.env.example
 *.pem
 *.key
+k8s/secret.yaml
+!k8s/secret.example.yaml
 
 # ── Python / Backend ──────────────────────────────────────────────────────────
 __pycache__/

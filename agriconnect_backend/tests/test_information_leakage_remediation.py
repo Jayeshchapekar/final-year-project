@@ -105,7 +105,7 @@ def test_log_filter_scrubs_redis_url_credentials():
 
 
 def test_log_filter_scrubs_key_value_secrets():
-    msg = "User login failed with password='MySecretPassword!' and access_token='eyJhbGciOiJIUzI1NiJ9'"
+    msg = "User login failed with password='MySecretPassword!' and access_token='eyJhbGciOiJIUzI1NiJ9'"  # gitleaks:allow
     sanitized = sanitize_log_message(msg)
     assert "MySecretPassword!" not in sanitized
     assert "eyJhbGciOiJIUzI1NiJ9" not in sanitized

@@ -48,6 +48,7 @@ class Settings(BaseSettings):
     ALLOWED_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000,http://127.0.0.1:3000,https://agriconnect.in,https://www.agriconnect.in"
 
     # Redis & Rate Limiting Policies
+    RATE_LIMITING_ENABLED: bool = True
     REDIS_URL: str = "redis://localhost:6379/0"
     RATE_LIMIT_LOGIN: str = "5/minute"
     RATE_LIMIT_REGISTER: str = "3/hour"
