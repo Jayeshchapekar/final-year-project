@@ -28,10 +28,13 @@ axiosClient.interceptors.response.use(
     const status = error.response?.status;
 
     if (status === 401) {
-      toast.error('Session expired. Please log in again.');
-      safeStorage.removeItem('access_token');
       if (window.location.pathname !== '/login') {
+        toast.error('Session expired. Please log in again.');
+        safeStorage.removeItem('access_token');
         window.location.href = '/login';
+      } else {
+        const detail = error.response?.data?.detail;
+        toast.error(typeof detail === 'string' ? detail : 'Invalid phone number or password.');
       }
     } else if (status >= 500) {
       // Prevent backend stack trace and database error leakage on server faults
