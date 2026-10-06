@@ -1,0 +1,9 @@
+# Cloudflare Pages build config (auto-detected from this file)
+# Build settings for the React/Vite frontend
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"

@@ -1,0 +1,92 @@
+services:
+  # ── FastAPI Backend ────────────────────────────────────────────────────────
+  - type: web
+    name: agriconnect-backend
+    runtime: docker
+    dockerfilePath: ./agriconnect_backend/Dockerfile
+    dockerContext: ./agriconnect_backend
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: APP_NAME
+        value: AgriConnect
+      - key: DEBUG
+        value: "False"
+      - key: ENVIRONMENT
+        value: production
+      - key: PORT
+        value: "8000"
+
+      # ── Database — Aiven MySQL ─────────────────────────────────────────
+      - key: DB_HOST
+        value: mysql-1a926bf7-chapterjay88-edc5.b.aivencloud.com
+      - key: DB_PORT
+        value: "24778"
+      - key: DB_USER
+        value: avnadmin
+      - key: DB_PASSWORD
+        sync: false   # Set your Aiven password in the Render dashboard
+      - key: DB_NAME
+        value: defaultdb
+      - key: DB_SSL_REQUIRED
+        value: "True"
+
+      # ── Redis — Upstash (set after provisioning) ──────────────────────────
+      - key: REDIS_URL
+        sync: false   # e.g. rediss://:<password>@<host>:<port>
+
+      # ── JWT ───────────────────────────────────────────────────────────────
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ALGORITHM
+        value: HS256
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "1440"
+
+      # ── CORS — add your Cloudflare Pages URL here after first deploy ──────
+      - key: ALLOWED_ORIGINS
+        sync: false   # e.g. https://agriconnect.pages.dev,https://yourdomain.com
+
+      # ── Rate limiting ─────────────────────────────────────────────────────
+      - key: RATE_LIMITING_ENABLED
+        value: "True"
+      - key: RATE_LIMIT_LOGIN
+        value: 120/minute
+      - key: RATE_LIMIT_REGISTER
+        value: 60/hour
+      - key: RATE_LIMIT_SEND_OTP
+        value: 60/hour
+      - key: RATE_LIMIT_VERIFY_OTP
+        value: 60/minute
+      - key: RATE_LIMIT_FORGOT_PASSWORD
+        value: 30/hour
+      - key: RATE_LIMIT_RESET_PASSWORD
+        value: 60/minute
+      - key: RATE_LIMIT_CHATBOT_ANON
+        value: 60/minute
+      - key: RATE_LIMIT_CHATBOT_AUTH
+        value: 120/minute
+      - key: RATE_LIMIT_CROP_DOCTOR
+        value: 60/minute
+      - key: RATE_LIMIT_WEATHER
+        value: 120/minute
+
+      # ── Third-party secrets (set manually in Render dashboard) ────────────
+      - key: FAST2SMS_API_KEY
+        sync: false
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: OPENWEATHER_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false

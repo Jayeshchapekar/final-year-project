@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     DB_USER: str = "root"
     DB_PASSWORD: str = ""
     DB_NAME: str = "agriconnect"
+    DB_SSL_REQUIRED: bool = False   # Set True for Aiven / managed MySQL
 
     # JWT
     SECRET_KEY: str = "changeme"
