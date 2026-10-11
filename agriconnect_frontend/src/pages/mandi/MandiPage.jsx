@@ -21,31 +21,31 @@ const COMMON_DISTRICTS = [
 const ArbitrageCandidateRow = React.memo(function ArbitrageCandidateRow({ mandi, idx }) {
   return (
     <tr
-      className={`hover:bg-slate-50/80 transition-colors ${
-        mandi.is_recommended ? 'bg-emerald-50/40 font-bold' : ''
+      className={`hover:bg-ivory-50/80 transition-colors ${
+        mandi.is_recommended ? 'bg-forest-50/40 font-bold' : ''
       }`}
     >
       <td className="px-4 py-3.5">
         <div className="flex items-center gap-2">
           <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black ${
-            idx === 0 ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-600'
+            idx === 0 ? 'bg-forest-800 text-white' : 'bg-ivory-200 text-charcoal-600'
           }`}>
             {idx + 1}
           </span>
           <div>
-            <p className="font-extrabold text-slate-900">{mandi.mandi_name}</p>
-            <p className="text-[10px] text-slate-400">{mandi.district}, {mandi.state}</p>
+            <p className="font-bold text-charcoal-900">{mandi.mandi_name}</p>
+            <p className="text-[10px] text-charcoal-400">{mandi.district}, {mandi.state}</p>
           </div>
         </div>
       </td>
-      <td className="px-4 py-3.5 font-bold text-slate-600">
+      <td className="px-4 py-3.5 font-bold text-charcoal-600">
         {mandi.distance_km} km
       </td>
       <td className="px-4 py-3.5">
-        <span className="font-extrabold text-slate-900">
+        <span className="font-bold text-charcoal-900">
           {formatCurrency(mandi.modal_price_per_quintal)}
         </span>
-        <span className="text-[10px] text-slate-400 block">{mandi.variety}</span>
+        <span className="text-[10px] text-charcoal-400 block">{mandi.variety}</span>
       </td>
       <td className="px-4 py-3.5">
         {formatCurrency(mandi.gross_revenue)}
@@ -54,10 +54,10 @@ const ArbitrageCandidateRow = React.memo(function ArbitrageCandidateRow({ mandi,
         -{formatCurrency(mandi.transport_cost)}
       </td>
       <td className="px-4 py-3.5 text-right">
-        <span className="text-sm font-black text-emerald-600 block">
+        <span className="text-sm font-black text-forest-700 block">
           {formatCurrency(mandi.net_profit)}
         </span>
-        <span className="text-[10px] text-slate-400 font-semibold">
+        <span className="text-[10px] text-charcoal-400 font-semibold">
           {mandi.profit_margin_percent}% margin
         </span>
       </td>
@@ -68,38 +68,38 @@ const ArbitrageCandidateRow = React.memo(function ArbitrageCandidateRow({ mandi,
 // ── Memoized Mandi Live Price Card ───────────────────────────────────────────
 const MandiPriceCard = React.memo(function MandiPriceCard({ price, modalLabel, minLabel, maxLabel }) {
   return (
-    <div className="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm hover:shadow-md hover:border-emerald-200 transition-all flex flex-col justify-between">
+    <div className="bg-white rounded-panel border border-sand p-5 shadow-sm hover:shadow-md hover:border-forest-200 transition-all flex flex-col justify-between">
       <div>
         <div className="flex items-start justify-between gap-2 mb-2">
-          <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full">
+          <span className="text-[10px] font-bold uppercase px-2 py-0.5 bg-forest-50 text-forest-800 border border-forest-200 rounded-full">
             {price.commodity} · {price.variety || 'Standard'}
           </span>
-          <span className="text-[10px] text-slate-400 font-medium">
+          <span className="text-[10px] text-charcoal-400 font-medium">
             {price.arrival_date || 'Today'}
           </span>
         </div>
 
-        <h4 className="text-base font-extrabold text-slate-900 leading-snug">
+        <h4 className="text-base font-bold text-charcoal-900 leading-snug">
           {price.market}
         </h4>
-        <p className="text-xs text-slate-500 mt-0.5">
+        <p className="text-xs text-charcoal-500 mt-0.5">
           {price.district}, {price.state}
         </p>
       </div>
 
-      <div className="mt-5 pt-4 border-t border-slate-100">
+      <div className="mt-5 pt-4 border-t border-sand-light">
         <div className="flex items-baseline justify-between">
           <div>
-            <p className="text-[10px] text-slate-400 uppercase font-bold">{modalLabel || 'Modal Price'}</p>
-            <p className="text-xl font-black text-slate-900">
+            <p className="text-[10px] text-charcoal-400 uppercase font-bold">{modalLabel || 'Modal Price'}</p>
+            <p className="text-xl font-black text-charcoal-900">
               {formatCurrency(price.modal_price)}
-              <span className="text-xs font-normal text-slate-400">/Quintal</span>
+              <span className="text-xs font-normal text-charcoal-400">/Quintal</span>
             </p>
           </div>
 
-          <div className="text-right text-[11px] text-slate-500 font-semibold">
-            <p>{minLabel || 'Min'}: <span className="font-bold text-slate-700">{formatCurrency(price.min_price)}</span></p>
-            <p>{maxLabel || 'Max'}: <span className="font-bold text-slate-700">{formatCurrency(price.max_price)}</span></p>
+          <div className="text-right text-[11px] text-charcoal-500 font-semibold">
+            <p>{minLabel || 'Min'}: <span className="font-bold text-charcoal-700">{formatCurrency(price.min_price)}</span></p>
+            <p>{maxLabel || 'Max'}: <span className="font-bold text-charcoal-700">{formatCurrency(price.max_price)}</span></p>
           </div>
         </div>
       </div>
@@ -238,37 +238,37 @@ export default function MandiPage() {
   }, [livePrices, ratesSearchQ]);
 
   return (
-    <div className="bg-slate-50 min-h-screen">
+    <div className="bg-ivory-50 min-h-screen">
       {/* ── Hero Header ──────────────────────────────────────────────────────── */}
       <div className="bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-          <div className="flex items-center gap-2 text-xs text-slate-400 mb-4">
-            <Link to="/" className="hover:text-emerald-400">Home</Link>
+          <div className="flex items-center gap-2 text-xs text-charcoal-400 mb-4">
+            <Link to="/" className="hover:text-forest-400">Home</Link>
             <ChevronRight className="w-3 h-3" />
             <span className="text-white font-semibold">APMC Mandi Intelligence</span>
           </div>
 
           <div className="flex items-start justify-between flex-wrap gap-6">
             <div>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/10 text-emerald-400 text-xs font-bold uppercase tracking-wider rounded-full mb-3 border border-white/10">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/10 text-forest-400 text-xs font-bold uppercase tracking-wider rounded-full mb-3 border border-white/10">
                 <BarChart3 className="w-3.5 h-3.5" /> Market Price Intelligence
               </span>
-              <h1 className="text-2xl sm:text-4xl font-extrabold leading-tight">
+              <h1 className="text-2xl sm:text-4xl font-bold leading-tight">
                 {t('mandiTitle') || "APMC Mandi Price Arbitrage & Profit Maximizer"}
               </h1>
-              <p className="text-slate-400 text-sm mt-2 max-w-xl">
+              <p className="text-charcoal-400 text-sm mt-2 max-w-xl">
                 {t('mandiSubtitle') || "Compare APMC market rates across regions, calculate transport logistics costs, and sell your produce where you make the highest net profit."}
               </p>
             </div>
 
             {/* Quick feature tags */}
-            <div className="flex flex-col gap-2 text-xs text-slate-300">
+            <div className="flex flex-col gap-2 text-xs text-charcoal-400">
               <span className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-forest-400 shrink-0" />
                 Live Agmarknet Data (data.gov.in)
               </span>
               <span className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10">
-                <Truck className="w-4 h-4 text-amber-400 shrink-0" />
+                <Truck className="w-4 h-4 text-harvest shrink-0" />
                 Haversine Road Distance Matrix
               </span>
               <span className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10">
@@ -282,20 +282,20 @@ export default function MandiPage() {
           <div className="flex items-center gap-2 mt-8 border-b border-white/10 pb-1">
             <button
               onClick={() => setActiveTab('arbitrage')}
-              className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-extrabold transition-all ${
+              className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold transition-all ${
                 activeTab === 'arbitrage'
-                  ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/30'
-                  : 'text-slate-400 hover:text-white hover:bg-white/5'
+                  ? 'bg-forest-800 text-white shadow-lg shadow-emerald-600/30'
+                  : 'text-charcoal-400 hover:text-white hover:bg-white/5'
               }`}
             >
               <Calculator className="w-4 h-4" /> {t('tabArbitrage') || "Profit Arbitrage Calculator"}
             </button>
             <button
               onClick={() => setActiveTab('rates')}
-              className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-extrabold transition-all ${
+              className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold transition-all ${
                 activeTab === 'rates'
-                  ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/30'
-                  : 'text-slate-400 hover:text-white hover:bg-white/5'
+                  ? 'bg-forest-800 text-white shadow-lg shadow-emerald-600/30'
+                  : 'text-charcoal-400 hover:text-white hover:bg-white/5'
               }`}
             >
               <TrendingUp className="w-4 h-4" /> {t('tabLiveRates') || "Live Mandi Rates Explorer"}
@@ -314,20 +314,20 @@ export default function MandiPage() {
 
             {/* ── Inputs Card (Left 4 cols) ─────────────────────────────────── */}
             <div className="lg:col-span-4 space-y-4">
-              <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm">
-                <div className="flex items-center gap-2 mb-4 pb-3 border-b border-slate-100">
-                  <Calculator className="w-5 h-5 text-emerald-600" />
-                  <h2 className="text-sm font-extrabold text-slate-900">{t('calcFormHeading') || "Arbitrage Parameters"}</h2>
+              <div className="bg-white rounded-panel border border-sand p-6 shadow-sm">
+                <div className="flex items-center gap-2 mb-4 pb-3 border-b border-sand-light">
+                  <Calculator className="w-5 h-5 text-forest-700" />
+                  <h2 className="text-sm font-bold text-charcoal-900">{t('calcFormHeading') || "Arbitrage Parameters"}</h2>
                 </div>
 
                 <form onSubmit={handleCalcSubmit} className="space-y-4">
                   {/* Commodity */}
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">{t('selectCommodity') || "Crop / Commodity"}</label>
+                    <label className="block text-xs font-bold text-charcoal-700 mb-1.5">{t('selectCommodity') || "Crop / Commodity"}</label>
                     <select
                       value={calcForm.commodity}
                       onChange={(e) => setCalcForm((p) => ({ ...p, commodity: e.target.value }))}
-                      className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                      className="w-full px-3.5 py-2.5 bg-ivory-50 border border-sand rounded-xl text-xs font-bold text-charcoal-800 focus:outline-none focus:ring-2 focus:ring-forest-600"
                     >
                       {(commodities.length > 0
                         ? commodities.map((c) => c.name)
@@ -341,8 +341,8 @@ export default function MandiPage() {
                   {/* Quantity */}
                   <div>
                     <div className="flex justify-between items-center mb-1.5">
-                      <label className="text-xs font-bold text-slate-700">{t('quantityQuintals') || "Harvest Quantity"}</label>
-                      <span className="text-[10px] text-slate-400">1 Quintal = 100 kg</span>
+                      <label className="text-xs font-bold text-charcoal-700">{t('quantityQuintals') || "Harvest Quantity"}</label>
+                      <span className="text-[10px] text-charcoal-400">1 Quintal = 100 kg</span>
                     </div>
                     <div className="relative">
                       <input
@@ -351,21 +351,21 @@ export default function MandiPage() {
                         step="1"
                         value={calcForm.quantity_quintals}
                         onChange={(e) => setCalcForm((p) => ({ ...p, quantity_quintals: e.target.value }))}
-                        className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                        className="w-full px-3.5 py-2.5 bg-ivory-50 border border-sand rounded-xl text-xs font-bold text-charcoal-800 focus:outline-none focus:ring-2 focus:ring-forest-600"
                       />
-                      <span className="absolute right-3 top-2.5 text-xs font-bold text-slate-400">Quintals</span>
+                      <span className="absolute right-3 top-2.5 text-xs font-bold text-charcoal-400">Quintals</span>
                     </div>
                   </div>
 
                   {/* Location */}
                   <div>
                     <div className="flex justify-between items-center mb-1.5">
-                      <label className="text-xs font-bold text-slate-700">{t('yourDistrict') || "Your Location / Farm"}</label>
+                      <label className="text-xs font-bold text-charcoal-700">{t('yourDistrict') || "Your Location / Farm"}</label>
                       <button
                         type="button"
                         onClick={handleGetLocation}
                         disabled={usingGps}
-                        className="text-[10px] text-emerald-600 font-extrabold hover:underline flex items-center gap-1"
+                        className="text-[10px] text-forest-700 font-bold hover:underline flex items-center gap-1"
                       >
                         <Navigation className="w-3 h-3" />
                         {usingGps ? (t('locatingGps') || 'Locating...') : (t('useGpsLocation') || 'Use GPS')}
@@ -373,7 +373,7 @@ export default function MandiPage() {
                     </div>
 
                     {calcForm.user_latitude ? (
-                      <div className="p-2.5 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800 flex items-center justify-between">
+                      <div className="p-2.5 bg-forest-50 border border-forest-200 rounded-xl text-xs text-forest-800 flex items-center justify-between">
                         <span>📍 GPS: {calcForm.user_latitude.toFixed(2)}, {calcForm.user_longitude.toFixed(2)}</span>
                         <button
                           type="button"
@@ -387,7 +387,7 @@ export default function MandiPage() {
                       <select
                         value={calcForm.district}
                         onChange={(e) => setCalcForm((p) => ({ ...p, district: e.target.value }))}
-                        className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                        className="w-full px-3.5 py-2.5 bg-ivory-50 border border-sand rounded-xl text-xs font-bold text-charcoal-800 focus:outline-none focus:ring-2 focus:ring-forest-600"
                       >
                         {COMMON_DISTRICTS.map((d) => (
                           <option key={d} value={d}>{d} District</option>
@@ -397,25 +397,25 @@ export default function MandiPage() {
                   </div>
 
                   {/* Advanced Logistics Settings Accordion */}
-                  <div className="border border-slate-100 rounded-2xl overflow-hidden bg-slate-50/50">
+                  <div className="border border-sand-light rounded-card overflow-hidden bg-ivory-50/50">
                     <button
                       type="button"
                       onClick={() => setShowAdvanced((p) => !p)}
-                      className="w-full px-3.5 py-2.5 flex items-center justify-between text-xs font-bold text-slate-700 hover:bg-slate-100/60"
+                      className="w-full px-3.5 py-2.5 flex items-center justify-between text-xs font-bold text-charcoal-700 hover:bg-ivory-100/60"
                     >
                       <span className="flex items-center gap-1.5">
-                        <Sliders className="w-3.5 h-3.5 text-emerald-600" />
+                        <Sliders className="w-3.5 h-3.5 text-forest-700" />
                         {t('advancedParams') || "Logistics & Transport Cost"}
                       </span>
                       {showAdvanced ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                     </button>
 
                     {showAdvanced && (
-                      <div className="p-3.5 space-y-3 border-t border-slate-100 text-xs">
+                      <div className="p-3.5 space-y-3 border-t border-sand-light text-xs">
                         <div>
                           <div className="flex justify-between text-[11px] mb-1">
-                            <span className="text-slate-600 font-medium">{t('maxSearchRadius') || "Search Radius"}</span>
-                            <span className="font-extrabold text-slate-800">{calcForm.max_radius_km} km</span>
+                            <span className="text-charcoal-600 font-medium">{t('maxSearchRadius') || "Search Radius"}</span>
+                            <span className="font-bold text-charcoal-800">{calcForm.max_radius_km} km</span>
                           </div>
                           <input
                             type="range"
@@ -424,35 +424,35 @@ export default function MandiPage() {
                             step="25"
                             value={calcForm.max_radius_km}
                             onChange={(e) => setCalcForm((p) => ({ ...p, max_radius_km: e.target.value }))}
-                            className="w-full accent-emerald-600"
+                            className="w-full accent-forest-800"
                           />
                         </div>
 
                         <div>
                           <div className="flex justify-between text-[11px] mb-1">
-                            <span className="text-slate-600 font-medium">{t('transportCostPerKm') || "Transport Rate"} (₹/km roundtrip)</span>
-                            <span className="font-extrabold text-slate-800">₹{calcForm.transport_cost_per_km}/km</span>
+                            <span className="text-charcoal-600 font-medium">{t('transportCostPerKm') || "Transport Rate"} (₹/km roundtrip)</span>
+                            <span className="font-bold text-charcoal-800">₹{calcForm.transport_cost_per_km}/km</span>
                           </div>
                           <input
                             type="number"
                             step="1"
                             value={calcForm.transport_cost_per_km}
                             onChange={(e) => setCalcForm((p) => ({ ...p, transport_cost_per_km: e.target.value }))}
-                            className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold"
+                            className="w-full px-2.5 py-1.5 bg-white border border-sand rounded-lg text-xs font-bold"
                           />
                         </div>
 
                         <div>
                           <div className="flex justify-between text-[11px] mb-1">
-                            <span className="text-slate-600 font-medium">{t('mandiCessPercent') || "Mandi Cess / Tax"}</span>
-                            <span className="font-extrabold text-slate-800">{calcForm.mandi_cess_percent}%</span>
+                            <span className="text-charcoal-600 font-medium">{t('mandiCessPercent') || "Mandi Cess / Tax"}</span>
+                            <span className="font-bold text-charcoal-800">{calcForm.mandi_cess_percent}%</span>
                           </div>
                           <input
                             type="number"
                             step="0.1"
                             value={calcForm.mandi_cess_percent}
                             onChange={(e) => setCalcForm((p) => ({ ...p, mandi_cess_percent: e.target.value }))}
-                            className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold"
+                            className="w-full px-2.5 py-1.5 bg-white border border-sand rounded-lg text-xs font-bold"
                           />
                         </div>
                       </div>
@@ -463,7 +463,7 @@ export default function MandiPage() {
                   <button
                     type="submit"
                     disabled={calculating}
-                    className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-extrabold text-xs rounded-2xl shadow-lg shadow-emerald-600/25 transition-all flex items-center justify-center gap-2 hover:scale-[1.01]"
+                    className="w-full py-3.5 bg-forest-800 hover:bg-forest-700 disabled:opacity-50 text-white font-bold text-xs rounded-card shadow-lg shadow-emerald-600/25 transition-all flex items-center justify-center gap-2 hover:scale-[1.01]"
                   >
                     {calculating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
                     {calculating ? (t('calculatingArbitrage') || 'Analyzing Mandis...') : (t('btnCalculateArbitrage') || 'Maximize My Profit')}
@@ -476,18 +476,18 @@ export default function MandiPage() {
             <div className="lg:col-span-8 space-y-6">
               {calculating ? (
                 <div className="space-y-4">
-                  <div className="h-32 bg-white rounded-3xl border border-slate-200 animate-pulse" />
+                  <div className="h-32 bg-white rounded-panel border border-sand animate-pulse" />
                   <div className="grid sm:grid-cols-2 gap-4">
-                    <div className="h-44 bg-white rounded-3xl border border-slate-200 animate-pulse" />
-                    <div className="h-44 bg-white rounded-3xl border border-slate-200 animate-pulse" />
+                    <div className="h-44 bg-white rounded-panel border border-sand animate-pulse" />
+                    <div className="h-44 bg-white rounded-panel border border-sand animate-pulse" />
                   </div>
-                  <div className="h-64 bg-white rounded-3xl border border-slate-200 animate-pulse" />
+                  <div className="h-64 bg-white rounded-panel border border-sand animate-pulse" />
                 </div>
               ) : arbitrageResult ? (
                 <>
                   {/* 1. Extra Profit Callout Banner */}
                   {arbitrageResult.extra_profit_gain > 0 && arbitrageResult.best_option && (
-                    <div className="bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-3xl p-6 shadow-xl shadow-emerald-600/20 relative overflow-hidden">
+                    <div className="bg-gradient-to-r from-forest-800 to-forest-800 text-white rounded-panel p-6 shadow-xl shadow-emerald-600/20 relative overflow-hidden">
                       <div className="relative z-10 flex items-start justify-between gap-4 flex-wrap">
                         <div>
                           <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/20 text-white text-[11px] font-black uppercase tracking-wider rounded-full mb-2">
@@ -496,13 +496,13 @@ export default function MandiPage() {
                           <h3 className="text-xl sm:text-2xl font-black">
                             {t('extraProfitBadge') ? `${t('extraProfitBadge')}: +${formatCurrency(arbitrageResult.extra_profit_gain)}` : `Earn +${formatCurrency(arbitrageResult.extra_profit_gain)} Extra Net Profit!`}
                           </h3>
-                          <p className="text-emerald-100 text-xs mt-1 max-w-lg leading-relaxed">
+                          <p className="text-forest-100 text-xs mt-1 max-w-lg leading-relaxed">
                             Selling at <strong>{arbitrageResult.best_option.mandi_name}</strong> yields higher returns even after factoring in an additional {Math.round(arbitrageResult.best_option.distance_km - (arbitrageResult.nearest_option?.distance_km || 0))} km of transport.
                           </p>
                         </div>
 
-                        <div className="px-4 py-3 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20 text-right">
-                          <p className="text-[10px] text-emerald-200 uppercase font-bold">Recommended Mandi Rate</p>
+                        <div className="px-4 py-3 rounded-card bg-white/10 backdrop-blur-sm border border-white/20 text-right">
+                          <p className="text-[10px] text-forest-200 uppercase font-bold">Recommended Mandi Rate</p>
                           <p className="text-2xl font-black text-white">
                             {formatCurrency(arbitrageResult.best_option.modal_price_per_quintal)}<span className="text-xs font-normal">/Q</span>
                           </p>
@@ -515,37 +515,37 @@ export default function MandiPage() {
                   <div className="grid sm:grid-cols-2 gap-4">
                     {/* Best Option Card */}
                     {arbitrageResult.best_option && (
-                      <div className="bg-white rounded-3xl border-2 border-emerald-500 p-5 shadow-sm relative overflow-hidden">
-                        <div className="absolute top-0 right-0 bg-emerald-500 text-white text-[10px] font-extrabold uppercase px-3 py-1 rounded-bl-xl tracking-wider">
+                      <div className="bg-white rounded-panel border-2 border-forest-600 p-5 shadow-sm relative overflow-hidden">
+                        <div className="absolute top-0 right-0 bg-forest-500 text-white text-[10px] font-bold uppercase px-3 py-1 rounded-bl-xl tracking-wider">
                           {t('recommendedMandi') || "🏆 Best Net Profit"}
                         </div>
 
-                        <p className="text-xs font-bold text-emerald-600 uppercase tracking-wider">Top Choice</p>
-                        <h4 className="text-base font-black text-slate-900 mt-1 truncate">
+                        <p className="text-xs font-bold text-forest-700 uppercase tracking-wider">Top Choice</p>
+                        <h4 className="text-base font-black text-charcoal-900 mt-1 truncate">
                           {arbitrageResult.best_option.mandi_name}
                         </h4>
-                        <p className="text-xs text-slate-400">
+                        <p className="text-xs text-charcoal-400">
                           {arbitrageResult.best_option.district}, {arbitrageResult.best_option.state} · <strong>{arbitrageResult.best_option.distance_km} km away</strong>
                         </p>
 
-                        <div className="grid grid-cols-2 gap-2 mt-4 pt-4 border-t border-slate-100">
+                        <div className="grid grid-cols-2 gap-2 mt-4 pt-4 border-t border-sand-light">
                           <div>
-                            <p className="text-[10px] text-slate-400 uppercase font-bold">{t('modalPrice') || "Modal Price"}</p>
-                            <p className="text-sm font-extrabold text-slate-800">
+                            <p className="text-[10px] text-charcoal-400 uppercase font-bold">{t('modalPrice') || "Modal Price"}</p>
+                            <p className="text-sm font-bold text-charcoal-800">
                               {formatCurrency(arbitrageResult.best_option.modal_price_per_quintal)}/Q
                             </p>
                           </div>
                           <div>
-                            <p className="text-[10px] text-slate-400 uppercase font-bold">{t('freightCost') || "Transport Cost"}</p>
+                            <p className="text-[10px] text-charcoal-400 uppercase font-bold">{t('freightCost') || "Transport Cost"}</p>
                             <p className="text-sm font-bold text-red-500">
                               -{formatCurrency(arbitrageResult.best_option.transport_cost)}
                             </p>
                           </div>
                         </div>
 
-                        <div className="mt-3 p-3 bg-emerald-50 rounded-2xl flex items-center justify-between border border-emerald-100">
-                          <span className="text-xs font-extrabold text-emerald-900">{t('netEarnings') || "Estimated Net Profit"}</span>
-                          <span className="text-base font-black text-emerald-700">
+                        <div className="mt-3 p-3 bg-forest-50 rounded-card flex items-center justify-between border border-forest-100">
+                          <span className="text-xs font-bold text-forest-900">{t('netEarnings') || "Estimated Net Profit"}</span>
+                          <span className="text-base font-black text-forest-800">
                             {formatCurrency(arbitrageResult.best_option.net_profit)}
                           </span>
                         </div>
@@ -554,39 +554,39 @@ export default function MandiPage() {
 
                     {/* Nearest Option Card */}
                     {arbitrageResult.nearest_option && (
-                      <div className="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm">
+                      <div className="bg-white rounded-panel border border-sand p-5 shadow-sm">
                         <div className="flex items-center justify-between">
-                          <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Local Option</p>
-                          <span className="text-[10px] bg-slate-100 text-slate-600 font-bold px-2 py-0.5 rounded-md">
+                          <p className="text-xs font-bold text-charcoal-500 uppercase tracking-wider">Local Option</p>
+                          <span className="text-[10px] bg-ivory-100 text-charcoal-600 font-bold px-2 py-0.5 rounded-md">
                             {t('nearestMandi') || "📍 Nearest Market"}
                           </span>
                         </div>
 
-                        <h4 className="text-base font-black text-slate-900 mt-1 truncate">
+                        <h4 className="text-base font-black text-charcoal-900 mt-1 truncate">
                           {arbitrageResult.nearest_option.mandi_name}
                         </h4>
-                        <p className="text-xs text-slate-400">
+                        <p className="text-xs text-charcoal-400">
                           {arbitrageResult.nearest_option.district}, {arbitrageResult.nearest_option.state} · <strong>{arbitrageResult.nearest_option.distance_km} km away</strong>
                         </p>
 
-                        <div className="grid grid-cols-2 gap-2 mt-4 pt-4 border-t border-slate-100">
+                        <div className="grid grid-cols-2 gap-2 mt-4 pt-4 border-t border-sand-light">
                           <div>
-                            <p className="text-[10px] text-slate-400 uppercase font-bold">{t('modalPrice') || "Modal Price"}</p>
-                            <p className="text-sm font-extrabold text-slate-800">
+                            <p className="text-[10px] text-charcoal-400 uppercase font-bold">{t('modalPrice') || "Modal Price"}</p>
+                            <p className="text-sm font-bold text-charcoal-800">
                               {formatCurrency(arbitrageResult.nearest_option.modal_price_per_quintal)}/Q
                             </p>
                           </div>
                           <div>
-                            <p className="text-[10px] text-slate-400 uppercase font-bold">{t('freightCost') || "Transport Cost"}</p>
+                            <p className="text-[10px] text-charcoal-400 uppercase font-bold">{t('freightCost') || "Transport Cost"}</p>
                             <p className="text-sm font-bold text-red-500">
                               -{formatCurrency(arbitrageResult.nearest_option.transport_cost)}
                             </p>
                           </div>
                         </div>
 
-                        <div className="mt-3 p-3 bg-slate-100 rounded-2xl flex items-center justify-between">
-                          <span className="text-xs font-bold text-slate-700">{t('netEarnings') || "Estimated Net Profit"}</span>
-                          <span className="text-base font-black text-slate-900">
+                        <div className="mt-3 p-3 bg-ivory-100 rounded-card flex items-center justify-between">
+                          <span className="text-xs font-bold text-charcoal-700">{t('netEarnings') || "Estimated Net Profit"}</span>
+                          <span className="text-base font-black text-charcoal-900">
                             {formatCurrency(arbitrageResult.nearest_option.net_profit)}
                           </span>
                         </div>
@@ -595,22 +595,22 @@ export default function MandiPage() {
                   </div>
 
                   {/* 3. Ranked Mandis Table */}
-                  <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
-                    <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between flex-wrap gap-2">
+                  <div className="bg-white rounded-panel border border-sand overflow-hidden shadow-sm">
+                    <div className="px-6 py-4 border-b border-sand-light flex items-center justify-between flex-wrap gap-2">
                       <div>
-                        <h3 className="text-sm font-extrabold text-slate-900">{t('compareMandis') || "Candidate Mandis Ranked by Net Profit"}</h3>
-                        <p className="text-[11px] text-slate-400 mt-0.5">
+                        <h3 className="text-sm font-bold text-charcoal-900">{t('compareMandis') || "Candidate Mandis Ranked by Net Profit"}</h3>
+                        <p className="text-[11px] text-charcoal-400 mt-0.5">
                           Evaluated {arbitrageResult.candidate_mandis_count} APMC markets within {calcForm.max_radius_km} km
                         </p>
                       </div>
-                      <span className="text-[10px] px-2.5 py-1 bg-slate-100 rounded-full font-bold text-slate-600">
+                      <span className="text-[10px] px-2.5 py-1 bg-ivory-100 rounded-full font-bold text-charcoal-600">
                         DataSource: {arbitrageResult.data_source}
                       </span>
                     </div>
 
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-xs">
-                        <thead className="bg-slate-50 text-slate-500 font-extrabold border-b border-slate-100">
+                        <thead className="bg-ivory-50 text-charcoal-500 font-bold border-b border-sand-light">
                           <tr>
                             <th className="px-4 py-3">Rank &amp; Mandi</th>
                             <th className="px-4 py-3">{t('distanceKm') || "Distance"}</th>
@@ -620,7 +620,7 @@ export default function MandiPage() {
                             <th className="px-4 py-3 text-right">{t('netEarnings') || "Net Profit"}</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
+                        <tbody className="divide-y divide-slate-100 font-medium text-charcoal-700">
                           {arbitrageResult.candidate_mandis.map((mandi, idx) => (
                             <ArbitrageCandidateRow
                               key={mandi.mandi_name}
@@ -645,17 +645,17 @@ export default function MandiPage() {
         {activeTab === 'rates' && (
           <div className="space-y-6">
             {/* Filters Bar */}
-            <div className="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+            <div className="bg-white rounded-panel border border-sand p-5 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3 flex-wrap flex-1">
                 {/* Commodity chips */}
                 {['Onion', 'Wheat', 'Tomato', 'Soybean', 'Potato', 'Cotton'].map((c) => (
                   <button
                     key={c}
                     onClick={() => setRatesCommodity(c)}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold border transition-all ${
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-all ${
                       ratesCommodity === c
-                        ? 'bg-emerald-600 text-white border-emerald-600 shadow-md shadow-emerald-600/20'
-                        : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-emerald-300'
+                        ? 'bg-forest-800 text-white border-forest-700 shadow-sm'
+                        : 'bg-ivory-50 text-charcoal-600 border-sand hover:border-forest-200'
                     }`}
                   >
                     {c}
@@ -665,19 +665,19 @@ export default function MandiPage() {
 
               <div className="flex items-center gap-2">
                 <div className="relative">
-                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+                  <Search className="w-3.5 h-3.5 text-charcoal-400 absolute left-3 top-2.5" />
                   <input
                     type="text"
                     placeholder={t('liveMandiSearch') || "Search market / district..."}
                     value={ratesSearchQ}
                     onChange={(e) => setRatesSearchQ(e.target.value)}
-                    className="pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="pl-8 pr-3 py-1.5 bg-ivory-50 border border-sand rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-forest-600"
                   />
                 </div>
 
                 <button
                   onClick={fetchLiveRates}
-                  className="p-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl text-slate-600 transition-colors"
+                  className="p-2 bg-ivory-50 hover:bg-ivory-100 border border-sand rounded-xl text-charcoal-600 transition-colors"
                   title="Refresh rates"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
@@ -689,14 +689,14 @@ export default function MandiPage() {
             {loadingPrices ? (
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {[1, 2, 3, 4, 5, 6].map((n) => (
-                  <div key={n} className="h-44 bg-white rounded-3xl border border-slate-200 animate-pulse" />
+                  <div key={n} className="h-44 bg-white rounded-panel border border-sand animate-pulse" />
                 ))}
               </div>
             ) : filteredPrices.length === 0 ? (
-              <div className="text-center py-20 bg-white rounded-3xl border border-dashed border-slate-200">
+              <div className="text-center py-20 bg-white rounded-panel border border-dashed border-sand">
                 <BarChart3 className="w-12 h-12 text-slate-200 mx-auto mb-3" />
-                <h3 className="text-sm font-extrabold text-slate-700">No market rate records found</h3>
-                <p className="text-xs text-slate-400 mt-1">Try selecting another commodity or clearing search filters.</p>
+                <h3 className="text-sm font-bold text-charcoal-700">No market rate records found</h3>
+                <p className="text-xs text-charcoal-400 mt-1">Try selecting another commodity or clearing search filters.</p>
               </div>
             ) : (
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">

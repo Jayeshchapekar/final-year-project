@@ -15,8 +15,8 @@ export default function RoleGuard({ requiredRole, redirectTo = '/' }) {
   // Still fetching user — don't redirect yet
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
-        <div className="w-8 h-8 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin" />
+      <div className="min-h-screen flex items-center justify-center bg-ivory-50">
+        <div className="w-8 h-8 border-4 border-forest-700 border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }

@@ -34,12 +34,12 @@ const ROLES = [
 
 const colorMap = {
   emerald: {
-    ring: 'ring-emerald-500',
-    bg: 'bg-emerald-50',
-    icon: 'bg-emerald-500',
-    text: 'text-emerald-700',
-    border: 'border-emerald-500',
-    badge: 'bg-emerald-600',
+    ring: 'ring-forest-600',
+    bg: 'bg-forest-50',
+    icon: 'bg-forest-500',
+    text: 'text-forest-800',
+    border: 'border-forest-600',
+    badge: 'bg-forest-800',
   },
   amber: {
     ring: 'ring-amber-500',
@@ -123,16 +123,16 @@ export default function RegisterPage({ defaultRole }) {
   const colors = role ? colorMap[role.color] : null;
 
   return (
-    <div className="min-h-[85vh] bg-gradient-to-br from-slate-50 via-emerald-50/30 to-slate-100 flex items-center justify-center px-4 py-10">
+    <div className="min-h-[85vh] bg-ivory-50 flex items-center justify-center px-4 py-10">
       <div className="w-full max-w-2xl">
 
         {/* Header */}
         <div className="text-center mb-8">
-          <div className="w-14 h-14 bg-gradient-to-tr from-emerald-600 to-teal-500 rounded-2xl flex items-center justify-center text-white mx-auto mb-4 shadow-lg shadow-emerald-500/25">
+          <div className="w-14 h-14 bg-forest-800 rounded-card flex items-center justify-center text-white mx-auto mb-4 shadow-sm">
             <Tractor className="w-8 h-8" />
           </div>
-          <h1 className="text-3xl font-extrabold text-slate-900">Join AgriConnect</h1>
-          <p className="text-slate-500 text-sm mt-1">India's smartest agri equipment & marketplace platform</p>
+          <h1 className="text-3xl font-bold text-charcoal-900">Join AgriConnect</h1>
+          <p className="text-charcoal-500 text-sm mt-1">India's smartest agri equipment & marketplace platform</p>
         </div>
 
         {/* Step Indicator */}
@@ -141,26 +141,26 @@ export default function RegisterPage({ defaultRole }) {
             <React.Fragment key={idx}>
               <div className="flex items-center gap-2">
                 <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-all ${
-                  step > idx + 1 ? 'bg-emerald-600 text-white' :
-                  step === idx + 1 ? 'bg-emerald-600 text-white ring-4 ring-emerald-100' :
-                  'bg-slate-200 text-slate-400'
+                  step > idx + 1 ? 'bg-forest-800 text-white' :
+                  step === idx + 1 ? 'bg-forest-800 text-white ring-4 ring-emerald-100' :
+                  'bg-ivory-200 text-charcoal-400'
                 }`}>
                   {step > idx + 1 ? <CheckCircle2 className="w-4 h-4" /> : idx + 1}
                 </div>
-                <span className={`text-xs font-semibold hidden sm:block ${step === idx + 1 ? 'text-emerald-700' : 'text-slate-400'}`}>
+                <span className={`text-xs font-semibold hidden sm:block ${step === idx + 1 ? 'text-forest-800' : 'text-charcoal-400'}`}>
                   {label}
                 </span>
               </div>
-              {idx < 1 && <div className={`h-px w-12 ${step > 1 ? 'bg-emerald-500' : 'bg-slate-200'}`} />}
+              {idx < 1 && <div className={`h-px w-12 ${step > 1 ? 'bg-forest-500' : 'bg-ivory-200'}`} />}
             </React.Fragment>
           ))}
         </div>
 
         {/* ── STEP 1: Role Selection ── */}
         {step === 1 && (
-          <div className="bg-white rounded-3xl border border-slate-100 shadow-xl p-8">
-            <h2 className="text-lg font-bold text-slate-900 mb-1">What best describes you?</h2>
-            <p className="text-xs text-slate-500 mb-6">Choose your role — you can always update it later from settings.</p>
+          <div className="bg-white rounded-panel border border-sand-light shadow-xl p-8">
+            <h2 className="text-lg font-bold text-charcoal-900 mb-1">What best describes you?</h2>
+            <p className="text-xs text-charcoal-500 mb-6">Choose your role — you can always update it later from settings.</p>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {ROLES.map((r) => {
@@ -170,15 +170,15 @@ export default function RegisterPage({ defaultRole }) {
                   <button
                     key={r.code}
                     onClick={() => handleRoleSelect(r)}
-                    className={`group relative flex flex-col items-center text-center p-6 rounded-2xl border-2 transition-all duration-200 hover:scale-[1.02] hover:shadow-lg cursor-pointer
-                      border-slate-200 hover:${c.border} hover:${c.bg}`}
+                    className={`group relative flex flex-col items-center text-center p-6 rounded-card border-2 transition-all duration-200 hover:shadow-lg cursor-pointer
+                      border-sand hover:${c.border} hover:${c.bg}`}
                   >
-                    <div className={`w-14 h-14 rounded-2xl ${c.icon} text-white flex items-center justify-center mb-4 shadow-md group-hover:scale-110 transition-transform`}>
+                    <div className={`w-14 h-14 rounded-card ${c.icon} text-white flex items-center justify-center mb-4 shadow-md group-hover:scale-110 transition-transform`}>
                       <Icon className="w-7 h-7" />
                     </div>
-                    <h3 className="font-bold text-slate-900 text-sm mb-1">{r.label}</h3>
+                    <h3 className="font-bold text-charcoal-900 text-sm mb-1">{r.label}</h3>
                     <p className={`text-xs ${c.text} leading-relaxed`}>{r.desc}</p>
-                    <ChevronRight className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 group-hover:text-slate-600" />
+                    <ChevronRight className="w-4 h-4 text-charcoal-400 absolute right-3 top-1/2 -translate-y-1/2 group-hover:text-charcoal-600" />
                   </button>
                 );
               })}
@@ -186,25 +186,25 @@ export default function RegisterPage({ defaultRole }) {
 
             <div className="relative my-6">
               <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-slate-200" />
+                <div className="w-full border-t border-sand" />
               </div>
               <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-white px-3 text-slate-400 font-bold tracking-wider">Or quick sign up</span>
+                <span className="bg-white px-3 text-charcoal-400 font-bold tracking-wider">Or quick sign up</span>
               </div>
             </div>
 
             <GoogleLoginButton text="signup_with" roleCode="FARMER" />
 
-            <p className="text-center text-xs text-slate-400 mt-6">
+            <p className="text-center text-xs text-charcoal-400 mt-6">
               Already have an account?{' '}
-              <Link to="/login" className="text-emerald-600 font-semibold hover:underline">Log In</Link>
+              <Link to="/login" className="text-forest-700 font-semibold hover:underline">Log In</Link>
             </p>
           </div>
         )}
 
         {/* ── STEP 2: Details Form ── */}
         {step === 2 && role && (
-          <div className="bg-white rounded-3xl border border-slate-100 shadow-xl overflow-hidden">
+          <div className="bg-white rounded-panel border border-sand-light shadow-xl overflow-hidden">
             {/* Role Badge Banner */}
             <div className={`${colors.badge} text-white px-6 py-4 flex items-center justify-between`}>
               <div className="flex items-center gap-3">
@@ -223,26 +223,26 @@ export default function RegisterPage({ defaultRole }) {
               {/* Name Row */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">First Name</label>
+                  <label className="block text-xs font-bold text-charcoal-600 uppercase tracking-wider mb-1.5">First Name</label>
                   <div className="relative">
-                    <User className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                    <User className="w-4 h-4 text-charcoal-400 absolute left-3 top-3" />
                     <input
                       name="first_name" required
                       placeholder="e.g. Rajesh"
                       value={form.first_name} onChange={handleChange}
-                      className="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 transition"
+                      className="w-full pl-9 pr-4 py-2.5 bg-ivory-50 border border-sand rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-forest-600 transition"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Last Name</label>
+                  <label className="block text-xs font-bold text-charcoal-600 uppercase tracking-wider mb-1.5">Last Name</label>
                   <div className="relative">
-                    <User className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                    <User className="w-4 h-4 text-charcoal-400 absolute left-3 top-3" />
                     <input
                       name="last_name" required
                       placeholder="e.g. Kumar"
                       value={form.last_name} onChange={handleChange}
-                      className="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 transition"
+                      className="w-full pl-9 pr-4 py-2.5 bg-ivory-50 border border-sand rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-forest-600 transition"
                     />
                   </div>
                 </div>
@@ -250,32 +250,32 @@ export default function RegisterPage({ defaultRole }) {
 
               {/* Phone */}
               <div>
-                <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Phone Number</label>
+                <label className="block text-xs font-bold text-charcoal-600 uppercase tracking-wider mb-1.5">Phone Number</label>
                 <div className="flex">
-                  <span className="flex items-center px-3 bg-slate-100 border border-r-0 border-slate-200 rounded-l-xl text-sm text-slate-600 font-semibold">+91</span>
+                  <span className="flex items-center px-3 bg-ivory-100 border border-r-0 border-sand rounded-l-xl text-sm text-charcoal-600 font-semibold">+91</span>
                   <div className="relative flex-1">
-                    <Phone className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                    <Phone className="w-4 h-4 text-charcoal-400 absolute left-3 top-3" />
                     <input
                       name="phone" required type="tel" maxLength={10}
                       placeholder="10-digit mobile number"
                       value={form.phone} onChange={handleChange}
-                      className="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-r-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 transition"
+                      className="w-full pl-9 pr-4 py-2.5 bg-ivory-50 border border-sand rounded-r-xl text-sm focus:outline-none focus:ring-2 focus:ring-forest-600 transition"
                     />
                   </div>
                 </div>
-                <p className="text-[11px] text-slate-400 mt-1">📲 An OTP will be sent to this number for verification</p>
+                <p className="text-[11px] text-charcoal-400 mt-1">📲 An OTP will be sent to this number for verification</p>
               </div>
 
               {/* Email */}
               <div>
-                <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Email Address</label>
+                <label className="block text-xs font-bold text-charcoal-600 uppercase tracking-wider mb-1.5">Email Address</label>
                 <div className="relative">
-                  <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                  <Mail className="w-4 h-4 text-charcoal-400 absolute left-3 top-3" />
                   <input
                     name="email" type="email" required
                     placeholder="you@example.com"
                     value={form.email} onChange={handleChange}
-                    className="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 transition"
+                    className="w-full pl-9 pr-4 py-2.5 bg-ivory-50 border border-sand rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-forest-600 transition"
                   />
                 </div>
               </div>
@@ -283,26 +283,26 @@ export default function RegisterPage({ defaultRole }) {
               {/* Password + Gender row */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Password</label>
+                  <label className="block text-xs font-bold text-charcoal-600 uppercase tracking-wider mb-1.5">Password</label>
                   <div className="relative">
-                    <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                    <Lock className="w-4 h-4 text-charcoal-400 absolute left-3 top-3" />
                     <input
                       name="password" type={showPassword ? 'text' : 'password'} required minLength={6}
                       placeholder="Min 6 characters"
                       value={form.password} onChange={handleChange}
-                      className="w-full pl-9 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 transition"
+                      className="w-full pl-9 pr-10 py-2.5 bg-ivory-50 border border-sand rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-forest-600 transition"
                     />
                     <button type="button" onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600">
+                      className="absolute right-3 top-2.5 text-charcoal-400 hover:text-charcoal-600">
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Gender</label>
+                  <label className="block text-xs font-bold text-charcoal-600 uppercase tracking-wider mb-1.5">Gender</label>
                   <select
                     name="gender" value={form.gender} onChange={handleChange}
-                    className="w-full py-2.5 px-4 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 transition"
+                    className="w-full py-2.5 px-4 bg-ivory-50 border border-sand rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-forest-600 transition"
                   >
                     <option value="MALE">Male</option>
                     <option value="FEMALE">Female</option>
@@ -332,24 +332,24 @@ export default function RegisterPage({ defaultRole }) {
                   id="agree-terms"
                   checked={agreeToTerms}
                   onChange={(e) => setAgreeToTerms(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 rounded text-emerald-600 border-slate-300 focus:ring-emerald-500 cursor-pointer"
+                  className="mt-0.5 w-4 h-4 rounded text-forest-700 border-sand focus:ring-forest-600 cursor-pointer"
                 />
-                <label htmlFor="agree-terms" className="text-xs text-slate-600 cursor-pointer leading-relaxed">
+                <label htmlFor="agree-terms" className="text-xs text-charcoal-600 cursor-pointer leading-relaxed">
                   I agree to AgriConnect's{' '}
-                  <Link to="/terms-and-conditions" target="_blank" rel="noopener noreferrer" className="text-emerald-700 font-bold hover:underline">
+                  <Link to="/terms-and-conditions" target="_blank" rel="noopener noreferrer" className="text-forest-800 font-bold hover:underline">
                     Terms & Conditions
                   </Link>{' '}
                   and{' '}
-                  <Link to="/privacy-policy" target="_blank" rel="noopener noreferrer" className="text-emerald-700 font-bold hover:underline">
+                  <Link to="/privacy-policy" target="_blank" rel="noopener noreferrer" className="text-forest-800 font-bold hover:underline">
                     Privacy Policy
                   </Link>.
                 </label>
               </div>
 
               {/* Trust Note */}
-              <div className="flex items-start gap-2.5 bg-emerald-50 border border-emerald-100 rounded-xl px-4 py-3">
-                <ShieldCheck className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
-                <p className="text-xs text-emerald-700 leading-relaxed">
+              <div className="flex items-start gap-2.5 bg-forest-50 border border-forest-100 rounded-xl px-4 py-3">
+                <ShieldCheck className="w-4 h-4 text-forest-700 mt-0.5 shrink-0" />
+                <p className="text-xs text-forest-800 leading-relaxed">
                   Your data is protected with 256-bit encryption. We never share personal information with third parties.
                 </p>
               </div>
@@ -357,7 +357,7 @@ export default function RegisterPage({ defaultRole }) {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-lg shadow-emerald-600/20 transition-all hover:scale-[1.01] flex items-center justify-center gap-2 disabled:opacity-60"
+                className="w-full py-3.5 bg-forest-800 hover:bg-forest-700 text-white font-bold text-sm rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 disabled:opacity-60"
               >
                 {isLoading ? (
                   <><div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> Creating Account...</>
@@ -368,18 +368,18 @@ export default function RegisterPage({ defaultRole }) {
 
               <div className="relative my-4">
                 <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-slate-200" />
+                  <div className="w-full border-t border-sand" />
                 </div>
                 <div className="relative flex justify-center text-xs uppercase">
-                  <span className="bg-white px-3 text-slate-400 font-bold tracking-wider">Or sign up with</span>
+                  <span className="bg-white px-3 text-charcoal-400 font-bold tracking-wider">Or sign up with</span>
                 </div>
               </div>
 
               <GoogleLoginButton text="signup_with" roleCode={selectedRole?.code || 'FARMER'} />
 
-              <p className="text-center text-xs text-slate-400">
+              <p className="text-center text-xs text-charcoal-400">
                 Already registered?{' '}
-                <Link to="/login" className="text-emerald-600 font-semibold hover:underline">Log In</Link>
+                <Link to="/login" className="text-forest-700 font-semibold hover:underline">Log In</Link>
               </p>
             </form>
           </div>

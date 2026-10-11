@@ -245,46 +245,46 @@ export default function CropDoctorPage() {
       case 'MEDIUM':
         return <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-yellow-100 text-yellow-800 border border-yellow-200"><Zap className="w-3.5 h-3.5 text-yellow-600" /> Moderate Risk</span>;
       default:
-        return <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> Low Severity</span>;
+        return <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-forest-100 text-forest-800 border border-forest-200"><CheckCircle2 className="w-3.5 h-3.5 text-forest-700" /> Low Severity</span>;
     }
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 py-8 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-ivory-50 py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto space-y-8">
 
         {/* ── Top Hero Banner ──────────────────────────────────────────────── */}
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-900 via-teal-900 to-slate-900 text-white p-6 sm:p-10 shadow-xl shadow-emerald-950/20 border border-emerald-800/50">
-          <div className="absolute -top-24 -right-24 w-96 h-96 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none" />
+        <div className="relative overflow-hidden rounded-panel bg-gradient-to-br from-emerald-900 via-teal-900 to-slate-900 text-white p-6 sm:p-10 shadow-xl shadow-emerald-950/20 border border-emerald-800/50">
+          <div className="absolute -top-24 -right-24 w-96 h-96 bg-forest-500/20 rounded-full blur-3xl pointer-events-none" />
           <div className="absolute -bottom-20 -left-20 w-80 h-80 bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
 
           <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div className="space-y-3 max-w-2xl">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-semibold uppercase tracking-wider backdrop-blur-md">
-                <Sparkles className="w-3.5 h-3.5 text-emerald-400 animate-spin" />
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-forest-500/20 border border-forest-500/30 text-forest-400 text-xs font-semibold uppercase tracking-wider backdrop-blur-md">
+                <Sparkles className="w-3.5 h-3.5 text-forest-400 animate-spin" />
                 AI Plant Pathology Lab &amp; Diagnostic Engine
               </div>
-              <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+              <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">
                 🌿 {t('cropDoctorTitle') || "AI Crop Doctor"}
               </h1>
-              <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
+              <p className="text-charcoal-400 text-sm sm:text-base leading-relaxed">
                 {t('cropDoctorSubtitle') || "Scan leaf photos, identify 30+ crop diseases in seconds, and receive instant certified organic bio-remedies & precision chemical spray dosages with 1-click medicine ordering."}
               </p>
             </div>
 
             {/* Quick Metrics */}
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 w-full md:w-auto">
-              <div className="bg-white/10 backdrop-blur-md border border-white/10 p-3.5 rounded-2xl text-center">
-                <span className="block text-2xl font-black text-emerald-400">95%+</span>
-                <span className="text-[11px] text-slate-300 font-medium">Diagnostic Accuracy</span>
+              <div className="bg-white/10 backdrop-blur-md border border-white/10 p-3.5 rounded-card text-center">
+                <span className="block text-2xl font-black text-forest-400">95%+</span>
+                <span className="text-[11px] text-charcoal-400 font-medium">Diagnostic Accuracy</span>
               </div>
-              <div className="bg-white/10 backdrop-blur-md border border-white/10 p-3.5 rounded-2xl text-center">
+              <div className="bg-white/10 backdrop-blur-md border border-white/10 p-3.5 rounded-card text-center">
                 <span className="block text-2xl font-black text-teal-300">30+</span>
-                <span className="text-[11px] text-slate-300 font-medium">Indian Crop Diseases</span>
+                <span className="text-[11px] text-charcoal-400 font-medium">Indian Crop Diseases</span>
               </div>
-              <div className="col-span-2 sm:col-span-1 bg-white/10 backdrop-blur-md border border-white/10 p-3.5 rounded-2xl text-center">
+              <div className="col-span-2 sm:col-span-1 bg-white/10 backdrop-blur-md border border-white/10 p-3.5 rounded-card text-center">
                 <span className="block text-2xl font-black text-amber-300">Instant</span>
-                <span className="text-[11px] text-slate-300 font-medium">Organic + Chemical Rx</span>
+                <span className="text-[11px] text-charcoal-400 font-medium">Organic + Chemical Rx</span>
               </div>
             </div>
           </div>
@@ -295,8 +295,8 @@ export default function CropDoctorPage() {
               onClick={() => setActiveTab('scanner')}
               className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
                 activeTab === 'scanner'
-                  ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/30'
-                  : 'bg-white/10 text-slate-300 hover:bg-white/20'
+                  ? 'bg-forest-500 text-white shadow-lg shadow-emerald-500/30'
+                  : 'bg-white/10 text-charcoal-400 hover:bg-white/20'
               }`}
             >
               <Camera className="w-4 h-4" />
@@ -306,8 +306,8 @@ export default function CropDoctorPage() {
               onClick={() => setActiveTab('encyclopedia')}
               className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
                 activeTab === 'encyclopedia'
-                  ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/30'
-                  : 'bg-white/10 text-slate-300 hover:bg-white/20'
+                  ? 'bg-forest-500 text-white shadow-lg shadow-emerald-500/30'
+                  : 'bg-white/10 text-charcoal-400 hover:bg-white/20'
               }`}
             >
               <BookOpen className="w-4 h-4" />
@@ -318,8 +318,8 @@ export default function CropDoctorPage() {
                 onClick={() => setActiveTab('history')}
                 className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
                   activeTab === 'history'
-                    ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/30'
-                    : 'bg-white/10 text-slate-300 hover:bg-white/20'
+                    ? 'bg-forest-500 text-white shadow-lg shadow-emerald-500/30'
+                    : 'bg-white/10 text-charcoal-400 hover:bg-white/20'
                 }`}
               >
                 <History className="w-4 h-4" />
@@ -337,8 +337,8 @@ export default function CropDoctorPage() {
             <div className="lg:col-span-5 space-y-6">
 
               {/* Crop Selector Chips */}
-              <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+              <div className="bg-white rounded-card p-5 border border-sand shadow-sm space-y-3">
+                <label className="block text-xs font-bold text-charcoal-700 uppercase tracking-wider">
                   {t('selectCropLabel') || "1. Select Crop Type"}
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -348,14 +348,14 @@ export default function CropDoctorPage() {
                       onClick={() => setSelectedCrop(crop.code)}
                       className={`flex items-center gap-2 p-2.5 rounded-xl border text-xs font-semibold transition-all ${
                         selectedCrop === crop.code
-                          ? 'border-emerald-500 bg-emerald-50 text-emerald-800 shadow-sm ring-1 ring-emerald-500'
-                          : 'border-slate-200 bg-slate-50/50 text-slate-700 hover:bg-slate-100'
+                          ? 'border-forest-600 bg-forest-50 text-forest-800 shadow-sm ring-1 ring-forest-600'
+                          : 'border-sand bg-ivory-50/50 text-charcoal-700 hover:bg-ivory-100'
                       }`}
                     >
                       <span className="text-base">{crop.icon}</span>
                       <div className="text-left leading-tight">
                         <div>{crop.name}</div>
-                        <div className="text-[10px] text-slate-500 font-normal">{crop.hindi}</div>
+                        <div className="text-[10px] text-charcoal-500 font-normal">{crop.hindi}</div>
                       </div>
                     </button>
                   ))}
@@ -363,16 +363,16 @@ export default function CropDoctorPage() {
               </div>
 
               {/* Leaf Image Upload / Camera Dropzone */}
-              <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+              <div className="bg-white rounded-card p-5 border border-sand shadow-sm space-y-4">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                  <label className="text-xs font-bold text-charcoal-700 uppercase tracking-wider">
                     {t('uploadPhoto') || "2. Leaf Photo or Scanner"}
                   </label>
-                  <span className="text-[11px] text-slate-500">Clear closeup of infected area</span>
+                  <span className="text-[11px] text-charcoal-500">Clear closeup of infected area</span>
                 </div>
 
                 {/* Main Preview / Viewfinder */}
-                <div className="relative aspect-video sm:aspect-square rounded-2xl overflow-hidden bg-slate-900 border-2 border-dashed border-slate-300 flex items-center justify-center group">
+                <div className="relative aspect-video sm:aspect-square rounded-card overflow-hidden bg-slate-900 border-2 border-dashed border-sand flex items-center justify-center group">
                   {imagePreview ? (
                     <>
                       <img
@@ -387,16 +387,16 @@ export default function CropDoctorPage() {
                       {/* Scanning HUD Overlay animation */}
                       {isScanning && (
                         <div className="absolute inset-0 bg-emerald-950/40 flex flex-col items-center justify-center text-white space-y-3">
-                          <div className="w-16 h-16 rounded-full border-4 border-emerald-400 border-t-transparent animate-spin" />
-                          <div className="text-xs font-bold uppercase tracking-widest text-emerald-300 animate-pulse">
+                          <div className="w-16 h-16 rounded-full border-4 border-forest-500 border-t-transparent animate-spin" />
+                          <div className="text-xs font-bold uppercase tracking-widest text-forest-400 animate-pulse">
                             Pathology Engine Analyzing...
                           </div>
                         </div>
                       )}
                     </>
                   ) : (
-                    <div className="text-center p-6 space-y-2 text-slate-400">
-                      <Leaf className="w-12 h-12 mx-auto text-slate-300" />
+                    <div className="text-center p-6 space-y-2 text-charcoal-400">
+                      <Leaf className="w-12 h-12 mx-auto text-charcoal-400" />
                       <p className="text-xs font-medium">Upload or snap a photo of the affected plant</p>
                     </div>
                   )}
@@ -406,14 +406,14 @@ export default function CropDoctorPage() {
                 <div className="grid grid-cols-2 gap-3">
                   <button
                     onClick={() => fileInputRef.current?.click()}
-                    className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-bold transition-colors"
+                    className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-ivory-100 text-charcoal-700 hover:bg-ivory-200 text-xs font-bold transition-colors"
                   >
-                    <Upload className="w-4 h-4 text-slate-600" />
+                    <Upload className="w-4 h-4 text-charcoal-600" />
                     {t('chooseFile') || "Upload Gallery"}
                   </button>
                   <button
                     onClick={startCamera}
-                    className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 text-xs font-bold shadow-md shadow-emerald-600/20 transition-all"
+                    className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-forest-800 text-white hover:bg-forest-800 text-xs font-bold shadow-sm transition-all"
                   >
                     <Camera className="w-4 h-4" />
                     {t('cameraCapture') || "Live Camera"}
@@ -429,8 +429,8 @@ export default function CropDoctorPage() {
               </div>
 
               {/* Symptoms Input */}
-              <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-2.5">
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+              <div className="bg-white rounded-card p-5 border border-sand shadow-sm space-y-2.5">
+                <label className="block text-xs font-bold text-charcoal-700 uppercase tracking-wider">
                   {t('describeSymptomsLabel') || "3. Observed Symptoms (Optional)"}
                 </label>
                 <textarea
@@ -438,13 +438,13 @@ export default function CropDoctorPage() {
                   value={symptomsText}
                   onChange={(e) => setSymptomsText(e.target.value)}
                   placeholder={t('symptomsPlaceholder') || "e.g., Black circular spots with yellow halo, powdery white dust, wilting..."}
-                  className="w-full text-xs p-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all"
+                  className="w-full text-xs p-3 bg-ivory-50 border border-sand rounded-xl focus:outline-none focus:ring-2 focus:ring-forest-600 focus:bg-white transition-all"
                 />
 
                 <button
                   onClick={() => runDiagnosis(selectedCrop, symptomsText, imagePreview, uploadedFile)}
                   disabled={isScanning}
-                  className="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 transition-all disabled:opacity-50"
+                  className="w-full py-3 rounded-xl bg-gradient-to-r from-forest-800 to-forest-800 hover:from-forest-900 hover:to-teal-700 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition-all disabled:opacity-50"
                 >
                   {isScanning ? (
                     <>
@@ -461,8 +461,8 @@ export default function CropDoctorPage() {
               </div>
 
               {/* Demo Leaves Preset Picker */}
-              <div className="bg-slate-100/80 rounded-2xl p-4 border border-slate-200/80 space-y-2.5">
-                <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider block">
+              <div className="bg-ivory-100/80 rounded-card p-4 border border-sand/80 space-y-2.5">
+                <span className="text-[11px] font-bold text-charcoal-600 uppercase tracking-wider block">
                   {t('samplePresets') || "Quick Demo: Try Sample Diseased Leaves"}
                 </span>
                 <div className="grid grid-cols-2 gap-2">
@@ -470,7 +470,7 @@ export default function CropDoctorPage() {
                     <button
                       key={preset.id}
                       onClick={() => handlePresetSelect(preset)}
-                      className="flex items-center gap-2.5 p-2 rounded-xl bg-white border border-slate-200 text-left hover:border-emerald-400 hover:shadow-sm transition-all"
+                      className="flex items-center gap-2.5 p-2 rounded-xl bg-white border border-sand text-left hover:border-forest-500 hover:shadow-sm transition-all"
                     >
                       <img
                         src={preset.image_url}
@@ -480,8 +480,8 @@ export default function CropDoctorPage() {
                         className="w-10 h-10 rounded-lg object-cover shrink-0"
                       />
                       <div className="truncate">
-                        <div className="text-xs font-bold text-slate-800 truncate">{preset.title}</div>
-                        <div className="text-[10px] text-emerald-600 font-medium capitalize">{preset.crop}</div>
+                        <div className="text-xs font-bold text-charcoal-800 truncate">{preset.title}</div>
+                        <div className="text-[10px] text-forest-700 font-medium capitalize">{preset.crop}</div>
                       </div>
                     </button>
                   ))}
@@ -493,26 +493,26 @@ export default function CropDoctorPage() {
             {/* Right Column: Diagnostic Result Card & Prescription */}
             <div className="lg:col-span-7 space-y-6">
               {diagnosis ? (
-                <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-xl shadow-slate-200/50 space-y-6 animate-fadeIn">
+                <div className="bg-white rounded-panel p-6 sm:p-8 border border-sand shadow-xl shadow-slate-200/50 space-y-6 animate-fadeIn">
 
                   {/* Header & Badges */}
-                  <div className="flex flex-wrap items-start justify-between gap-4 pb-6 border-b border-slate-100">
+                  <div className="flex flex-wrap items-start justify-between gap-4 pb-6 border-b border-sand-light">
                     <div className="space-y-1.5">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 uppercase tracking-wide">
+                        <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-forest-100 text-forest-800 uppercase tracking-wide">
                           {diagnosis.crop_name} Disease
                         </span>
                         {diagnosis.pathogen_type && (
-                          <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">
+                          <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-ivory-100 text-charcoal-600">
                             {diagnosis.pathogen_type}
                           </span>
                         )}
                       </div>
-                      <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+                      <h2 className="text-2xl sm:text-3xl font-bold text-charcoal-900">
                         {diagnosis.disease_name}
                       </h2>
                       {diagnosis.scientific_name && (
-                        <p className="text-xs italic text-slate-500 font-mono">
+                        <p className="text-xs italic text-charcoal-500 font-mono">
                           Pathogen: {diagnosis.scientific_name}
                         </p>
                       )}
@@ -520,36 +520,36 @@ export default function CropDoctorPage() {
 
                     <div className="flex flex-col items-end gap-2">
                       {getSeverityBadge(diagnosis.severity)}
-                      <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
-                        <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+                      <div className="flex items-center gap-1.5 text-xs font-bold text-forest-800 bg-forest-50 px-2.5 py-1 rounded-lg border border-forest-200">
+                        <Sparkles className="w-3.5 h-3.5 text-forest-700" />
                         {diagnosis.confidence}% Confidence
                       </div>
                     </div>
                   </div>
 
                   {/* Symptoms Summary */}
-                  <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-1.5">
-                    <div className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                      <AlertCircle className="w-4 h-4 text-amber-500" />
+                  <div className="bg-ivory-50 rounded-card p-4 border border-sand space-y-1.5">
+                    <div className="text-xs font-bold text-charcoal-700 uppercase tracking-wider flex items-center gap-1.5">
+                      <AlertCircle className="w-4 h-4 text-harvest" />
                       {t('symptomsObserved') || "Key Disease Symptoms Identified"}
                     </div>
-                    <p className="text-xs text-slate-600 leading-relaxed">
+                    <p className="text-xs text-charcoal-600 leading-relaxed">
                       {diagnosis.symptoms}
                     </p>
                   </div>
 
                   {/* Remedy Tabs (Organic vs Chemical vs Preventive) */}
                   <div className="space-y-4">
-                    <div className="flex border-b border-slate-200">
+                    <div className="flex border-b border-sand">
                       <button
                         onClick={() => setRemedyTab('organic')}
                         className={`pb-3 px-4 text-xs font-bold flex items-center gap-2 border-b-2 transition-all ${
                           remedyTab === 'organic'
-                            ? 'border-emerald-600 text-emerald-800'
-                            : 'border-transparent text-slate-500 hover:text-slate-700'
+                            ? 'border-forest-700 text-forest-800'
+                            : 'border-transparent text-charcoal-500 hover:text-charcoal-700'
                         }`}
                       >
-                        <Leaf className="w-4 h-4 text-emerald-600" />
+                        <Leaf className="w-4 h-4 text-forest-700" />
                         {t('tabOrganic') || "Organic & Bio Cures"}
                       </button>
                       <button
@@ -557,7 +557,7 @@ export default function CropDoctorPage() {
                         className={`pb-3 px-4 text-xs font-bold flex items-center gap-2 border-b-2 transition-all ${
                           remedyTab === 'chemical'
                             ? 'border-teal-600 text-teal-800'
-                            : 'border-transparent text-slate-500 hover:text-slate-700'
+                            : 'border-transparent text-charcoal-500 hover:text-charcoal-700'
                         }`}
                       >
                         <Zap className="w-4 h-4 text-teal-600" />
@@ -567,21 +567,21 @@ export default function CropDoctorPage() {
                         onClick={() => setRemedyTab('preventive')}
                         className={`pb-3 px-4 text-xs font-bold flex items-center gap-2 border-b-2 transition-all ${
                           remedyTab === 'preventive'
-                            ? 'border-slate-800 text-slate-900'
-                            : 'border-transparent text-slate-500 hover:text-slate-700'
+                            ? 'border-slate-800 text-charcoal-900'
+                            : 'border-transparent text-charcoal-500 hover:text-charcoal-700'
                         }`}
                       >
-                        <ShieldCheck className="w-4 h-4 text-slate-700" />
+                        <ShieldCheck className="w-4 h-4 text-charcoal-700" />
                         {t('tabPreventive') || "Agronomy Prevention"}
                       </button>
                     </div>
 
                     {/* Tab Content */}
-                    <div className="p-4 rounded-2xl bg-emerald-50/40 border border-emerald-100 text-xs text-slate-700 leading-relaxed whitespace-pre-line font-medium min-h-[100px]">
+                    <div className="p-4 rounded-card bg-forest-50/40 border border-forest-100 text-xs text-charcoal-700 leading-relaxed whitespace-pre-line font-medium min-h-[100px]">
                       {remedyTab === 'organic' && (
                         <div>
-                          <div className="font-bold text-emerald-900 mb-2 flex items-center gap-1.5">
-                            <Leaf className="w-4 h-4 text-emerald-600" />
+                          <div className="font-bold text-forest-900 mb-2 flex items-center gap-1.5">
+                            <Leaf className="w-4 h-4 text-forest-700" />
                             Eco-Friendly Biological Treatment Plan:
                           </div>
                           {diagnosis.organic_remedy}
@@ -598,8 +598,8 @@ export default function CropDoctorPage() {
                       )}
                       {remedyTab === 'preventive' && (
                         <div>
-                          <div className="font-bold text-slate-900 mb-2 flex items-center gap-1.5">
-                            <ShieldCheck className="w-4 h-4 text-slate-700" />
+                          <div className="font-bold text-charcoal-900 mb-2 flex items-center gap-1.5">
+                            <ShieldCheck className="w-4 h-4 text-charcoal-700" />
                             Long-Term Cultural &amp; Field Prevention Practices:
                           </div>
                           {diagnosis.preventive_measures || 'Maintain adequate spacing, practice crop rotation, and avoid overhead sprinkler splash.'}
@@ -612,32 +612,32 @@ export default function CropDoctorPage() {
                   {diagnosis.recommended_products?.length > 0 && (
                     <div className="space-y-3 pt-2">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-                          <ShoppingCart className="w-4 h-4 text-emerald-600" />
+                        <span className="text-xs font-bold text-charcoal-800 uppercase tracking-wider flex items-center gap-1.5">
+                          <ShoppingCart className="w-4 h-4 text-forest-700" />
                           {t('addMedicineToCart') || "Recommended Medicines & Treatments"}
                         </span>
-                        <span className="text-[11px] text-emerald-700 font-semibold">100% Genuine Agri-Inputs</span>
+                        <span className="text-[11px] text-forest-800 font-semibold">100% Genuine Agri-Inputs</span>
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         {diagnosis.recommended_products.map((product, idx) => (
                           <div
                             key={idx}
-                            className="flex items-center gap-3 p-3 rounded-2xl bg-white border border-slate-200 hover:border-emerald-400 hover:shadow-md transition-all group"
+                            className="flex items-center gap-3 p-3 rounded-card bg-white border border-sand hover:border-forest-500 hover:shadow-md transition-all group"
                           >
                             <img
                               src={product.image_url || 'https://images.unsplash.com/photo-1585314062340-f1a5a7c9328d?w=300'}
                               alt={product.product_name}
                               loading="lazy"
                               decoding="async"
-                              className="w-14 h-14 rounded-xl object-cover shrink-0 border border-slate-100"
+                              className="w-14 h-14 rounded-xl object-cover shrink-0 border border-sand-light"
                             />
                             <div className="flex-1 min-w-0">
-                              <div className="text-xs font-bold text-slate-900 truncate">
+                              <div className="text-xs font-bold text-charcoal-900 truncate">
                                 {product.product_name}
                               </div>
-                              <div className="text-[10px] text-slate-500">{product.brand} • {product.unit}</div>
-                              <div className="text-xs font-extrabold text-emerald-700 mt-0.5">
+                              <div className="text-[10px] text-charcoal-500">{product.brand} • {product.unit}</div>
+                              <div className="text-xs font-bold text-forest-800 mt-0.5">
                                 ₹{product.price.toLocaleString()}
                               </div>
                             </div>
@@ -649,7 +649,7 @@ export default function CropDoctorPage() {
                                   toast.success(`Added ${product.product_name} to cart!`);
                                 }
                               }}
-                              className="p-2.5 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white border border-emerald-200 transition-all shrink-0 group-hover:scale-105"
+                              className="p-2.5 rounded-xl bg-forest-50 text-forest-800 hover:bg-forest-800 hover:text-white border border-forest-200 transition-all shrink-0 group-hover:scale-105"
                               title="Add treatment to cart"
                             >
                               <ShoppingCart className="w-4 h-4" />
@@ -662,12 +662,12 @@ export default function CropDoctorPage() {
 
                 </div>
               ) : (
-                <div className="bg-white rounded-3xl p-12 border border-slate-200 text-center space-y-4">
-                  <div className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
+                <div className="bg-white rounded-panel p-12 border border-sand text-center space-y-4">
+                  <div className="w-16 h-16 rounded-full bg-forest-50 text-forest-700 flex items-center justify-center mx-auto">
                     <Sparkles className="w-8 h-8" />
                   </div>
-                  <h3 className="text-lg font-bold text-slate-800">Ready to Scan Crop</h3>
-                  <p className="text-xs text-slate-500 max-w-sm mx-auto">
+                  <h3 className="text-lg font-bold text-charcoal-800">Ready to Scan Crop</h3>
+                  <p className="text-xs text-charcoal-500 max-w-sm mx-auto">
                     Upload a leaf photo or pick a sample leaf from the left panel to generate your complete pathology report.
                   </p>
                 </div>
@@ -681,16 +681,16 @@ export default function CropDoctorPage() {
         {activeTab === 'encyclopedia' && (
           <div className="space-y-6">
             {/* Search & Filter Bar */}
-            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="bg-white rounded-card p-4 sm:p-6 border border-sand shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
               {/* Search */}
               <div className="relative w-full sm:w-96">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                <Search className="w-4 h-4 text-charcoal-400 absolute left-3 top-3" />
                 <input
                   type="text"
                   placeholder={t('searchDiseaseCatalog') || "Search diseases (e.g. Blight, Rust, Bollworm)..."}
                   value={catalogSearch}
                   onChange={(e) => setCatalogSearch(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all"
+                  className="w-full pl-9 pr-4 py-2 bg-ivory-50 border border-sand rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-forest-600 focus:bg-white transition-all"
                 />
               </div>
 
@@ -700,8 +700,8 @@ export default function CropDoctorPage() {
                   onClick={() => setCatalogCropFilter('all')}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 ${
                     catalogCropFilter === 'all'
-                      ? 'bg-emerald-600 text-white'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                      ? 'bg-forest-800 text-white'
+                      : 'bg-ivory-100 text-charcoal-600 hover:bg-ivory-200'
                   }`}
                 >
                   {t('allCrops') || "All Crops"}
@@ -712,8 +712,8 @@ export default function CropDoctorPage() {
                     onClick={() => setCatalogCropFilter(crop.code)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all shrink-0 ${
                       catalogCropFilter === crop.code
-                        ? 'bg-emerald-600 text-white'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        ? 'bg-forest-800 text-white'
+                        : 'bg-ivory-100 text-charcoal-600 hover:bg-ivory-200'
                     }`}
                   >
                     <span>{crop.icon}</span>
@@ -725,8 +725,8 @@ export default function CropDoctorPage() {
 
             {/* Encyclopedia Grid */}
             {catalogLoading ? (
-              <div className="py-20 text-center text-slate-400">
-                <RefreshCw className="w-8 h-8 mx-auto animate-spin mb-2 text-emerald-600" />
+              <div className="py-20 text-center text-charcoal-400">
+                <RefreshCw className="w-8 h-8 mx-auto animate-spin mb-2 text-forest-700" />
                 <p className="text-xs">Loading disease catalog...</p>
               </div>
             ) : (
@@ -734,32 +734,32 @@ export default function CropDoctorPage() {
                 {catalog.map((disease) => (
                   <div
                     key={disease.id}
-                    className="bg-white rounded-2xl p-5 border border-slate-200 hover:border-emerald-400 hover:shadow-lg transition-all space-y-3 flex flex-col justify-between"
+                    className="bg-white rounded-card p-5 border border-sand hover:border-forest-500 hover:shadow-lg transition-all space-y-3 flex flex-col justify-between"
                   >
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 uppercase">
+                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-forest-50 text-forest-800 uppercase">
                           {disease.crop_name}
                         </span>
                         {getSeverityBadge(disease.severity)}
                       </div>
-                      <h3 className="text-base font-extrabold text-slate-900 leading-snug">
+                      <h3 className="text-base font-bold text-charcoal-900 leading-snug">
                         {disease.disease_name}
                       </h3>
                       {disease.scientific_name && (
-                        <p className="text-[11px] italic font-mono text-slate-500 truncate">
+                        <p className="text-[11px] italic font-mono text-charcoal-500 truncate">
                           {disease.scientific_name}
                         </p>
                       )}
-                      <p className="text-xs text-slate-600 line-clamp-3 leading-relaxed">
+                      <p className="text-xs text-charcoal-600 line-clamp-3 leading-relaxed">
                         {disease.symptoms}
                       </p>
                     </div>
 
-                    <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
+                    <div className="pt-3 border-t border-sand-light flex items-center justify-between">
                       <button
                         onClick={() => setSelectedDiseaseDetail(disease)}
-                        className="text-xs font-bold text-emerald-600 hover:text-emerald-700 flex items-center gap-1"
+                        className="text-xs font-bold text-forest-700 hover:text-forest-800 flex items-center gap-1"
                       >
                         {t('viewRemedyDetails') || "View Full Treatment"}
                         <ChevronRight className="w-3.5 h-3.5" />
@@ -771,7 +771,7 @@ export default function CropDoctorPage() {
                           setActiveTab('scanner');
                           runDiagnosis(disease.crop, disease.symptoms, SAMPLE_LEAF_PRESETS[0].image_url);
                         }}
-                        className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 text-[11px] font-bold transition-colors"
+                        className="px-2.5 py-1 rounded-lg bg-ivory-100 hover:bg-forest-50 text-charcoal-700 hover:text-forest-800 text-[11px] font-bold transition-colors"
                       >
                         Load in AI Scanner
                       </button>
@@ -785,32 +785,32 @@ export default function CropDoctorPage() {
 
         {/* ── TAB 3: SCAN HISTORY ─────────────────────────────────────────── */}
         {activeTab === 'history' && (
-          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-100">
-              <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                <History className="w-5 h-5 text-emerald-600" />
+          <div className="bg-white rounded-panel p-6 sm:p-8 border border-sand shadow-sm space-y-6">
+            <div className="flex items-center justify-between pb-4 border-b border-sand-light">
+              <h2 className="text-lg font-bold text-charcoal-900 flex items-center gap-2">
+                <History className="w-5 h-5 text-forest-700" />
                 Your Previous Leaf Scans &amp; Diagnoses
               </h2>
               <button
                 onClick={fetchHistory}
-                className="text-xs text-emerald-600 font-bold flex items-center gap-1 hover:text-emerald-700"
+                className="text-xs text-forest-700 font-bold flex items-center gap-1 hover:text-forest-800"
               >
                 <RefreshCw className="w-3.5 h-3.5" /> Refresh
               </button>
             </div>
 
             {historyLoading ? (
-              <div className="py-12 text-center text-slate-400">
-                <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-emerald-600" />
+              <div className="py-12 text-center text-charcoal-400">
+                <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-forest-700" />
                 <p className="text-xs">Fetching scan logs...</p>
               </div>
             ) : historyItems.length === 0 ? (
-              <div className="py-12 text-center text-slate-400 space-y-2">
-                <Leaf className="w-10 h-10 mx-auto text-slate-300" />
+              <div className="py-12 text-center text-charcoal-400 space-y-2">
+                <Leaf className="w-10 h-10 mx-auto text-charcoal-400" />
                 <p className="text-xs font-medium">{t('noDiagnosisHistory') || "No past scans found yet."}</p>
                 <button
                   onClick={() => setActiveTab('scanner')}
-                  className="text-xs font-bold text-emerald-600 hover:underline"
+                  className="text-xs font-bold text-forest-700 hover:underline"
                 >
                   Scan your first crop leaf now
                 </button>
@@ -825,12 +825,12 @@ export default function CropDoctorPage() {
                         alt={item.disease_name}
                         loading="lazy"
                         decoding="async"
-                        className="w-14 h-14 rounded-xl object-cover border border-slate-200"
+                        className="w-14 h-14 rounded-xl object-cover border border-sand"
                       />
                       <div className="space-y-0.5">
-                        <div className="text-xs font-bold text-slate-900">{item.disease_name}</div>
-                        <div className="text-[11px] text-slate-500">{item.crop_name} • {item.confidence}% Match</div>
-                        <div className="text-[10px] text-slate-400">
+                        <div className="text-xs font-bold text-charcoal-900">{item.disease_name}</div>
+                        <div className="text-[11px] text-charcoal-500">{item.crop_name} • {item.confidence}% Match</div>
+                        <div className="text-[10px] text-charcoal-400">
                           {new Date(item.created_at).toLocaleDateString()} at {new Date(item.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         </div>
                       </div>
@@ -850,17 +850,17 @@ export default function CropDoctorPage() {
       {/* ── Camera Modal ─────────────────────────────────────────────────── */}
       {isCameraActive && (
         <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-          <div className="bg-slate-900 rounded-3xl p-6 max-w-lg w-full space-y-4 border border-slate-700 text-white">
+          <div className="bg-slate-900 rounded-panel p-6 max-w-lg w-full space-y-4 border border-slate-700 text-white">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-forest-400 flex items-center gap-2">
                 <Camera className="w-4 h-4" /> Live Leaf Scanner HUD
               </span>
-              <button onClick={stopCamera} className="p-1 text-slate-400 hover:text-white">
+              <button onClick={stopCamera} className="p-1 text-charcoal-400 hover:text-white">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="relative rounded-2xl overflow-hidden bg-black aspect-square flex items-center justify-center">
+            <div className="relative rounded-card overflow-hidden bg-black aspect-square flex items-center justify-center">
               <video
                 ref={videoRef}
                 autoPlay
@@ -868,12 +868,12 @@ export default function CropDoctorPage() {
                 className="w-full h-full object-cover"
               />
               {/* Viewfinder reticle overlay */}
-              <div className="absolute inset-8 border-2 border-emerald-400/60 rounded-2xl pointer-events-none flex items-center justify-center">
-                <div className="w-4 h-4 border-t-2 border-l-2 border-emerald-400 absolute top-0 left-0" />
-                <div className="w-4 h-4 border-t-2 border-r-2 border-emerald-400 absolute top-0 right-0" />
-                <div className="w-4 h-4 border-b-2 border-l-2 border-emerald-400 absolute bottom-0 left-0" />
-                <div className="w-4 h-4 border-b-2 border-r-2 border-emerald-400 absolute bottom-0 right-0" />
-                <span className="text-[10px] text-emerald-300/80 font-mono tracking-widest uppercase">
+              <div className="absolute inset-8 border-2 border-forest-500/60 rounded-card pointer-events-none flex items-center justify-center">
+                <div className="w-4 h-4 border-t-2 border-l-2 border-forest-500 absolute top-0 left-0" />
+                <div className="w-4 h-4 border-t-2 border-r-2 border-forest-500 absolute top-0 right-0" />
+                <div className="w-4 h-4 border-b-2 border-l-2 border-forest-500 absolute bottom-0 left-0" />
+                <div className="w-4 h-4 border-b-2 border-r-2 border-forest-500 absolute bottom-0 right-0" />
+                <span className="text-[10px] text-forest-400/80 font-mono tracking-widest uppercase">
                   Align leaf within frame
                 </span>
               </div>
@@ -884,13 +884,13 @@ export default function CropDoctorPage() {
             <div className="flex gap-3">
               <button
                 onClick={stopCamera}
-                className="flex-1 py-3 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs hover:bg-slate-700"
+                className="flex-1 py-3 rounded-xl bg-slate-800 text-charcoal-400 font-bold text-xs hover:bg-slate-700"
               >
                 Cancel
               </button>
               <button
                 onClick={capturePhoto}
-                className="flex-1 py-3 rounded-xl bg-emerald-500 text-white font-bold text-xs hover:bg-emerald-600 shadow-lg shadow-emerald-500/30 flex items-center justify-center gap-2"
+                className="flex-1 py-3 rounded-xl bg-forest-500 text-white font-bold text-xs hover:bg-forest-800 shadow-lg shadow-emerald-500/30 flex items-center justify-center gap-2"
               >
                 <Camera className="w-4 h-4" />
                 Capture &amp; Analyze
@@ -903,35 +903,35 @@ export default function CropDoctorPage() {
       {/* ── Disease Detail Modal ──────────────────────────────────────────── */}
       {selectedDiseaseDetail && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto space-y-5 border border-slate-200 shadow-2xl">
+          <div className="bg-white rounded-panel p-6 sm:p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto space-y-5 border border-sand shadow-2xl">
             <div className="flex items-start justify-between">
               <div>
-                <span className="text-xs font-bold text-emerald-700 uppercase">{selectedDiseaseDetail.crop_name}</span>
-                <h3 className="text-xl font-extrabold text-slate-900">{selectedDiseaseDetail.disease_name}</h3>
-                <p className="text-xs font-mono italic text-slate-500">{selectedDiseaseDetail.scientific_name}</p>
+                <span className="text-xs font-bold text-forest-800 uppercase">{selectedDiseaseDetail.crop_name}</span>
+                <h3 className="text-xl font-bold text-charcoal-900">{selectedDiseaseDetail.disease_name}</h3>
+                <p className="text-xs font-mono italic text-charcoal-500">{selectedDiseaseDetail.scientific_name}</p>
               </div>
               <button
                 onClick={() => setSelectedDiseaseDetail(null)}
-                className="p-1 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-700"
+                className="p-1 rounded-lg hover:bg-ivory-100 text-charcoal-400 hover:text-charcoal-700"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <div className="space-y-3 text-xs">
-              <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-                <span className="font-bold text-slate-700 block mb-1">Symptoms:</span>
-                <p className="text-slate-600 leading-relaxed">{selectedDiseaseDetail.symptoms}</p>
+              <div className="bg-ivory-50 p-3.5 rounded-xl border border-sand">
+                <span className="font-bold text-charcoal-700 block mb-1">Symptoms:</span>
+                <p className="text-charcoal-600 leading-relaxed">{selectedDiseaseDetail.symptoms}</p>
               </div>
 
-              <div className="bg-emerald-50/50 p-3.5 rounded-xl border border-emerald-200">
-                <span className="font-bold text-emerald-900 block mb-1">🍃 Organic Treatment:</span>
-                <p className="text-slate-700 whitespace-pre-line leading-relaxed">{selectedDiseaseDetail.organic_remedy}</p>
+              <div className="bg-forest-50/50 p-3.5 rounded-xl border border-forest-200">
+                <span className="font-bold text-forest-900 block mb-1">🍃 Organic Treatment:</span>
+                <p className="text-charcoal-700 whitespace-pre-line leading-relaxed">{selectedDiseaseDetail.organic_remedy}</p>
               </div>
 
               <div className="bg-teal-50/50 p-3.5 rounded-xl border border-teal-200">
                 <span className="font-bold text-teal-900 block mb-1">🧪 Chemical Control:</span>
-                <p className="text-slate-700 whitespace-pre-line leading-relaxed">{selectedDiseaseDetail.chemical_remedy}</p>
+                <p className="text-charcoal-700 whitespace-pre-line leading-relaxed">{selectedDiseaseDetail.chemical_remedy}</p>
               </div>
             </div>
 

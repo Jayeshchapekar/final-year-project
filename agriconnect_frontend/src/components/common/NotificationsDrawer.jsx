@@ -14,7 +14,7 @@ import { useAuthStore } from '../../context/useAuthStore';
 function getNotifIcon(type) {
   switch (type) {
     case 'BOOKING':
-      return <Calendar className="w-4 h-4 text-emerald-600" />;
+      return <Calendar className="w-4 h-4 text-forest-700" />;
     case 'ORDER':
       return <ShoppingBag className="w-4 h-4 text-blue-600" />;
     case 'DISPUTE':
@@ -109,13 +109,13 @@ function NotificationsDrawerComponent() {
             return !prev;
           });
         }}
-        className="relative flex items-center justify-center w-9 h-9 rounded-xl text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 border border-slate-200 hover:border-emerald-200 transition-all"
+        className="relative flex items-center justify-center w-9 h-9 rounded-xl text-charcoal-600 hover:bg-forest-50 hover:text-forest-800 border border-sand hover:border-forest-200 transition-all"
         title="Notifications"
         aria-label="Open notifications"
       >
         <Bell className="w-4.5 h-4.5" />
         {unreadCount > 0 && (
-          <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] bg-red-600 text-white text-[10px] font-extrabold rounded-full flex items-center justify-center px-1 shadow-md animate-pulse">
+          <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] bg-red-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1 shadow-md animate-pulse">
             {unreadCount > 99 ? '99+' : unreadCount}
           </span>
         )}
@@ -123,15 +123,15 @@ function NotificationsDrawerComponent() {
 
       {/* Dropdown Drawer Panel */}
       {isOpen && (
-        <div className="absolute right-0 top-full mt-2 w-80 sm:w-96 bg-white rounded-3xl border border-slate-200 shadow-2xl shadow-slate-200/80 overflow-hidden z-50 animate-in fade-in zoom-in-95 duration-150">
+        <div className="absolute right-0 top-full mt-2 w-80 sm:w-96 bg-white rounded-panel border border-sand shadow-2xl shadow-slate-200/80 overflow-hidden z-50 animate-in fade-in zoom-in-95 duration-150">
           
           {/* Header */}
-          <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+          <div className="px-5 py-4 border-b border-sand-light flex items-center justify-between bg-ivory-50/70">
             <div className="flex items-center gap-2">
-              <Bell className="w-4 h-4 text-emerald-600" />
-              <h3 className="text-xs font-extrabold text-slate-900">Notifications</h3>
+              <Bell className="w-4 h-4 text-forest-700" />
+              <h3 className="text-xs font-bold text-charcoal-900">Notifications</h3>
               {unreadCount > 0 && (
-                <span className="px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-black rounded-full">
+                <span className="px-2 py-0.5 bg-forest-100 text-forest-800 text-[10px] font-black rounded-full">
                   {unreadCount} new
                 </span>
               )}
@@ -142,7 +142,7 @@ function NotificationsDrawerComponent() {
                 <button
                   onClick={handleMarkAllRead}
                   disabled={markingAll}
-                  className="text-[10px] font-extrabold text-emerald-700 hover:text-emerald-800 hover:underline flex items-center gap-1"
+                  className="text-[10px] font-bold text-forest-800 hover:text-forest-800 hover:underline flex items-center gap-1"
                 >
                   <CheckCheck className="w-3 h-3" />
                   {markingAll ? 'Marking...' : 'Mark all read'}
@@ -150,7 +150,7 @@ function NotificationsDrawerComponent() {
               )}
               <button
                 onClick={() => setIsOpen(false)}
-                className="p-1 text-slate-400 hover:text-slate-600 rounded-lg"
+                className="p-1 text-charcoal-400 hover:text-charcoal-600 rounded-lg"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -162,37 +162,37 @@ function NotificationsDrawerComponent() {
             {notifications.length === 0 ? (
               <div className="text-center py-12 px-4">
                 <Bell className="w-8 h-8 text-slate-200 mx-auto mb-2" />
-                <p className="text-xs font-bold text-slate-600">No notifications yet</p>
-                <p className="text-[10px] text-slate-400 mt-0.5">You are up to date on all bookings and orders.</p>
+                <p className="text-xs font-bold text-charcoal-600">No notifications yet</p>
+                <p className="text-[10px] text-charcoal-400 mt-0.5">You are up to date on all bookings and orders.</p>
               </div>
             ) : (
               notifications.map((n) => (
                 <div
                   key={n.notification_id}
                   onClick={() => handleNotificationClick(n)}
-                  className={`p-4 hover:bg-slate-50 transition-colors cursor-pointer flex items-start gap-3 ${
-                    !n.is_read ? 'bg-emerald-50/30' : ''
+                  className={`p-4 hover:bg-ivory-50 transition-colors cursor-pointer flex items-start gap-3 ${
+                    !n.is_read ? 'bg-forest-50/30' : ''
                   }`}
                 >
-                  <div className="p-2 bg-slate-100 rounded-xl shrink-0 mt-0.5">
+                  <div className="p-2 bg-ivory-100 rounded-xl shrink-0 mt-0.5">
                     {getNotifIcon(n.reference_type)}
                   </div>
 
                   <div className="flex-1 space-y-1">
                     <div className="flex items-baseline justify-between gap-2">
-                      <h4 className="text-xs font-extrabold text-slate-900 leading-snug">
+                      <h4 className="text-xs font-bold text-charcoal-900 leading-snug">
                         {n.title}
                       </h4>
                       {!n.is_read && (
-                        <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                        <span className="w-2 h-2 rounded-full bg-forest-500 shrink-0" />
                       )}
                     </div>
 
-                    <p className="text-[11px] text-slate-600 leading-relaxed">
+                    <p className="text-[11px] text-charcoal-600 leading-relaxed">
                       {n.message}
                     </p>
 
-                    <p className="text-[10px] text-slate-400 font-medium">
+                    <p className="text-[10px] text-charcoal-400 font-medium">
                       {formatDate(n.created_at)}
                     </p>
                   </div>

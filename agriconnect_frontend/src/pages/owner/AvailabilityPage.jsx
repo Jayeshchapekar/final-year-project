@@ -12,37 +12,37 @@ import {
 const SlotCard = memo(function SlotCard({ slot, onDelete, deleting }) {
   const isBlocked = slot.status === 'BLOCKED';
   return (
-    <div className={`bg-white rounded-2xl border p-4 flex items-center gap-4 hover:shadow-md transition-all ${isBlocked ? 'border-red-200' : 'border-emerald-200'}`}>
-      <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${isBlocked ? 'bg-red-100' : 'bg-emerald-100'}`}>
+    <div className={`bg-white rounded-card border p-4 flex items-center gap-4 hover:shadow-md transition-all ${isBlocked ? 'border-red-200' : 'border-forest-200'}`}>
+      <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${isBlocked ? 'bg-red-100' : 'bg-forest-100'}`}>
         {isBlocked
           ? <XCircle className="w-5 h-5 text-red-500" />
-          : <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+          : <CheckCircle2 className="w-5 h-5 text-forest-700" />
         }
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className={`text-[10px] px-2 py-0.5 rounded-full font-extrabold border ${isBlocked ? 'bg-red-50 text-red-700 border-red-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'}`}>
+          <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold border ${isBlocked ? 'bg-red-50 text-red-700 border-red-200' : 'bg-forest-50 text-forest-800 border-forest-200'}`}>
             {isBlocked ? 'BLOCKED' : 'AVAILABLE'}
           </span>
         </div>
-        <div className="flex items-center gap-3 mt-1.5 text-xs text-slate-600 flex-wrap">
+        <div className="flex items-center gap-3 mt-1.5 text-xs text-charcoal-600 flex-wrap">
           <span className="flex items-center gap-1">
-            <CalendarDays className="w-3 h-3 text-emerald-500" />
+            <CalendarDays className="w-3 h-3 text-forest-600" />
             <strong>From:</strong> {formatDate(slot.available_from)}
           </span>
           <span className="flex items-center gap-1">
-            <Clock className="w-3 h-3 text-emerald-500" />
+            <Clock className="w-3 h-3 text-forest-600" />
             <strong>To:</strong> {formatDate(slot.available_to)}
           </span>
         </div>
         {slot.reason && (
-          <p className="text-[10px] text-slate-400 mt-1 italic">"{slot.reason}"</p>
+          <p className="text-[10px] text-charcoal-400 mt-1 italic">"{slot.reason}"</p>
         )}
       </div>
       <button
         onClick={() => onDelete(slot.id)}
         disabled={deleting === slot.id}
-        className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-colors border border-transparent hover:border-red-100"
+        className="p-2 text-charcoal-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-colors border border-transparent hover:border-red-100"
       >
         {deleting === slot.id
           ? <Loader2 className="w-4 h-4 animate-spin" />
@@ -89,46 +89,46 @@ const AddSlotForm = memo(function AddSlotForm({ equipmentId, onAdded }) {
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div className="px-5 py-4 border-b border-slate-100 bg-slate-50">
+    <div className="bg-white rounded-card border border-sand shadow-sm overflow-hidden">
+      <div className="px-5 py-4 border-b border-sand-light bg-ivory-50">
         <div className="flex items-center gap-2">
-          <Plus className="w-4 h-4 text-emerald-600" />
-          <h3 className="text-sm font-extrabold text-slate-800">Add New Slot</h3>
+          <Plus className="w-4 h-4 text-forest-700" />
+          <h3 className="text-sm font-bold text-charcoal-800">Add New Slot</h3>
         </div>
-        <p className="text-xs text-slate-400 mt-0.5">Block dates for maintenance or mark as available.</p>
+        <p className="text-xs text-charcoal-400 mt-0.5">Block dates for maintenance or mark as available.</p>
       </div>
 
       <form onSubmit={handleSubmit} className="p-5 space-y-4">
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1.5">Available From *</label>
+            <label className="block text-xs font-bold text-charcoal-700 mb-1.5">Available From *</label>
             <input
               type="datetime-local"
               name="available_from"
               value={form.available_from}
               onChange={handleChange}
-              className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-slate-50"
+              className="w-full px-3 py-2 border border-sand rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-forest-600 bg-ivory-50"
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1.5">Available To *</label>
+            <label className="block text-xs font-bold text-charcoal-700 mb-1.5">Available To *</label>
             <input
               type="datetime-local"
               name="available_to"
               value={form.available_to}
               onChange={handleChange}
-              className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-slate-50"
+              className="w-full px-3 py-2 border border-sand rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-forest-600 bg-ivory-50"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-700 mb-1.5">Slot Status</label>
+          <label className="block text-xs font-bold text-charcoal-700 mb-1.5">Slot Status</label>
           <select
             name="status"
             value={form.status}
             onChange={handleChange}
-            className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-slate-50"
+            className="w-full px-3 py-2 border border-sand rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-forest-600 bg-ivory-50"
           >
             <option value="BLOCKED">BLOCKED (Maintenance / Unavailable)</option>
             <option value="AVAILABLE">AVAILABLE (Open for booking)</option>
@@ -136,21 +136,21 @@ const AddSlotForm = memo(function AddSlotForm({ equipmentId, onAdded }) {
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-700 mb-1.5">Reason / Note</label>
+          <label className="block text-xs font-bold text-charcoal-700 mb-1.5">Reason / Note</label>
           <input
             type="text"
             name="reason"
             value={form.reason}
             onChange={handleChange}
             placeholder="e.g. Scheduled engine servicing"
-            className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-slate-50"
+            className="w-full px-3 py-2 border border-sand rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-forest-600 bg-ivory-50"
           />
         </div>
 
         <button
           type="submit"
           disabled={submitting}
-          className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl transition-colors flex items-center justify-center gap-2 shadow-md shadow-emerald-600/20 disabled:opacity-60"
+          className="w-full py-3 bg-forest-800 hover:bg-forest-700 text-white font-bold rounded-xl transition-colors flex items-center justify-center gap-2 shadow-sm disabled:opacity-60"
         >
           {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
           Add Slot
@@ -208,26 +208,26 @@ export default function AvailabilityPage() {
   }), [slots]);
 
   return (
-    <div className="bg-slate-50 min-h-screen">
+    <div className="bg-ivory-50 min-h-screen">
 
       {/* ── Header ──────────────────────────────────────────────────────────── */}
       <div className="bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-          <div className="flex items-center gap-2 text-xs text-slate-400 mb-4">
-            <Link to="/" className="hover:text-emerald-400">Home</Link>
+          <div className="flex items-center gap-2 text-xs text-charcoal-400 mb-4">
+            <Link to="/" className="hover:text-forest-400">Home</Link>
             <ChevronRight className="w-3 h-3" />
-            <Link to="/owner/equipment" className="hover:text-emerald-400">My Equipment</Link>
+            <Link to="/owner/equipment" className="hover:text-forest-400">My Equipment</Link>
             <ChevronRight className="w-3 h-3" />
             <span className="text-white font-semibold">Availability</span>
           </div>
 
           <div className="flex items-start justify-between flex-wrap gap-4">
             <div>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/10 text-emerald-400 text-xs font-bold uppercase tracking-wider rounded-full mb-3 border border-white/10">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/10 text-forest-400 text-xs font-bold uppercase tracking-wider rounded-full mb-3 border border-white/10">
                 <CalendarDays className="w-3.5 h-3.5" /> Equipment #{id}
               </span>
-              <h1 className="text-2xl sm:text-3xl font-extrabold">Availability Calendar</h1>
-              <p className="text-slate-400 text-sm mt-1">
+              <h1 className="text-2xl sm:text-3xl font-bold">Availability Calendar</h1>
+              <p className="text-charcoal-400 text-sm mt-1">
                 Block or open time slots for this equipment.
               </p>
             </div>
@@ -252,11 +252,11 @@ export default function AvailabilityPage() {
             {[
               { label: 'Total Slots', value: stats.total, color: 'text-white',       bg: 'bg-white/10'        },
               { label: 'Blocked',     value: stats.blocked,   color: 'text-red-400',    bg: 'bg-red-500/10'     },
-              { label: 'Available',   value: stats.available, color: 'text-emerald-400', bg: 'bg-emerald-500/10' },
+              { label: 'Available',   value: stats.available, color: 'text-forest-400', bg: 'bg-forest-500/10' },
             ].map((s, i) => (
               <div key={i} className={`px-4 py-2 rounded-xl ${s.bg} flex items-center gap-2`}>
-                <p className={`text-lg font-extrabold ${s.color}`}>{s.value}</p>
-                <p className="text-[10px] text-slate-400">{s.label}</p>
+                <p className={`text-lg font-bold ${s.color}`}>{s.value}</p>
+                <p className="text-[10px] text-charcoal-400">{s.label}</p>
               </div>
             ))}
           </div>
@@ -285,8 +285,8 @@ export default function AvailabilityPage() {
                   onClick={() => setFilterStatus(f.key)}
                   className={`px-3 py-1.5 text-xs font-bold rounded-xl border transition-all ${
                     filterStatus === f.key
-                      ? 'bg-emerald-600 text-white border-emerald-600'
-                      : 'bg-white text-slate-600 border-slate-200 hover:border-emerald-300'
+                      ? 'bg-forest-800 text-white border-forest-700'
+                      : 'bg-white text-charcoal-600 border-sand hover:border-forest-200'
                   }`}
                 >
                   {f.label}
@@ -297,16 +297,16 @@ export default function AvailabilityPage() {
             {loading ? (
               <div className="space-y-3">
                 {[1,2,3].map(n => (
-                  <div key={n} className="h-20 rounded-2xl bg-white border border-slate-200 animate-pulse" />
+                  <div key={n} className="h-20 rounded-card bg-white border border-sand animate-pulse" />
                 ))}
               </div>
             ) : filtered.length === 0 ? (
-              <div className="text-center py-16 bg-white rounded-2xl border border-dashed border-slate-200">
+              <div className="text-center py-16 bg-white rounded-card border border-dashed border-sand">
                 <CalendarDays className="w-10 h-10 text-slate-200 mx-auto mb-3" />
-                <p className="text-sm font-bold text-slate-500">
+                <p className="text-sm font-bold text-charcoal-500">
                   {filterStatus !== 'all' ? `No ${filterStatus.toLowerCase()} slots` : 'No slots added yet'}
                 </p>
-                <p className="text-xs text-slate-400 mt-1">
+                <p className="text-xs text-charcoal-400 mt-1">
                   Use the form on the left to add your first availability slot.
                 </p>
               </div>

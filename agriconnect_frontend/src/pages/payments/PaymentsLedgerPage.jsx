@@ -111,7 +111,7 @@ export default function PaymentsLedgerPage() {
       case 'APPROVED':
       case 'PROCESSED':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-forest-100 text-forest-800">
             <CheckCircle2 className="w-3 h-3" /> {status}
           </span>
         );
@@ -130,7 +130,7 @@ export default function PaymentsLedgerPage() {
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-slate-100 text-slate-700">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-ivory-100 text-charcoal-700">
             {status}
           </span>
         );
@@ -138,27 +138,27 @@ export default function PaymentsLedgerPage() {
   };
 
   return (
-    <div className="bg-slate-50 min-h-screen pb-16">
+    <div className="bg-ivory-50 min-h-screen pb-16">
       {/* Hero Header */}
       <div className="bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
           
-          <div className="flex items-center gap-2 text-xs text-slate-400 mb-4">
-            <Link to="/" className="hover:text-emerald-400">Home</Link>
+          <div className="flex items-center gap-2 text-xs text-charcoal-400 mb-4">
+            <Link to="/" className="hover:text-forest-400">Home</Link>
             <ChevronRight className="w-3 h-3" />
             <span className="text-white font-semibold">Payments &amp; GST Invoices</span>
           </div>
 
           <div className="flex items-start justify-between flex-wrap gap-6">
             <div>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/10 text-emerald-400 text-xs font-bold uppercase tracking-wider rounded-full mb-3 border border-white/10">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/10 text-forest-400 text-xs font-bold uppercase tracking-wider rounded-full mb-3 border border-white/10">
                 <CreditCard className="w-3.5 h-3.5" /> Escrow Financial Ledger
               </span>
-              <h1 className="text-2xl sm:text-4xl font-extrabold leading-tight">
+              <h1 className="text-2xl sm:text-4xl font-bold leading-tight">
                 Payments, Invoices<br />
-                <span className="text-emerald-400">&amp; Refund Center</span>
+                <span className="text-forest-400">&amp; Refund Center</span>
               </h1>
-              <p className="text-slate-400 text-sm mt-2 max-w-xl">
+              <p className="text-charcoal-400 text-sm mt-2 max-w-xl">
                 Track all equipment rentals, marketplace order transactions, download official GST tax invoices, and manage refund claims.
               </p>
             </div>
@@ -166,13 +166,13 @@ export default function PaymentsLedgerPage() {
             {/* Quick Live Stats Pills */}
             {summary && (
               <div className="flex items-center gap-3 flex-wrap">
-                <div className="px-4 py-3 bg-white/5 border border-white/10 rounded-2xl backdrop-blur-sm">
-                  <p className="text-[10px] text-slate-400 uppercase font-bold">Total Paid Outflow</p>
+                <div className="px-4 py-3 bg-white/5 border border-white/10 rounded-card backdrop-blur-sm">
+                  <p className="text-[10px] text-charcoal-400 uppercase font-bold">Total Paid Outflow</p>
                   <p className="text-xl font-black text-white">{formatCurrency(summary.total_paid)}</p>
                 </div>
-                <div className="px-4 py-3 bg-white/5 border border-white/10 rounded-2xl backdrop-blur-sm">
-                  <p className="text-[10px] text-emerald-300 uppercase font-bold">Net Inflow / Earnings</p>
-                  <p className="text-xl font-black text-emerald-400">{formatCurrency(summary.net_received)}</p>
+                <div className="px-4 py-3 bg-white/5 border border-white/10 rounded-card backdrop-blur-sm">
+                  <p className="text-[10px] text-forest-400 uppercase font-bold">Net Inflow / Earnings</p>
+                  <p className="text-xl font-black text-forest-400">{formatCurrency(summary.net_received)}</p>
                 </div>
               </div>
             )}
@@ -182,35 +182,35 @@ export default function PaymentsLedgerPage() {
           <div className="flex items-center gap-2 mt-8 border-b border-white/10 pb-1 overflow-x-auto">
             <button
               onClick={() => setActiveTab('payments')}
-              className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all ${
+              className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
                 activeTab === 'payments'
-                  ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/30'
-                  : 'text-slate-400 hover:text-white hover:bg-white/5'
+                  ? 'bg-forest-800 text-white shadow-lg shadow-emerald-600/30'
+                  : 'text-charcoal-400 hover:text-white hover:bg-white/5'
               }`}
             >
               <DollarSign className="w-4 h-4" /> Payments History
             </button>
             <button
               onClick={() => setActiveTab('invoices')}
-              className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all ${
+              className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
                 activeTab === 'invoices'
-                  ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/30'
-                  : 'text-slate-400 hover:text-white hover:bg-white/5'
+                  ? 'bg-forest-800 text-white shadow-lg shadow-emerald-600/30'
+                  : 'text-charcoal-400 hover:text-white hover:bg-white/5'
               }`}
             >
               <FileText className="w-4 h-4" /> GST Tax Invoices
               {invoicesTotal > 0 && (
-                <span className="ml-1 px-1.5 py-0.2 bg-emerald-800 text-white text-[10px] rounded-full">
+                <span className="ml-1 px-1.5 py-0.2 bg-forest-900 text-white text-[10px] rounded-full">
                   {invoicesTotal}
                 </span>
               )}
             </button>
             <button
               onClick={() => setActiveTab('refunds')}
-              className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all ${
+              className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
                 activeTab === 'refunds'
-                  ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/30'
-                  : 'text-slate-400 hover:text-white hover:bg-white/5'
+                  ? 'bg-forest-800 text-white shadow-lg shadow-emerald-600/30'
+                  : 'text-charcoal-400 hover:text-white hover:bg-white/5'
               }`}
             >
               <RotateCcw className="w-4 h-4" /> Refund Claims
@@ -230,55 +230,55 @@ export default function PaymentsLedgerPage() {
         {/* Financial KPI Summary Cards */}
         {summary && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-            <div className="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm">
+            <div className="bg-white rounded-panel border border-sand p-5 shadow-sm">
               <div className="flex items-center justify-between mb-3">
-                <span className="p-2.5 bg-emerald-50 rounded-2xl text-emerald-600">
+                <span className="p-2.5 bg-forest-50 rounded-card text-forest-700">
                   <ArrowUpRight className="w-5 h-5" />
                 </span>
-                <span className="text-[10px] font-bold text-slate-500 bg-slate-50 px-2 py-0.5 rounded-full">
+                <span className="text-[10px] font-bold text-charcoal-500 bg-ivory-50 px-2 py-0.5 rounded-full">
                   {summary.paid_count} Transactions
                 </span>
               </div>
-              <p className="text-xs text-slate-500 font-bold uppercase">Total Payments Paid</p>
-              <h3 className="text-2xl font-black text-slate-900 mt-1">{formatCurrency(summary.total_paid)}</h3>
+              <p className="text-xs text-charcoal-500 font-bold uppercase">Total Payments Paid</p>
+              <h3 className="text-2xl font-black text-charcoal-900 mt-1">{formatCurrency(summary.total_paid)}</h3>
             </div>
 
-            <div className="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm">
+            <div className="bg-white rounded-panel border border-sand p-5 shadow-sm">
               <div className="flex items-center justify-between mb-3">
-                <span className="p-2.5 bg-blue-50 rounded-2xl text-blue-600">
+                <span className="p-2.5 bg-blue-50 rounded-card text-blue-600">
                   <ArrowDownLeft className="w-5 h-5" />
                 </span>
                 <span className="text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full">
                   {summary.received_count} Received
                 </span>
               </div>
-              <p className="text-xs text-slate-500 font-bold uppercase">Gross Inflow / Received</p>
-              <h3 className="text-2xl font-black text-slate-900 mt-1">{formatCurrency(summary.total_received)}</h3>
+              <p className="text-xs text-charcoal-500 font-bold uppercase">Gross Inflow / Received</p>
+              <h3 className="text-2xl font-black text-charcoal-900 mt-1">{formatCurrency(summary.total_received)}</h3>
             </div>
 
-            <div className="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm">
+            <div className="bg-white rounded-panel border border-sand p-5 shadow-sm">
               <div className="flex items-center justify-between mb-3">
-                <span className="p-2.5 bg-indigo-50 rounded-2xl text-indigo-600">
+                <span className="p-2.5 bg-indigo-50 rounded-card text-indigo-600">
                   <TrendingUp className="w-5 h-5" />
                 </span>
                 <span className="text-[10px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full">
                   After 5% Escrow
                 </span>
               </div>
-              <p className="text-xs text-slate-500 font-bold uppercase">Net Earnings (Owner/Seller)</p>
+              <p className="text-xs text-charcoal-500 font-bold uppercase">Net Earnings (Owner/Seller)</p>
               <h3 className="text-2xl font-black text-indigo-600 mt-1">{formatCurrency(summary.net_received)}</h3>
             </div>
 
-            <div className="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm">
+            <div className="bg-white rounded-panel border border-sand p-5 shadow-sm">
               <div className="flex items-center justify-between mb-3">
-                <span className="p-2.5 bg-amber-50 rounded-2xl text-amber-600">
+                <span className="p-2.5 bg-amber-50 rounded-card text-amber-600">
                   <RotateCcw className="w-5 h-5" />
                 </span>
                 <span className="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">
                   Processed
                 </span>
               </div>
-              <p className="text-xs text-slate-500 font-bold uppercase">Total Refunded</p>
+              <p className="text-xs text-charcoal-500 font-bold uppercase">Total Refunded</p>
               <h3 className="text-2xl font-black text-amber-600 mt-1">{formatCurrency(summary.total_refunded)}</h3>
             </div>
           </div>
@@ -290,12 +290,12 @@ export default function PaymentsLedgerPage() {
         {activeTab === 'payments' && (
           <div className="space-y-6">
             {/* Filter Bar */}
-            <div className="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm flex items-center justify-between gap-4 flex-wrap">
+            <div className="bg-white rounded-panel border border-sand p-5 shadow-sm flex items-center justify-between gap-4 flex-wrap">
               <div className="flex items-center gap-3">
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="px-3.5 py-2 bg-ivory-50 border border-sand rounded-xl text-xs font-bold text-charcoal-700 focus:outline-none focus:ring-2 focus:ring-forest-600"
                 >
                   <option value="">All Statuses</option>
                   <option value="SUCCESS">Success (Completed)</option>
@@ -306,7 +306,7 @@ export default function PaymentsLedgerPage() {
 
               <button
                 onClick={fetchPayments}
-                className="p-2.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl text-slate-600 transition-colors"
+                className="p-2.5 bg-ivory-50 hover:bg-ivory-100 border border-sand rounded-xl text-charcoal-600 transition-colors"
                 title="Refresh Payments"
               >
                 <RefreshCw className="w-4 h-4" />
@@ -314,26 +314,26 @@ export default function PaymentsLedgerPage() {
             </div>
 
             {/* Payments Table */}
-            <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
-              <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-                <h3 className="text-sm font-extrabold text-slate-900">
+            <div className="bg-white rounded-panel border border-sand overflow-hidden shadow-sm">
+              <div className="px-6 py-4 border-b border-sand-light flex items-center justify-between">
+                <h3 className="text-sm font-bold text-charcoal-900">
                   Transactions &amp; Payments Directory ({paymentsTotal})
                 </h3>
               </div>
 
               {loadingPayments ? (
                 <div className="p-12 text-center">
-                  <Loader2 className="w-8 h-8 text-emerald-600 animate-spin mx-auto" />
+                  <Loader2 className="w-8 h-8 text-forest-700 animate-spin mx-auto" />
                 </div>
               ) : payments.length === 0 ? (
                 <div className="text-center py-16">
                   <DollarSign className="w-12 h-12 text-slate-200 mx-auto mb-3" />
-                  <p className="text-xs text-slate-500 font-bold">No payments found.</p>
+                  <p className="text-xs text-charcoal-500 font-bold">No payments found.</p>
                 </div>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-50 text-slate-500 font-extrabold border-b border-slate-100">
+                    <thead className="bg-ivory-50 text-charcoal-500 font-bold border-b border-sand-light">
                       <tr>
                         <th className="px-5 py-3.5">Payment ID</th>
                         <th className="px-5 py-3.5">Date</th>
@@ -344,27 +344,27 @@ export default function PaymentsLedgerPage() {
                         <th className="px-5 py-3.5 text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 text-slate-700">
+                    <tbody className="divide-y divide-slate-100 text-charcoal-700">
                       {payments.map((p) => (
-                        <tr key={p.payment_id} className="hover:bg-slate-50/80 transition-colors">
-                          <td className="px-5 py-4 font-mono font-bold text-slate-900">
+                        <tr key={p.payment_id} className="hover:bg-ivory-50/80 transition-colors">
+                          <td className="px-5 py-4 font-mono font-bold text-charcoal-900">
                             #{p.payment_id}
                           </td>
-                          <td className="px-5 py-4 text-slate-500 font-medium">
+                          <td className="px-5 py-4 text-charcoal-500 font-medium">
                             {formatDate(p.payment_date || p.created_at)}
                           </td>
                           <td className="px-5 py-4">
-                            <span className="font-bold text-slate-900 block">{p.payment_purpose}</span>
-                            <span className="text-[10px] text-slate-400 font-mono">
+                            <span className="font-bold text-charcoal-900 block">{p.payment_purpose}</span>
+                            <span className="text-[10px] text-charcoal-400 font-mono">
                               {p.reference_type} #{p.reference_id}
                             </span>
                           </td>
                           <td className="px-5 py-4">
-                            <span className="px-2 py-0.5 bg-slate-100 text-slate-700 rounded-md font-bold text-[10px]">
+                            <span className="px-2 py-0.5 bg-ivory-100 text-charcoal-700 rounded-md font-bold text-[10px]">
                               {p.payment_method}
                             </span>
                           </td>
-                          <td className="px-5 py-4 font-black text-slate-900 text-sm">
+                          <td className="px-5 py-4 font-black text-charcoal-900 text-sm">
                             {formatCurrency(p.amount)}
                           </td>
                           <td className="px-5 py-4">
@@ -379,7 +379,7 @@ export default function PaymentsLedgerPage() {
                                       setSelectedPaymentForRefund(p);
                                       setRefundModalOpen(true);
                                     }}
-                                    className="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-[10px] font-extrabold transition-colors flex items-center gap-1 border border-amber-200"
+                                    className="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-[10px] font-bold transition-colors flex items-center gap-1 border border-amber-200"
                                     title="Request Refund"
                                   >
                                     <RotateCcw className="w-3 h-3" /> Refund
@@ -403,14 +403,14 @@ export default function PaymentsLedgerPage() {
         ════════════════════════════════════════════════════════════════════════ */}
         {activeTab === 'invoices' && (
           <div className="space-y-6">
-            <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
-              <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-                <h3 className="text-sm font-extrabold text-slate-900">
+            <div className="bg-white rounded-panel border border-sand overflow-hidden shadow-sm">
+              <div className="px-6 py-4 border-b border-sand-light flex items-center justify-between">
+                <h3 className="text-sm font-bold text-charcoal-900">
                   GST Tax Invoices Repository ({invoicesTotal})
                 </h3>
                 <button
                   onClick={fetchInvoices}
-                  className="p-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl text-slate-600 transition-colors"
+                  className="p-2 bg-ivory-50 hover:bg-ivory-100 border border-sand rounded-xl text-charcoal-600 transition-colors"
                 >
                   <RefreshCw className="w-4 h-4" />
                 </button>
@@ -418,17 +418,17 @@ export default function PaymentsLedgerPage() {
 
               {loadingInvoices ? (
                 <div className="p-12 text-center">
-                  <Loader2 className="w-8 h-8 text-emerald-600 animate-spin mx-auto" />
+                  <Loader2 className="w-8 h-8 text-forest-700 animate-spin mx-auto" />
                 </div>
               ) : invoices.length === 0 ? (
                 <div className="text-center py-16">
                   <FileText className="w-12 h-12 text-slate-200 mx-auto mb-3" />
-                  <p className="text-xs text-slate-500 font-bold">No generated GST invoices found.</p>
+                  <p className="text-xs text-charcoal-500 font-bold">No generated GST invoices found.</p>
                 </div>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-50 text-slate-500 font-extrabold border-b border-slate-100">
+                    <thead className="bg-ivory-50 text-charcoal-500 font-bold border-b border-sand-light">
                       <tr>
                         <th className="px-5 py-3.5">Invoice #</th>
                         <th className="px-5 py-3.5">Date</th>
@@ -439,23 +439,23 @@ export default function PaymentsLedgerPage() {
                         <th className="px-5 py-3.5 text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 text-slate-700">
+                    <tbody className="divide-y divide-slate-100 text-charcoal-700">
                       {invoices.map((inv) => (
-                        <tr key={inv.invoice_id} className="hover:bg-slate-50/80 transition-colors">
-                          <td className="px-5 py-4 font-bold text-slate-900 flex items-center gap-2">
-                            <FileText className="w-4 h-4 text-emerald-600" />
+                        <tr key={inv.invoice_id} className="hover:bg-ivory-50/80 transition-colors">
+                          <td className="px-5 py-4 font-bold text-charcoal-900 flex items-center gap-2">
+                            <FileText className="w-4 h-4 text-forest-700" />
                             {inv.invoice_number}
                           </td>
-                          <td className="px-5 py-4 text-slate-500">
+                          <td className="px-5 py-4 text-charcoal-500">
                             {formatDate(inv.invoice_date || inv.created_at)}
                           </td>
-                          <td className="px-5 py-4 font-semibold text-slate-700">
+                          <td className="px-5 py-4 font-semibold text-charcoal-700">
                             {formatCurrency(inv.subtotal)}
                           </td>
-                          <td className="px-5 py-4 text-slate-600 font-semibold">
+                          <td className="px-5 py-4 text-charcoal-600 font-semibold">
                             {formatCurrency(inv.tax_amount)}
                           </td>
-                          <td className="px-5 py-4 font-black text-slate-900 text-sm">
+                          <td className="px-5 py-4 font-black text-charcoal-900 text-sm">
                             {formatCurrency(inv.total_amount)}
                           </td>
                           <td className="px-5 py-4">
@@ -464,7 +464,7 @@ export default function PaymentsLedgerPage() {
                           <td className="px-5 py-4 text-right">
                             <Link
                               to={`/invoices/${inv.invoice_id}`}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-extrabold rounded-xl border border-emerald-200 transition-colors"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-forest-50 hover:bg-forest-100 text-forest-800 text-xs font-bold rounded-xl border border-forest-200 transition-colors"
                             >
                               <Eye className="w-3.5 h-3.5" /> View / Print
                             </Link>
@@ -484,14 +484,14 @@ export default function PaymentsLedgerPage() {
         ════════════════════════════════════════════════════════════════════════ */}
         {activeTab === 'refunds' && (
           <div className="space-y-6">
-            <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
-              <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-                <h3 className="text-sm font-extrabold text-slate-900">
+            <div className="bg-white rounded-panel border border-sand overflow-hidden shadow-sm">
+              <div className="px-6 py-4 border-b border-sand-light flex items-center justify-between">
+                <h3 className="text-sm font-bold text-charcoal-900">
                   Refund Requests &amp; Disputed Settlements ({refundsTotal})
                 </h3>
                 <button
                   onClick={fetchRefunds}
-                  className="p-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl text-slate-600 transition-colors"
+                  className="p-2 bg-ivory-50 hover:bg-ivory-100 border border-sand rounded-xl text-charcoal-600 transition-colors"
                 >
                   <RefreshCw className="w-4 h-4" />
                 </button>
@@ -499,17 +499,17 @@ export default function PaymentsLedgerPage() {
 
               {loadingRefunds ? (
                 <div className="p-12 text-center">
-                  <Loader2 className="w-8 h-8 text-emerald-600 animate-spin mx-auto" />
+                  <Loader2 className="w-8 h-8 text-forest-700 animate-spin mx-auto" />
                 </div>
               ) : refunds.length === 0 ? (
                 <div className="text-center py-16">
                   <RotateCcw className="w-12 h-12 text-slate-200 mx-auto mb-3" />
-                  <p className="text-xs text-slate-500 font-bold">No active refund claims.</p>
+                  <p className="text-xs text-charcoal-500 font-bold">No active refund claims.</p>
                 </div>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-50 text-slate-500 font-extrabold border-b border-slate-100">
+                    <thead className="bg-ivory-50 text-charcoal-500 font-bold border-b border-sand-light">
                       <tr>
                         <th className="px-5 py-3.5">Refund ID</th>
                         <th className="px-5 py-3.5">Payment Ref</th>
@@ -519,23 +519,23 @@ export default function PaymentsLedgerPage() {
                         <th className="px-5 py-3.5">Status</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 text-slate-700">
+                    <tbody className="divide-y divide-slate-100 text-charcoal-700">
                       {refunds.map((ref) => (
-                        <tr key={ref.refund_id} className="hover:bg-slate-50/80 transition-colors">
-                          <td className="px-5 py-4 font-mono font-bold text-slate-900">
+                        <tr key={ref.refund_id} className="hover:bg-ivory-50/80 transition-colors">
+                          <td className="px-5 py-4 font-mono font-bold text-charcoal-900">
                             #{ref.refund_id}
                           </td>
-                          <td className="px-5 py-4 font-mono text-slate-500">
+                          <td className="px-5 py-4 font-mono text-charcoal-500">
                             #{ref.payment_id}
                           </td>
                           <td className="px-5 py-4 font-black text-amber-700 text-sm">
                             {formatCurrency(ref.refund_amount)}
                           </td>
                           <td className="px-5 py-4 max-w-xs">
-                            <span className="font-bold text-slate-900 block">{ref.refund_type} Refund</span>
-                            <span className="text-[11px] text-slate-500 line-clamp-1">{ref.refund_reason}</span>
+                            <span className="font-bold text-charcoal-900 block">{ref.refund_type} Refund</span>
+                            <span className="text-[11px] text-charcoal-500 line-clamp-1">{ref.refund_reason}</span>
                           </td>
-                          <td className="px-5 py-4 text-slate-500">
+                          <td className="px-5 py-4 text-charcoal-500">
                             {formatDate(ref.requested_at)}
                           </td>
                           <td className="px-5 py-4">

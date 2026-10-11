@@ -24,9 +24,9 @@ const TASK_TYPE_CONFIG = {
   },
   FERTILIZER: {
     label: 'Nutrient / Fertilizer',
-    color: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+    color: 'bg-forest-100 text-forest-800 border-forest-200',
     icon: Sprout,
-    badgeBg: 'bg-emerald-500 text-white',
+    badgeBg: 'bg-forest-500 text-white',
     borderLeft: 'border-l-emerald-500',
   },
   PESTICIDE: {
@@ -52,9 +52,9 @@ const TASK_TYPE_CONFIG = {
   },
   GENERAL: {
     label: 'Field Activity',
-    color: 'bg-slate-100 text-slate-800 border-slate-200',
+    color: 'bg-ivory-100 text-charcoal-800 border-sand',
     icon: Layers,
-    badgeBg: 'bg-slate-500 text-white',
+    badgeBg: 'bg-ivory-500 text-white',
     borderLeft: 'border-l-slate-500',
   },
 };
@@ -62,7 +62,7 @@ const TASK_TYPE_CONFIG = {
 // ─── Stage Badges ─────────────────────────────────────────────────────────────
 const STAGE_CONFIG = {
   SOWING:      { label: 'Sowing & Germination', color: 'bg-amber-100 text-amber-800 border-amber-200' },
-  GERMINATION: { label: 'Seedling / Tillering', color: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
+  GERMINATION: { label: 'Seedling / Tillering', color: 'bg-forest-100 text-forest-800 border-forest-200' },
   VEGETATIVE:  { label: 'Vegetative Growth',    color: 'bg-teal-100 text-teal-800 border-teal-200' },
   FLOWERING:   { label: 'Flowering & Setting',  color: 'bg-rose-100 text-rose-800 border-rose-200' },
   HARVESTING:  { label: 'Maturity / Harvest',   color: 'bg-violet-100 text-violet-800 border-violet-200' },
@@ -255,46 +255,46 @@ export default function CropCalendarPage() {
   }), [schedules]);
 
   return (
-    <div className="bg-slate-50 min-h-screen">
+    <div className="bg-ivory-50 min-h-screen">
 
       {/* ── Hero Header ──────────────────────────────────────────────────────── */}
       <div className="bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-          <div className="flex items-center gap-2 text-xs text-slate-400 mb-4">
-            <Link to="/" className="hover:text-emerald-400 transition-colors">Home</Link>
+          <div className="flex items-center gap-2 text-xs text-charcoal-400 mb-4">
+            <Link to="/" className="hover:text-forest-400 transition-colors">Home</Link>
             <ChevronRight className="w-3 h-3" />
-            <Link to="/dashboard" className="hover:text-emerald-400 transition-colors">Dashboard</Link>
+            <Link to="/dashboard" className="hover:text-forest-400 transition-colors">Dashboard</Link>
             <ChevronRight className="w-3 h-3" />
             <span className="text-white font-semibold">Crop Calendar &amp; Scheduler</span>
           </div>
 
           <div className="flex items-start justify-between flex-wrap gap-6">
             <div>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/10 text-emerald-400 text-xs font-bold uppercase tracking-wider rounded-full mb-3 border border-white/10">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/10 text-forest-400 text-xs font-bold uppercase tracking-wider rounded-full mb-3 border border-white/10">
                 <CalendarCheck className="w-3.5 h-3.5" /> Seasonal Agronomy Planner
               </span>
-              <h1 className="text-2xl sm:text-4xl font-extrabold leading-tight">
+              <h1 className="text-2xl sm:text-4xl font-bold leading-tight">
                 Crop Calendar &amp;<br />
-                <span className="text-emerald-400">Seasonal Stage Scheduler</span>
+                <span className="text-forest-400">Seasonal Stage Scheduler</span>
               </h1>
-              <p className="text-slate-400 text-sm mt-2 max-w-xl">
+              <p className="text-charcoal-400 text-sm mt-2 max-w-xl">
                 Scientific agronomic timelines, irrigation triggers, and personalized nutrient/spray milestones tailored to your exact sowing date.
               </p>
             </div>
 
             {/* Quick Live Stats Pills */}
             <div className="flex items-center gap-3 flex-wrap">
-              <div className="px-4 py-3 bg-white/5 border border-white/10 rounded-2xl backdrop-blur-sm">
-                <p className="text-[10px] text-slate-400 uppercase font-bold">Active Crops</p>
+              <div className="px-4 py-3 bg-white/5 border border-white/10 rounded-card backdrop-blur-sm">
+                <p className="text-[10px] text-charcoal-400 uppercase font-bold">Active Crops</p>
                 <p className="text-xl font-black text-white">{schedules.length}</p>
               </div>
-              <div className="px-4 py-3 bg-white/5 border border-white/10 rounded-2xl backdrop-blur-sm">
-                <p className="text-[10px] text-emerald-300 uppercase font-bold">Tracked Area</p>
-                <p className="text-xl font-black text-emerald-400">{totalAcres.toFixed(1)} <span className="text-xs">Acres</span></p>
+              <div className="px-4 py-3 bg-white/5 border border-white/10 rounded-card backdrop-blur-sm">
+                <p className="text-[10px] text-forest-400 uppercase font-bold">Tracked Area</p>
+                <p className="text-xl font-black text-forest-400">{totalAcres.toFixed(1)} <span className="text-xs">Acres</span></p>
               </div>
-              <div className="px-4 py-3 bg-white/5 border border-white/10 rounded-2xl backdrop-blur-sm">
+              <div className="px-4 py-3 bg-white/5 border border-white/10 rounded-card backdrop-blur-sm">
                 <p className="text-[10px] text-amber-300 uppercase font-bold">Milestones Done</p>
-                <p className="text-xl font-black text-amber-400">
+                <p className="text-xl font-black text-harvest">
                   {totalCompleted}/{totalTasksCount}
                 </p>
               </div>
@@ -310,8 +310,8 @@ export default function CropCalendarPage() {
                   onClick={() => setSelectedScheduleId(s.schedule_id)}
                   className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
                     selectedScheduleId === s.schedule_id
-                      ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/30'
-                      : 'bg-white/5 text-slate-300 hover:text-white hover:bg-white/10'
+                      ? 'bg-forest-800 text-white shadow-lg shadow-emerald-600/30'
+                      : 'bg-white/5 text-charcoal-400 hover:text-white hover:bg-white/10'
                   }`}
                 >
                   <Sprout className="w-3.5 h-3.5" />
@@ -331,7 +331,7 @@ export default function CropCalendarPage() {
               </button>
               <button
                 onClick={() => setNewScheduleModalOpen(true)}
-                className="flex items-center gap-1.5 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold rounded-xl shadow-lg shadow-emerald-900/30 transition-all"
+                className="flex items-center gap-1.5 px-4 py-2.5 bg-forest-800 hover:bg-forest-700 text-white text-xs font-bold rounded-xl shadow-lg shadow-emerald-900/30 transition-all"
               >
                 <Plus className="w-4 h-4" /> New Crop Schedule
               </button>
@@ -345,30 +345,30 @@ export default function CropCalendarPage() {
 
         {loading ? (
           <div className="space-y-6">
-            <div className="h-44 bg-white rounded-3xl border border-slate-200 animate-pulse" />
-            <div className="h-96 bg-white rounded-3xl border border-slate-200 animate-pulse" />
+            <div className="h-44 bg-white rounded-panel border border-sand animate-pulse" />
+            <div className="h-96 bg-white rounded-panel border border-sand animate-pulse" />
           </div>
         ) : schedules.length === 0 ? (
           /* ── Empty State ──────────────────────────────────────────────────── */
-          <div className="bg-white rounded-3xl border border-slate-200 p-8 sm:p-12 text-center shadow-sm max-w-3xl mx-auto">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-emerald-100 to-teal-100 text-emerald-600 flex items-center justify-center mx-auto mb-4 border border-emerald-200">
+          <div className="bg-white rounded-panel border border-sand p-8 sm:p-12 text-center shadow-sm max-w-3xl mx-auto">
+            <div className="w-16 h-16 rounded-card bg-gradient-to-tr from-forest-100 to-teal-100 text-forest-700 flex items-center justify-center mx-auto mb-4 border border-forest-200">
               <CalendarCheck className="w-8 h-8" />
             </div>
-            <h3 className="text-xl font-extrabold text-slate-900">No Active Crop Calendar Yet</h3>
-            <p className="text-xs text-slate-500 mt-2 max-w-md mx-auto leading-relaxed">
+            <h3 className="text-xl font-bold text-charcoal-900">No Active Crop Calendar Yet</h3>
+            <p className="text-xs text-charcoal-500 mt-2 max-w-md mx-auto leading-relaxed">
               Start your first scientific seasonal schedule. Select your crop, variety, and sowing date to automatically generate irrigation, fertilizer, and spray milestones.
             </p>
 
             <button
               onClick={() => setNewScheduleModalOpen(true)}
-              className="inline-flex items-center gap-2 mt-6 px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold rounded-2xl shadow-lg shadow-emerald-600/30 transition-all"
+              className="inline-flex items-center gap-2 mt-6 px-6 py-3 bg-forest-800 hover:bg-forest-700 text-white text-xs font-bold rounded-card shadow-lg shadow-emerald-600/30 transition-all"
             >
               <Plus className="w-4 h-4" /> Launch Crop Schedule
             </button>
 
             {/* Template Preview Cards */}
-            <div className="mt-10 pt-8 border-t border-slate-100 text-left">
-              <p className="text-xs font-extrabold text-slate-800 uppercase tracking-wider mb-4 text-center">
+            <div className="mt-10 pt-8 border-t border-sand-light text-left">
+              <p className="text-xs font-bold text-charcoal-800 uppercase tracking-wider mb-4 text-center">
                 Supported Agricultural Crop Blueprints
               </p>
               <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-3">
@@ -383,14 +383,14 @@ export default function CropCalendarPage() {
                       }));
                       setNewScheduleModalOpen(true);
                     }}
-                    className="p-3.5 bg-slate-50 hover:bg-emerald-50/50 border border-slate-200 hover:border-emerald-300 rounded-2xl cursor-pointer transition-all group"
+                    className="p-3.5 bg-ivory-50 hover:bg-forest-50/50 border border-sand hover:border-forest-200 rounded-card cursor-pointer transition-all group"
                   >
                     <div className="flex items-center justify-between mb-1.5">
-                      <span className="text-xs font-bold text-slate-900 group-hover:text-emerald-800">{tpl.crop_name}</span>
-                      <span className="text-[10px] font-bold px-2 py-0.5 bg-white border rounded-full text-slate-600">{tpl.duration_days} Days</span>
+                      <span className="text-xs font-bold text-charcoal-900 group-hover:text-forest-800">{tpl.crop_name}</span>
+                      <span className="text-[10px] font-bold px-2 py-0.5 bg-white border rounded-full text-charcoal-600">{tpl.duration_days} Days</span>
                     </div>
-                    <p className="text-[10px] text-slate-400">{tpl.season}</p>
-                    <p className="text-[10px] text-emerald-600 font-bold mt-1">
+                    <p className="text-[10px] text-charcoal-400">{tpl.season}</p>
+                    <p className="text-[10px] text-forest-700 font-bold mt-1">
                       {tpl.tasks_count} Recommended Tasks →
                     </p>
                   </div>
@@ -403,29 +403,29 @@ export default function CropCalendarPage() {
           <div className="space-y-8">
 
             {/* 1. Crop Info & Biological Stage Progress Stepper */}
-            <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+            <div className="bg-white rounded-panel border border-sand p-6 sm:p-8 shadow-sm">
               <div className="flex items-start justify-between flex-wrap gap-4 mb-6">
                 <div>
                   <div className="flex items-center gap-2">
-                    <h2 className="text-xl sm:text-2xl font-black text-slate-900">
+                    <h2 className="text-xl sm:text-2xl font-black text-charcoal-900">
                       {scheduleDetail.crop_name}
                     </h2>
                     {scheduleDetail.variety && (
-                      <span className="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      <span className="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-forest-50 text-forest-800 border border-forest-200">
                         {scheduleDetail.variety}
                       </span>
                     )}
-                    <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase border ${(STAGE_CONFIG[scheduleDetail.stage] || STAGE_CONFIG.SOWING).color}`}>
+                    <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase border ${(STAGE_CONFIG[scheduleDetail.stage] || STAGE_CONFIG.SOWING).color}`}>
                       {(STAGE_CONFIG[scheduleDetail.stage] || STAGE_CONFIG.SOWING).label}
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-4 text-xs text-slate-400 mt-2 flex-wrap font-medium">
+                  <div className="flex items-center gap-4 text-xs text-charcoal-400 mt-2 flex-wrap font-medium">
                     <span>Sown on <strong>{formatDate(scheduleDetail.sowing_date)}</strong></span>
                     <span>•</span>
                     <span>Area: <strong>{scheduleDetail.field_area_acres} Acres</strong></span>
                     <span>•</span>
-                    <span className="text-emerald-700 font-bold">
+                    <span className="text-forest-800 font-bold">
                       Day {scheduleDetail.days_since_sowing} of Season
                     </span>
                     <span>•</span>
@@ -436,13 +436,13 @@ export default function CropCalendarPage() {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => setAddTaskModalOpen(true)}
-                    className="flex items-center gap-1.5 px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-extrabold transition-colors"
+                    className="flex items-center gap-1.5 px-3.5 py-2 bg-ivory-100 hover:bg-ivory-200 text-charcoal-700 rounded-xl text-xs font-bold transition-colors"
                   >
                     <Plus className="w-3.5 h-3.5" /> Add Farm Task
                   </button>
                   <button
                     onClick={() => handleDeleteSchedule(scheduleDetail.schedule_id)}
-                    className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-xl border border-slate-200 transition-colors"
+                    className="p-2 text-charcoal-400 hover:text-red-600 hover:bg-red-50 rounded-xl border border-sand transition-colors"
                     title="Delete Crop Calendar"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -451,16 +451,16 @@ export default function CropCalendarPage() {
               </div>
 
               {/* Biological Stages Progress Stepper */}
-              <div className="pt-4 border-t border-slate-100">
-                <div className="flex items-center justify-between text-xs font-extrabold text-slate-700 mb-3">
+              <div className="pt-4 border-t border-sand-light">
+                <div className="flex items-center justify-between text-xs font-bold text-charcoal-700 mb-3">
                   <span>Biological Crop Stages &amp; Phenology</span>
-                  <span className="text-emerald-600 font-black">{scheduleDetail.progress_pct}% Completed</span>
+                  <span className="text-forest-700 font-black">{scheduleDetail.progress_pct}% Completed</span>
                 </div>
 
                 {/* Progress Bar */}
-                <div className="h-2.5 bg-slate-100 rounded-full overflow-hidden mb-6">
+                <div className="h-2.5 bg-ivory-100 rounded-full overflow-hidden mb-6">
                   <div
-                    className="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all duration-700"
+                    className="h-full bg-gradient-to-r from-forest-700 to-forest-700 rounded-full transition-all duration-700"
                     style={{ width: `${scheduleDetail.progress_pct}%` }}
                   />
                 </div>
@@ -470,28 +470,28 @@ export default function CropCalendarPage() {
                   {scheduleDetail.stages.map((stg, idx) => (
                     <div
                       key={stg.stage}
-                      className={`p-3 rounded-2xl border transition-all ${
+                      className={`p-3 rounded-card border transition-all ${
                         stg.is_current
-                          ? 'bg-emerald-50 border-emerald-400 shadow-sm ring-2 ring-emerald-400/20'
+                          ? 'bg-forest-50 border-forest-500 shadow-sm ring-2 ring-forest-500/20'
                           : stg.is_completed
-                          ? 'bg-slate-50 border-slate-200 opacity-90'
-                          : 'bg-white border-dashed border-slate-200 opacity-60'
+                          ? 'bg-ivory-50 border-sand opacity-90'
+                          : 'bg-white border-dashed border-sand opacity-60'
                       }`}
                     >
                       <div className="flex items-center justify-between mb-1">
-                        <span className="text-[10px] font-black text-slate-400">STAGE {idx + 1}</span>
+                        <span className="text-[10px] font-black text-charcoal-400">STAGE {idx + 1}</span>
                         {stg.is_completed ? (
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                          <CheckCircle2 className="w-3.5 h-3.5 text-forest-700" />
                         ) : stg.is_current ? (
-                          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
+                          <span className="w-2 h-2 rounded-full bg-forest-500 animate-ping" />
                         ) : (
-                          <Clock className="w-3.5 h-3.5 text-slate-300" />
+                          <Clock className="w-3.5 h-3.5 text-charcoal-400" />
                         )}
                       </div>
-                      <p className={`text-xs font-bold truncate ${stg.is_current ? 'text-emerald-900' : 'text-slate-700'}`}>
+                      <p className={`text-xs font-bold truncate ${stg.is_current ? 'text-forest-900' : 'text-charcoal-700'}`}>
                         {stg.title}
                       </p>
-                      <p className="text-[10px] text-slate-400 mt-0.5">
+                      <p className="text-[10px] text-charcoal-400 mt-0.5">
                         Days {stg.start_day}–{stg.end_day}
                       </p>
                     </div>
@@ -501,7 +501,7 @@ export default function CropCalendarPage() {
             </div>
 
             {/* 2. Tasks Filter Bar */}
-            <div className="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm flex items-center justify-between gap-4 flex-wrap">
+            <div className="bg-white rounded-panel border border-sand p-4 shadow-sm flex items-center justify-between gap-4 flex-wrap">
               <div className="flex items-center gap-2 overflow-x-auto pb-1 max-w-full">
                 {[
                   { key: 'ALL', label: `All Tasks (${tasks.length})` },
@@ -514,10 +514,10 @@ export default function CropCalendarPage() {
                   <button
                     key={f.key}
                     onClick={() => setTaskFilter(f.key)}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all ${
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
                       taskFilter === f.key
                         ? 'bg-slate-900 text-white'
-                        : 'bg-slate-50 text-slate-600 hover:bg-slate-100'
+                        : 'bg-ivory-50 text-charcoal-600 hover:bg-ivory-100'
                     }`}
                   >
                     {f.label}
@@ -525,22 +525,22 @@ export default function CropCalendarPage() {
                 ))}
               </div>
 
-              <div className="text-xs text-slate-400 font-bold">
+              <div className="text-xs text-charcoal-400 font-bold">
                 Showing {filteredTasks.length} task{filteredTasks.length !== 1 ? 's' : ''}
               </div>
             </div>
 
             {/* 3. Tasks Timeline List */}
             {detailLoading ? (
-              <div className="p-12 text-center bg-white rounded-3xl border border-slate-200">
-                <Loader2 className="w-8 h-8 text-emerald-600 animate-spin mx-auto" />
-                <p className="text-xs text-slate-400 mt-2">Loading tasks timeline...</p>
+              <div className="p-12 text-center bg-white rounded-panel border border-sand">
+                <Loader2 className="w-8 h-8 text-forest-700 animate-spin mx-auto" />
+                <p className="text-xs text-charcoal-400 mt-2">Loading tasks timeline...</p>
               </div>
             ) : filteredTasks.length === 0 ? (
-              <div className="p-12 text-center bg-white rounded-3xl border border-dashed border-slate-200">
-                <CheckCircle2 className="w-10 h-10 text-emerald-500 mx-auto mb-2" />
-                <p className="text-sm font-bold text-slate-700">No tasks in this view</p>
-                <p className="text-xs text-slate-400 mt-1">All filtered tasks are complete or not applicable.</p>
+              <div className="p-12 text-center bg-white rounded-panel border border-dashed border-sand">
+                <CheckCircle2 className="w-10 h-10 text-forest-600 mx-auto mb-2" />
+                <p className="text-sm font-bold text-charcoal-700">No tasks in this view</p>
+                <p className="text-xs text-charcoal-400 mt-1">All filtered tasks are complete or not applicable.</p>
               </div>
             ) : (
               <div className="grid gap-4">
@@ -552,8 +552,8 @@ export default function CropCalendarPage() {
                   return (
                     <div
                       key={task.task_id}
-                      className={`bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm transition-all border-l-4 ${typeCfg.borderLeft} ${
-                        task.is_completed ? 'opacity-70 bg-slate-50/50' : 'hover:shadow-md'
+                      className={`bg-white rounded-panel border border-sand p-5 sm:p-6 shadow-sm transition-all border-l-4 ${typeCfg.borderLeft} ${
+                        task.is_completed ? 'opacity-70 bg-ivory-50/50' : 'hover:shadow-md'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-4">
@@ -564,13 +564,13 @@ export default function CropCalendarPage() {
                             disabled={taskTogglingId === task.task_id}
                             className={`w-7 h-7 rounded-xl border flex items-center justify-center shrink-0 mt-0.5 transition-all ${
                               task.is_completed
-                                ? 'bg-emerald-600 border-emerald-600 text-white shadow-sm'
-                                : 'border-slate-300 hover:border-emerald-500 hover:bg-emerald-50 text-transparent'
+                                ? 'bg-forest-800 border-forest-700 text-white shadow-sm'
+                                : 'border-sand hover:border-forest-600 hover:bg-forest-50 text-transparent'
                             }`}
                             title={task.is_completed ? 'Mark Pending' : 'Mark Completed'}
                           >
                             {taskTogglingId === task.task_id ? (
-                              <Loader2 className="w-3.5 h-3.5 animate-spin text-slate-400" />
+                              <Loader2 className="w-3.5 h-3.5 animate-spin text-charcoal-400" />
                             ) : (
                               <Check className="w-4 h-4 stroke-[3]" />
                             )}
@@ -582,40 +582,40 @@ export default function CropCalendarPage() {
                               <span className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border ${typeCfg.color}`}>
                                 {typeCfg.label}
                               </span>
-                              <span className="text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">
+                              <span className="text-[10px] font-bold text-charcoal-500 bg-ivory-100 px-2 py-0.5 rounded-md">
                                 Day {task.day_offset} of Crop
                               </span>
                               {task.due_date && (
                                 <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${
-                                  isOverdue ? 'bg-red-100 text-red-700' : 'bg-slate-100 text-slate-600'
+                                  isOverdue ? 'bg-red-100 text-red-700' : 'bg-ivory-100 text-charcoal-600'
                                 }`}>
                                   Due: {formatDate(task.due_date)} {isOverdue && '(Overdue)'}
                                 </span>
                               )}
                             </div>
 
-                            <h4 className={`text-base font-extrabold ${task.is_completed ? 'line-through text-slate-500' : 'text-slate-900'}`}>
+                            <h4 className={`text-base font-bold ${task.is_completed ? 'line-through text-charcoal-500' : 'text-charcoal-900'}`}>
                               {task.task_title}
                             </h4>
 
                             {task.description && (
-                              <p className="text-xs text-slate-600 leading-relaxed max-w-3xl">
+                              <p className="text-xs text-charcoal-600 leading-relaxed max-w-3xl">
                                 {task.description}
                               </p>
                             )}
 
                             {/* Product & Dosage Banner */}
                             {(task.recommended_product_name || task.dosage_instruction) && (
-                              <div className="mt-3 p-3 bg-emerald-50/70 border border-emerald-100 rounded-2xl flex items-center justify-between gap-4 flex-wrap">
+                              <div className="mt-3 p-3 bg-forest-50/70 border border-forest-100 rounded-card flex items-center justify-between gap-4 flex-wrap">
                                 <div className="space-y-0.5">
                                   {task.recommended_product_name && (
                                     <p className="text-xs font-bold text-emerald-950 flex items-center gap-1.5">
-                                      <ShoppingBag className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                                      <ShoppingBag className="w-3.5 h-3.5 text-forest-700 shrink-0" />
                                       Recommended: <strong>{task.recommended_product_name}</strong>
                                     </p>
                                   )}
                                   {task.dosage_instruction && (
-                                    <p className="text-[11px] text-emerald-700">
+                                    <p className="text-[11px] text-forest-800">
                                       Dosage: {task.dosage_instruction}
                                     </p>
                                   )}
@@ -624,7 +624,7 @@ export default function CropCalendarPage() {
                                 {task.recommended_product_name && (
                                   <Link
                                     to={`/marketplace?search=${encodeURIComponent(task.recommended_product_name.split(' ')[0])}`}
-                                    className="inline-flex items-center gap-1 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold rounded-xl shadow-xs transition-colors"
+                                    className="inline-flex items-center gap-1 px-3 py-1.5 bg-forest-800 hover:bg-forest-700 text-white text-xs font-bold rounded-xl shadow-xs transition-colors"
                                   >
                                     Find in Store <ArrowRight className="w-3 h-3" />
                                   </Link>
@@ -633,7 +633,7 @@ export default function CropCalendarPage() {
                             )}
 
                             {task.is_completed && task.completed_at && (
-                              <p className="text-[10px] text-slate-400 pt-1">
+                              <p className="text-[10px] text-charcoal-400 pt-1">
                                 Completed on {formatDate(task.completed_at)}
                               </p>
                             )}
@@ -649,8 +649,8 @@ export default function CropCalendarPage() {
           </div>
         ) : (
           <div className="space-y-6">
-            <div className="h-44 bg-white rounded-3xl border border-slate-200 animate-pulse" />
-            <div className="h-96 bg-white rounded-3xl border border-slate-200 animate-pulse" />
+            <div className="h-44 bg-white rounded-panel border border-sand animate-pulse" />
+            <div className="h-96 bg-white rounded-panel border border-sand animate-pulse" />
           </div>
         )}
 
@@ -665,17 +665,17 @@ export default function CropCalendarPage() {
           onClick={() => setNewScheduleModalOpen(false)}
         >
           <div
-            className="bg-white rounded-3xl border border-slate-200 max-w-lg w-full p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto"
+            className="bg-white rounded-panel border border-sand max-w-lg w-full p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div className="flex items-center justify-between pb-3 border-b border-sand-light">
               <div className="flex items-center gap-2">
-                <Sprout className="w-5 h-5 text-emerald-600" />
-                <h3 className="text-base font-extrabold text-slate-900">Start New Crop Calendar</h3>
+                <Sprout className="w-5 h-5 text-forest-700" />
+                <h3 className="text-base font-bold text-charcoal-900">Start New Crop Calendar</h3>
               </div>
               <button
                 onClick={() => setNewScheduleModalOpen(false)}
-                className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition-colors"
+                className="p-1.5 text-charcoal-400 hover:text-charcoal-600 rounded-lg hover:bg-ivory-100 transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -684,7 +684,7 @@ export default function CropCalendarPage() {
             <form onSubmit={handleCreateScheduleSubmit} className="space-y-4 text-xs">
               {/* Crop Template Selection */}
               <div>
-                <label className="block font-bold text-slate-700 mb-1.5">Select Crop</label>
+                <label className="block font-bold text-charcoal-700 mb-1.5">Select Crop</label>
                 <select
                   value={newScheduleForm.crop_name}
                   onChange={(e) => {
@@ -695,7 +695,7 @@ export default function CropCalendarPage() {
                       variety: selected?.default_varieties[0] || '',
                     }));
                   }}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full px-3.5 py-2.5 bg-ivory-50 border border-sand rounded-xl font-bold text-charcoal-800 focus:outline-none focus:ring-2 focus:ring-forest-600"
                 >
                   {templates.map((t) => (
                     <option key={t.crop_key} value={t.crop_name}>
@@ -708,30 +708,30 @@ export default function CropCalendarPage() {
 
               {/* Variety */}
               <div>
-                <label className="block font-bold text-slate-700 mb-1.5">Crop Variety / Hybrid</label>
+                <label className="block font-bold text-charcoal-700 mb-1.5">Crop Variety / Hybrid</label>
                 <input
                   type="text"
                   placeholder="e.g. HD-2967, Sharbati, Basmati 1121..."
                   value={newScheduleForm.variety}
                   onChange={(e) => setNewScheduleForm((p) => ({ ...p, variety: e.target.value }))}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full px-3.5 py-2.5 bg-ivory-50 border border-sand rounded-xl font-bold text-charcoal-800 focus:outline-none focus:ring-2 focus:ring-forest-600"
                 />
               </div>
 
               {/* Sowing Date & Acres */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1.5">Sowing / Planting Date</label>
+                  <label className="block font-bold text-charcoal-700 mb-1.5">Sowing / Planting Date</label>
                   <input
                     type="date"
                     value={newScheduleForm.sowing_date}
                     onChange={(e) => setNewScheduleForm((p) => ({ ...p, sowing_date: e.target.value }))}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="w-full px-3.5 py-2.5 bg-ivory-50 border border-sand rounded-xl font-bold text-charcoal-800 focus:outline-none focus:ring-2 focus:ring-forest-600"
                     required
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1.5">Field Area (Acres)</label>
+                  <label className="block font-bold text-charcoal-700 mb-1.5">Field Area (Acres)</label>
                   <input
                     type="number"
                     step="0.1"
@@ -739,34 +739,34 @@ export default function CropCalendarPage() {
                     max="1000"
                     value={newScheduleForm.field_area_acres}
                     onChange={(e) => setNewScheduleForm((p) => ({ ...p, field_area_acres: e.target.value }))}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="w-full px-3.5 py-2.5 bg-ivory-50 border border-sand rounded-xl font-bold text-charcoal-800 focus:outline-none focus:ring-2 focus:ring-forest-600"
                     required
                   />
                 </div>
               </div>
 
-              <div className="p-3 bg-emerald-50 border border-emerald-100 rounded-2xl text-[11px] text-emerald-800">
+              <div className="p-3 bg-forest-50 border border-forest-100 rounded-card text-[11px] text-forest-800">
                 <p className="font-bold flex items-center gap-1">
-                  <Info className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <Info className="w-3.5 h-3.5 text-forest-700 shrink-0" />
                   What happens next?
                 </p>
-                <p className="mt-1 leading-relaxed text-emerald-700">
+                <p className="mt-1 leading-relaxed text-forest-800">
                   AgriConnect will automatically generate a tailored timeline with exact irrigation dates, top-dressing splits, weeding schedules, and pest shield alerts.
                 </p>
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-sand-light">
                 <button
                   type="button"
                   onClick={() => setNewScheduleModalOpen(false)}
-                  className="px-4 py-2.5 rounded-xl text-slate-600 font-bold hover:bg-slate-100"
+                  className="px-4 py-2.5 rounded-xl text-charcoal-600 font-bold hover:bg-ivory-100"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submittingSchedule}
-                  className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-extrabold shadow-md shadow-emerald-600/20 flex items-center gap-1.5"
+                  className="px-5 py-2.5 rounded-xl bg-forest-800 hover:bg-forest-700 disabled:opacity-50 text-white font-bold shadow-sm flex items-center gap-1.5"
                 >
                   {submittingSchedule ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
                   {submittingSchedule ? 'Generating...' : 'Generate Crop Plan'}
@@ -786,17 +786,17 @@ export default function CropCalendarPage() {
           onClick={() => setAddTaskModalOpen(false)}
         >
           <div
-            className="bg-white rounded-3xl border border-slate-200 max-w-md w-full p-6 shadow-2xl space-y-4"
+            className="bg-white rounded-panel border border-sand max-w-md w-full p-6 shadow-2xl space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div className="flex items-center justify-between pb-3 border-b border-sand-light">
               <div className="flex items-center gap-2">
-                <CalendarCheck className="w-5 h-5 text-emerald-600" />
-                <h3 className="text-sm font-extrabold text-slate-900">Add Custom Farm Activity</h3>
+                <CalendarCheck className="w-5 h-5 text-forest-700" />
+                <h3 className="text-sm font-bold text-charcoal-900">Add Custom Farm Activity</h3>
               </div>
               <button
                 onClick={() => setAddTaskModalOpen(false)}
-                className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition-colors"
+                className="p-1.5 text-charcoal-400 hover:text-charcoal-600 rounded-lg hover:bg-ivory-100 transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -804,24 +804,24 @@ export default function CropCalendarPage() {
 
             <form onSubmit={handleAddTaskSubmit} className="space-y-3.5 text-xs">
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Task Title</label>
+                <label className="block font-bold text-charcoal-700 mb-1">Task Title</label>
                 <input
                   type="text"
                   placeholder="e.g. Soil testing sample collection"
                   value={newTaskForm.task_title}
                   onChange={(e) => setNewTaskForm((p) => ({ ...p, task_title: e.target.value }))}
-                  className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full px-3.5 py-2 bg-ivory-50 border border-sand rounded-xl font-bold text-charcoal-800 focus:outline-none focus:ring-2 focus:ring-forest-600"
                   required
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Activity Type</label>
+                  <label className="block font-bold text-charcoal-700 mb-1">Activity Type</label>
                   <select
                     value={newTaskForm.task_type}
                     onChange={(e) => setNewTaskForm((p) => ({ ...p, task_type: e.target.value }))}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="w-full px-3 py-2 bg-ivory-50 border border-sand rounded-xl font-bold text-charcoal-800 focus:outline-none focus:ring-2 focus:ring-forest-600"
                   >
                     <option value="GENERAL">Field Activity</option>
                     <option value="IRRIGATION">Irrigation</option>
@@ -832,64 +832,64 @@ export default function CropCalendarPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Day Offset from Sowing</label>
+                  <label className="block font-bold text-charcoal-700 mb-1">Day Offset from Sowing</label>
                   <input
                     type="number"
                     min="0"
                     max="400"
                     value={newTaskForm.day_offset}
                     onChange={(e) => setNewTaskForm((p) => ({ ...p, day_offset: e.target.value }))}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="w-full px-3 py-2 bg-ivory-50 border border-sand rounded-xl font-bold text-charcoal-800 focus:outline-none focus:ring-2 focus:ring-forest-600"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Notes / Instructions</label>
+                <label className="block font-bold text-charcoal-700 mb-1">Notes / Instructions</label>
                 <textarea
                   rows="3"
                   placeholder="Specific field instructions, plot numbers, or notes..."
                   value={newTaskForm.description}
                   onChange={(e) => setNewTaskForm((p) => ({ ...p, description: e.target.value }))}
-                  className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none"
+                  className="w-full px-3.5 py-2 bg-ivory-50 border border-sand rounded-xl text-charcoal-800 focus:outline-none focus:ring-2 focus:ring-forest-600 resize-none"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Recommended Product</label>
+                  <label className="block font-bold text-charcoal-700 mb-1">Recommended Product</label>
                   <input
                     type="text"
                     placeholder="e.g. Zinc Sulphate"
                     value={newTaskForm.recommended_product_name}
                     onChange={(e) => setNewTaskForm((p) => ({ ...p, recommended_product_name: e.target.value }))}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="w-full px-3 py-2 bg-ivory-50 border border-sand rounded-xl text-charcoal-800 focus:outline-none focus:ring-2 focus:ring-forest-600"
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Dosage</label>
+                  <label className="block font-bold text-charcoal-700 mb-1">Dosage</label>
                   <input
                     type="text"
                     placeholder="e.g. 10 kg / acre"
                     value={newTaskForm.dosage_instruction}
                     onChange={(e) => setNewTaskForm((p) => ({ ...p, dosage_instruction: e.target.value }))}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="w-full px-3 py-2 bg-ivory-50 border border-sand rounded-xl text-charcoal-800 focus:outline-none focus:ring-2 focus:ring-forest-600"
                   />
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-sand-light">
                 <button
                   type="button"
                   onClick={() => setAddTaskModalOpen(false)}
-                  className="px-4 py-2 rounded-xl text-slate-600 font-bold hover:bg-slate-100"
+                  className="px-4 py-2 rounded-xl text-charcoal-600 font-bold hover:bg-ivory-100"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submittingTask}
-                  className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-extrabold shadow-md shadow-emerald-600/20 flex items-center gap-1.5"
+                  className="px-5 py-2 rounded-xl bg-forest-800 hover:bg-forest-700 disabled:opacity-50 text-white font-bold shadow-sm flex items-center gap-1.5"
                 >
                   {submittingTask ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
                   {submittingTask ? 'Adding...' : 'Add Activity'}

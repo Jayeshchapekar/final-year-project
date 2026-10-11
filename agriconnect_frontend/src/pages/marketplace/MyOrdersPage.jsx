@@ -17,13 +17,13 @@ const ORDER_STATUS = {
   PENDING:   { label: 'Pending',   color: 'bg-amber-100 text-amber-700 border-amber-200',      dot: 'bg-amber-400',   icon: AlertCircle },
   CONFIRMED: { label: 'Confirmed', color: 'bg-blue-100 text-blue-700 border-blue-200',          dot: 'bg-blue-400',    icon: CheckCircle2 },
   SHIPPED:   { label: 'Shipped',   color: 'bg-violet-100 text-violet-700 border-violet-200',    dot: 'bg-violet-400',  icon: Truck },
-  DELIVERED: { label: 'Delivered', color: 'bg-emerald-100 text-emerald-700 border-emerald-200', dot: 'bg-emerald-400', icon: BadgeCheck },
+  DELIVERED: { label: 'Delivered', color: 'bg-forest-100 text-forest-800 border-forest-200', dot: 'bg-forest-600', icon: BadgeCheck },
   CANCELLED: { label: 'Cancelled', color: 'bg-red-100 text-red-600 border-red-200',             dot: 'bg-red-400',     icon: XCircle },
 };
 
 const REFUND_STATUS_STYLE = {
   PENDING:   'bg-amber-50 text-amber-700 border-amber-200',
-  APPROVED:  'bg-emerald-50 text-emerald-700 border-emerald-200',
+  APPROVED:  'bg-forest-50 text-forest-800 border-forest-200',
   REJECTED:  'bg-red-50 text-red-600 border-red-200',
   PROCESSED: 'bg-blue-50 text-blue-700 border-blue-200',
 };
@@ -41,7 +41,7 @@ const REFUND_REASONS = [
 const StatusBadge = React.memo(function StatusBadge({ status }) {
   const cfg = ORDER_STATUS[status?.toUpperCase()] || ORDER_STATUS.PENDING;
   return (
-    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider border ${cfg.color}`}>
+    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border ${cfg.color}`}>
       <span className={`w-1.5 h-1.5 rounded-full ${cfg.dot}`} />
       {cfg.label}
     </span>
@@ -50,8 +50,8 @@ const StatusBadge = React.memo(function StatusBadge({ status }) {
 
 const PAY_STYLES = {
   PENDING:  'bg-amber-50 text-amber-700 border-amber-200',
-  PAID:     'bg-emerald-50 text-emerald-700 border-emerald-200',
-  REFUNDED: 'bg-slate-100 text-slate-600 border-slate-200',
+  PAID:     'bg-forest-50 text-forest-800 border-forest-200',
+  REFUNDED: 'bg-ivory-100 text-charcoal-600 border-sand',
 };
 
 // ── Refund Request Modal ──────────────────────────────────────────────────────
@@ -86,7 +86,7 @@ function RefundModal({ order, onClose, onSuccess }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-      <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div className="bg-white rounded-panel shadow-2xl w-full max-w-md overflow-hidden">
         {/* Header */}
         <div className="bg-gradient-to-r from-amber-500 to-orange-500 p-5 text-white">
           <div className="flex items-center justify-between">
@@ -95,7 +95,7 @@ function RefundModal({ order, onClose, onSuccess }) {
                 <RotateCcw className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="font-extrabold text-base">Request Refund</h3>
+                <h3 className="font-bold text-base">Request Refund</h3>
                 <p className="text-orange-100 text-xs">Order #{order.order_code}</p>
               </div>
             </div>
@@ -107,24 +107,24 @@ function RefundModal({ order, onClose, onSuccess }) {
 
         <form onSubmit={handleSubmit} className="p-6 space-y-5">
           {/* Amount */}
-          <div className="flex items-center gap-3 p-4 bg-slate-50 rounded-2xl border border-slate-200">
-            <div className="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center">
-              <IndianRupee className="w-5 h-5 text-emerald-600" />
+          <div className="flex items-center gap-3 p-4 bg-ivory-50 rounded-card border border-sand">
+            <div className="w-10 h-10 bg-forest-100 rounded-xl flex items-center justify-center">
+              <IndianRupee className="w-5 h-5 text-forest-700" />
             </div>
             <div>
-              <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Refund Amount</p>
-              <p className="text-xl font-extrabold text-slate-900">{formatCurrency(order.total_amount)}</p>
+              <p className="text-[10px] text-charcoal-400 font-bold uppercase tracking-wider">Refund Amount</p>
+              <p className="text-xl font-bold text-charcoal-900">{formatCurrency(order.total_amount)}</p>
             </div>
-            <span className="ml-auto px-2.5 py-1 bg-blue-100 text-blue-700 text-[10px] font-extrabold rounded-full border border-blue-200 uppercase">FULL</span>
+            <span className="ml-auto px-2.5 py-1 bg-blue-100 text-blue-700 text-[10px] font-bold rounded-full border border-blue-200 uppercase">FULL</span>
           </div>
 
           {/* Reason */}
           <div>
-            <label className="block text-[10px] font-extrabold text-slate-500 uppercase tracking-widest mb-2">Reason for Refund</label>
+            <label className="block text-[10px] font-bold text-charcoal-500 uppercase tracking-widest mb-2">Reason for Refund</label>
             <select
               value={reason}
               onChange={e => setReason(e.target.value)}
-              className="w-full py-2.5 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 focus:bg-white transition-all"
+              className="w-full py-2.5 px-3.5 bg-ivory-50 border border-sand rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 focus:bg-white transition-all"
             >
               {REFUND_REASONS.map(r => <option key={r} value={r}>{r}</option>)}
             </select>
@@ -132,13 +132,13 @@ function RefundModal({ order, onClose, onSuccess }) {
 
           {reason === 'Other' && (
             <div>
-              <label className="block text-[10px] font-extrabold text-slate-500 uppercase tracking-widest mb-2">Please describe</label>
+              <label className="block text-[10px] font-bold text-charcoal-500 uppercase tracking-widest mb-2">Please describe</label>
               <textarea
                 value={customReason}
                 onChange={e => setCustomReason(e.target.value)}
                 placeholder="Explain why you're requesting a refund..."
                 rows={3}
-                className="w-full py-2.5 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 focus:bg-white transition-all resize-none"
+                className="w-full py-2.5 px-3.5 bg-ivory-50 border border-sand rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 focus:bg-white transition-all resize-none"
               />
             </div>
           )}
@@ -160,7 +160,7 @@ function RefundModal({ order, onClose, onSuccess }) {
               {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <RotateCcw className="w-4 h-4" />}
               {submitting ? 'Submitting...' : 'Submit Refund Request'}
             </button>
-            <button type="button" onClick={onClose} className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold rounded-xl transition-colors">
+            <button type="button" onClick={onClose} className="px-4 py-2.5 bg-ivory-100 hover:bg-ivory-200 text-charcoal-700 text-sm font-semibold rounded-xl transition-colors">
               Cancel
             </button>
           </div>
@@ -184,24 +184,24 @@ const OrderCard = React.memo(function OrderCard({ order, refunds, onCancel, onRe
 
   const accentColors = {
     PENDING: 'bg-amber-400', CONFIRMED: 'bg-blue-500', SHIPPED: 'bg-violet-500',
-    DELIVERED: 'bg-emerald-500', CANCELLED: 'bg-red-400',
+    DELIVERED: 'bg-forest-500', CANCELLED: 'bg-red-400',
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition-all">
+    <div className="bg-white rounded-card border border-sand overflow-hidden shadow-sm hover:shadow-md transition-all">
       <div className={`h-1 w-full ${accentColors[status] || 'bg-slate-300'}`} />
 
       <div className="p-5">
         {/* Header */}
         <div className="flex items-start justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-100 to-teal-100 flex items-center justify-center border border-emerald-200">
-              <ShoppingBag className="w-5 h-5 text-emerald-600" />
+            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-forest-100 to-teal-100 flex items-center justify-center border border-forest-200">
+              <ShoppingBag className="w-5 h-5 text-forest-700" />
             </div>
             <div>
-              <p className="text-xs font-extrabold text-slate-900">Order #{order.order_code}</p>
-              <p className="text-[10px] text-slate-400 mt-0.5">{order.ordered_at ? formatDate(order.ordered_at) : '—'}</p>
-              <p className="text-[10px] text-slate-400">{order.items?.length || 0} item{order.items?.length !== 1 ? 's' : ''}</p>
+              <p className="text-xs font-bold text-charcoal-900">Order #{order.order_code}</p>
+              <p className="text-[10px] text-charcoal-400 mt-0.5">{order.ordered_at ? formatDate(order.ordered_at) : '—'}</p>
+              <p className="text-[10px] text-charcoal-400">{order.items?.length || 0} item{order.items?.length !== 1 ? 's' : ''}</p>
             </div>
           </div>
           <div className="flex flex-col items-end gap-1.5">
@@ -218,9 +218,9 @@ const OrderCard = React.memo(function OrderCard({ order, refunds, onCancel, onRe
         </div>
 
         {/* Total */}
-        <div className="flex items-center gap-2 mt-4 pt-4 border-t border-slate-100">
-          <IndianRupee className="w-4 h-4 text-emerald-500" />
-          <p className="text-lg font-extrabold text-slate-900">{formatCurrency(order.total_amount)}</p>
+        <div className="flex items-center gap-2 mt-4 pt-4 border-t border-sand-light">
+          <IndianRupee className="w-4 h-4 text-forest-600" />
+          <p className="text-lg font-bold text-charcoal-900">{formatCurrency(order.total_amount)}</p>
         </div>
 
         {/* Items toggle */}
@@ -228,7 +228,7 @@ const OrderCard = React.memo(function OrderCard({ order, refunds, onCancel, onRe
           <div className="mt-3">
             <button
               onClick={() => setExpanded(e => !e)}
-              className="text-[10px] text-emerald-600 font-bold hover:underline flex items-center gap-1"
+              className="text-[10px] text-forest-700 font-bold hover:underline flex items-center gap-1"
             >
               <Package className="w-3 h-3" />
               {expanded ? 'Hide items' : `View ${order.items.length} item(s)`}
@@ -237,12 +237,12 @@ const OrderCard = React.memo(function OrderCard({ order, refunds, onCancel, onRe
             {expanded && (
               <div className="mt-2 space-y-1.5">
                 {order.items.map(item => (
-                  <div key={item.order_item_id} className="flex items-center justify-between text-xs bg-slate-50 rounded-xl px-3 py-2 border border-slate-100">
+                  <div key={item.order_item_id} className="flex items-center justify-between text-xs bg-ivory-50 rounded-xl px-3 py-2 border border-sand-light">
                     <div>
-                      <p className="font-bold text-slate-800">{item.product_name}</p>
-                      <p className="text-slate-400">{item.quantity} × {formatCurrency(item.unit_price)} / {item.unit}</p>
+                      <p className="font-bold text-charcoal-800">{item.product_name}</p>
+                      <p className="text-charcoal-400">{item.quantity} × {formatCurrency(item.unit_price)} / {item.unit}</p>
                     </div>
-                    <p className="font-extrabold text-slate-800">{formatCurrency(item.total_price)}</p>
+                    <p className="font-bold text-charcoal-800">{formatCurrency(item.total_price)}</p>
                   </div>
                 ))}
               </div>
@@ -266,7 +266,7 @@ const OrderCard = React.memo(function OrderCard({ order, refunds, onCancel, onRe
                 {orderRefunds.map((r, i) => (
                   <div key={i} className={`p-3 rounded-xl border text-xs ${REFUND_STATUS_STYLE[r.refund_status?.toUpperCase()] || REFUND_STATUS_STYLE.PENDING}`}>
                     <div className="flex items-center justify-between mb-1">
-                      <span className="font-extrabold uppercase tracking-wider text-[10px]">{r.refund_status}</span>
+                      <span className="font-bold uppercase tracking-wider text-[10px]">{r.refund_status}</span>
                       <span className="font-bold">{formatCurrency(r.refund_amount)}</span>
                     </div>
                     <p className="opacity-80">{r.refund_reason}</p>
@@ -280,11 +280,11 @@ const OrderCard = React.memo(function OrderCard({ order, refunds, onCancel, onRe
         )}
 
         {/* Actions */}
-        <div className="mt-4 pt-4 border-t border-slate-100 flex items-center gap-2 flex-wrap">
+        <div className="mt-4 pt-4 border-t border-sand-light flex items-center gap-2 flex-wrap">
           {order.payment_method === 'ONLINE' && order.payment_status?.toUpperCase() !== 'PAID' && order.order_status?.toUpperCase() !== 'CANCELLED' && (
             <button
               onClick={() => onPayNow(order)}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-colors shadow-sm shadow-emerald-600/20"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-forest-800 hover:bg-forest-700 text-white text-xs font-bold rounded-xl transition-colors shadow-sm shadow-emerald-600/20"
             >
               <CreditCard className="w-3.5 h-3.5" /> Pay with Razorpay
             </button>
@@ -307,7 +307,7 @@ const OrderCard = React.memo(function OrderCard({ order, refunds, onCancel, onRe
           )}
           <Link
             to={`/payments`}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-600 text-xs font-bold rounded-xl border border-slate-200 transition-colors ml-auto"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-ivory-50 hover:bg-ivory-100 text-charcoal-600 text-xs font-bold rounded-xl border border-sand transition-colors ml-auto"
           >
             <FileText className="w-3.5 h-3.5" /> View Invoice
           </Link>
@@ -386,7 +386,7 @@ export default function MyOrdersPage() {
   ), [orders, activeFilter]);
 
   return (
-    <div className="bg-slate-50 min-h-screen">
+    <div className="bg-ivory-50 min-h-screen">
 
       {/* Refund Modal */}
       {refundTarget && (
@@ -400,18 +400,18 @@ export default function MyOrdersPage() {
       {/* Hero Banner */}
       <div className="bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-          <div className="flex items-center gap-2 text-xs text-slate-400 mb-4">
-            <Link to="/" className="hover:text-emerald-400">Home</Link>
+          <div className="flex items-center gap-2 text-xs text-charcoal-400 mb-4">
+            <Link to="/" className="hover:text-forest-400">Home</Link>
             <ChevronRight className="w-3 h-3" />
             <span className="text-white font-semibold">My Orders</span>
           </div>
           <div className="flex items-start justify-between flex-wrap gap-4">
             <div>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/10 text-emerald-400 text-xs font-bold uppercase tracking-wider rounded-full mb-3 border border-white/10">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/10 text-forest-400 text-xs font-bold uppercase tracking-wider rounded-full mb-3 border border-white/10">
                 <ShoppingBag className="w-3.5 h-3.5" /> Order History
               </span>
-              <h1 className="text-2xl sm:text-3xl font-extrabold">My Orders</h1>
-              <p className="text-slate-400 text-sm mt-1">Track purchases, view invoices & manage refunds.</p>
+              <h1 className="text-2xl sm:text-3xl font-bold">My Orders</h1>
+              <p className="text-charcoal-400 text-sm mt-1">Track purchases, view invoices & manage refunds.</p>
             </div>
             <button onClick={fetchData} className="flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 text-white text-xs font-bold rounded-xl border border-white/20 transition-all">
               <RefreshCw className="w-3.5 h-3.5" /> Refresh
@@ -422,14 +422,14 @@ export default function MyOrdersPage() {
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-6">
             {[
               { label: 'Total',     value: stats.total,     color: 'text-white',         bg: 'bg-white/10',        border: 'border-white/10' },
-              { label: 'Pending',   value: stats.pending,   color: 'text-amber-400',     bg: 'bg-amber-500/10',    border: 'border-amber-500/20' },
-              { label: 'Delivered', value: stats.delivered, color: 'text-emerald-400',   bg: 'bg-emerald-500/10',  border: 'border-emerald-500/20' },
+              { label: 'Pending',   value: stats.pending,   color: 'text-harvest',     bg: 'bg-amber-500/10',    border: 'border-amber-500/20' },
+              { label: 'Delivered', value: stats.delivered, color: 'text-forest-400',   bg: 'bg-forest-500/10',  border: 'border-forest-600/20' },
               { label: 'Cancelled', value: stats.cancelled, color: 'text-red-400',       bg: 'bg-red-500/10',      border: 'border-red-500/20' },
               { label: 'Refunds',   value: stats.refunds,   color: 'text-orange-300',    bg: 'bg-orange-500/10',   border: 'border-orange-500/20' },
             ].map((s, i) => (
               <div key={i} className={`flex items-center gap-3 px-4 py-3 rounded-xl border ${s.border} ${s.bg}`}>
-                <p className={`text-xl font-extrabold ${s.color}`}>{s.value}</p>
-                <p className="text-[10px] text-slate-400 font-medium">{s.label}</p>
+                <p className={`text-xl font-bold ${s.color}`}>{s.value}</p>
+                <p className="text-[10px] text-charcoal-400 font-medium">{s.label}</p>
               </div>
             ))}
           </div>
@@ -444,12 +444,12 @@ export default function MyOrdersPage() {
             <button key={f.key} onClick={() => setActiveFilter(f.key)}
               className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl whitespace-nowrap border transition-all ${
                 activeFilter === f.key
-                  ? 'bg-emerald-600 text-white border-emerald-600 shadow-md shadow-emerald-600/20'
-                  : 'bg-white text-slate-600 border-slate-200 hover:border-emerald-300'
+                  ? 'bg-forest-800 text-white border-forest-700 shadow-sm'
+                  : 'bg-white text-charcoal-600 border-sand hover:border-forest-200'
               }`}
             >
               {f.label}
-              <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-extrabold ${activeFilter === f.key ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}`}>
+              <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${activeFilter === f.key ? 'bg-white/20 text-white' : 'bg-ivory-100 text-charcoal-500'}`}>
                 {f.count}
               </span>
             </button>
@@ -458,14 +458,14 @@ export default function MyOrdersPage() {
 
         {loading ? (
           <div className="space-y-4">
-            {[1, 2, 3].map(n => <div key={n} className="h-44 bg-white rounded-2xl border border-slate-200 animate-pulse" />)}
+            {[1, 2, 3].map(n => <div key={n} className="h-44 bg-white rounded-card border border-sand animate-pulse" />)}
           </div>
         ) : filtered.length === 0 ? (
-          <div className="text-center py-20 bg-white rounded-2xl border border-dashed border-slate-200">
+          <div className="text-center py-20 bg-white rounded-card border border-dashed border-sand">
             <ShoppingBag className="w-12 h-12 text-slate-200 mx-auto mb-4" />
-            <h3 className="text-base font-bold text-slate-600">{activeFilter !== 'all' ? `No ${activeFilter.toLowerCase()} orders` : 'No orders yet'}</h3>
-            <p className="text-xs text-slate-400 mt-1">Browse the marketplace and place your first order!</p>
-            <Link to="/marketplace" className="inline-flex items-center gap-2 mt-5 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-md shadow-emerald-600/20 transition-all">
+            <h3 className="text-base font-bold text-charcoal-600">{activeFilter !== 'all' ? `No ${activeFilter.toLowerCase()} orders` : 'No orders yet'}</h3>
+            <p className="text-xs text-charcoal-400 mt-1">Browse the marketplace and place your first order!</p>
+            <Link to="/marketplace" className="inline-flex items-center gap-2 mt-5 px-5 py-2.5 bg-forest-800 hover:bg-forest-700 text-white text-xs font-bold rounded-xl shadow-sm transition-all">
               <ShoppingBag className="w-3.5 h-3.5" /> Shop Now
             </Link>
           </div>

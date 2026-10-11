@@ -53,17 +53,17 @@ function CookieConsentBannerComponent() {
     <aside
       aria-label="Cookie preferences and consent"
       role="region"
-      className="fixed bottom-3 left-3 right-3 sm:left-6 sm:right-auto sm:max-w-md z-50 bg-slate-900/95 backdrop-blur-md text-white p-5 rounded-2xl border border-slate-700 shadow-2xl shadow-black/40 text-xs animate-in fade-in slide-in-from-bottom-5 duration-300"
+      className="fixed bottom-3 left-3 right-3 sm:left-6 sm:right-auto sm:max-w-md z-50 bg-slate-900/95 backdrop-blur-md text-white p-5 rounded-card border border-slate-700 shadow-2xl shadow-black/40 text-xs animate-in fade-in slide-in-from-bottom-5 duration-300"
     >
       <div className="flex items-start gap-3">
-        <div className="w-9 h-9 rounded-xl bg-emerald-600/30 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0 mt-0.5">
+        <div className="w-9 h-9 rounded-xl bg-forest-800/30 border border-forest-600/30 flex items-center justify-center text-forest-400 shrink-0 mt-0.5">
           <Cookie className="w-5 h-5" />
         </div>
         <div className="flex-1 min-w-0">
           <h2 className="text-sm font-bold text-white tracking-wide">Cookie &amp; Privacy Preferences</h2>
-          <p className="text-slate-300 mt-1.5 leading-relaxed">
+          <p className="text-charcoal-400 mt-1.5 leading-relaxed">
             We use essential technical cookies to enable secure logins and equipment transactions. With your permission, we also use privacy-first analytics to improve platform performance. Read our{' '}
-            <Link to="/privacy-policy" className="text-emerald-400 font-semibold underline hover:text-emerald-300">
+            <Link to="/privacy-policy" className="text-forest-400 font-semibold underline hover:text-forest-400">
               Privacy Policy
             </Link>.
           </p>
@@ -74,9 +74,9 @@ function CookieConsentBannerComponent() {
               <div className="flex items-center justify-between p-2 rounded-xl bg-slate-800/80 border border-slate-700/60">
                 <div>
                   <p className="font-bold text-white text-xs">Essential System Cookies</p>
-                  <p className="text-[10px] text-slate-400">Required for authentication, security &amp; bookings.</p>
+                  <p className="text-[10px] text-charcoal-400">Required for authentication, security &amp; bookings.</p>
                 </div>
-                <span className="text-[10px] font-bold px-2 py-0.5 bg-emerald-950 text-emerald-400 border border-emerald-800 rounded-md">
+                <span className="text-[10px] font-bold px-2 py-0.5 bg-emerald-950 text-forest-400 border border-emerald-800 rounded-md">
                   Always Active
                 </span>
               </div>
@@ -84,14 +84,14 @@ function CookieConsentBannerComponent() {
               <div className="flex items-center justify-between p-2 rounded-xl bg-slate-800/80 border border-slate-700/60">
                 <div>
                   <p className="font-bold text-white text-xs">Privacy-First Analytics</p>
-                  <p className="text-[10px] text-slate-400">Aggregated page views without personal identification or tracking across sites.</p>
+                  <p className="text-[10px] text-charcoal-400">Aggregated page views without personal identification or tracking across sites.</p>
                 </div>
                 <input
                   type="checkbox"
                   id="cookie-analytics-toggle"
                   checked={analyticsConsent}
                   onChange={(e) => setAnalyticsConsent(e.target.checked)}
-                  className="w-4 h-4 rounded text-emerald-500 focus:ring-emerald-400 cursor-pointer accent-emerald-500"
+                  className="w-4 h-4 rounded text-forest-600 focus:ring-forest-600 cursor-pointer accent-emerald-500"
                   aria-label="Allow privacy-first analytics cookies"
                 />
               </div>
@@ -105,14 +105,14 @@ function CookieConsentBannerComponent() {
                 <button
                   type="button"
                   onClick={() => saveConsent(analyticsConsent)}
-                  className="flex-1 py-2 px-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl transition-colors text-center cursor-pointer shadow-md shadow-emerald-700/30"
+                  className="flex-1 py-2 px-3 bg-forest-800 hover:bg-forest-700 text-white font-bold rounded-xl transition-colors text-center cursor-pointer shadow-md shadow-emerald-700/30"
                 >
                   Save Choices
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowPreferences(false)}
-                  className="py-2 px-3 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl transition-colors cursor-pointer"
+                  className="py-2 px-3 bg-slate-800 hover:bg-slate-700 text-charcoal-400 rounded-xl transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -122,7 +122,7 @@ function CookieConsentBannerComponent() {
                 <button
                   type="button"
                   onClick={() => saveConsent(true)}
-                  className="flex-1 py-2 px-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl transition-colors text-center cursor-pointer shadow-md shadow-emerald-700/30"
+                  className="flex-1 py-2 px-3 bg-forest-800 hover:bg-forest-700 text-white font-bold rounded-xl transition-colors text-center cursor-pointer shadow-md shadow-emerald-700/30"
                 >
                   Accept All
                 </button>
@@ -136,7 +136,7 @@ function CookieConsentBannerComponent() {
                 <button
                   type="button"
                   onClick={() => setShowPreferences(true)}
-                  className="p-2 text-slate-400 hover:text-white rounded-xl transition-colors cursor-pointer"
+                  className="p-2 text-charcoal-400 hover:text-white rounded-xl transition-colors cursor-pointer"
                   title="Customize Preferences"
                   aria-label="Customize Cookie Preferences"
                 >

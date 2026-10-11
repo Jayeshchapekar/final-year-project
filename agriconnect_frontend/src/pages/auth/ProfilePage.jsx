@@ -23,20 +23,20 @@ const KYC_DOCS = [
 
 const VERIFY_BADGE = {
   PENDING:  { label: 'Under Review',  color: 'text-amber-700 bg-amber-100 border-amber-200' },
-  VERIFIED: { label: 'Verified ✓',   color: 'text-emerald-700 bg-emerald-100 border-emerald-200' },
+  VERIFIED: { label: 'Verified ✓',   color: 'text-forest-800 bg-forest-100 border-forest-200' },
   REJECTED: { label: 'Rejected',     color: 'text-red-700 bg-red-100 border-red-200' },
 };
 
 // ── Info Row ─────────────────────────────────────────────────────────────────
 function InfoRow({ icon: Icon, label, value, accent }) {
   return (
-    <div className="flex items-center gap-4 py-3.5 border-b border-slate-100 last:border-0">
-      <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${accent ? 'bg-emerald-100' : 'bg-slate-100'}`}>
-        <Icon className={`w-4 h-4 ${accent ? 'text-emerald-600' : 'text-slate-500'}`} />
+    <div className="flex items-center gap-4 py-3.5 border-b border-sand-light last:border-0">
+      <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${accent ? 'bg-forest-100' : 'bg-ivory-100'}`}>
+        <Icon className={`w-4 h-4 ${accent ? 'text-forest-700' : 'text-charcoal-500'}`} />
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{label}</p>
-        <p className="text-sm font-semibold text-slate-800 mt-0.5 truncate">{value || '—'}</p>
+        <p className="text-[10px] font-bold text-charcoal-400 uppercase tracking-wider">{label}</p>
+        <p className="text-sm font-semibold text-charcoal-800 mt-0.5 truncate">{value || '—'}</p>
       </div>
     </div>
   );
@@ -45,14 +45,14 @@ function InfoRow({ icon: Icon, label, value, accent }) {
 // ── Settings Row ──────────────────────────────────────────────────────────────
 function SettingsRow({ icon: Icon, label, description, children, danger }) {
   return (
-    <div className="flex items-center justify-between py-4 border-b border-slate-100 last:border-0 gap-4">
+    <div className="flex items-center justify-between py-4 border-b border-sand-light last:border-0 gap-4">
       <div className="flex items-center gap-3">
-        <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${danger ? 'bg-red-100' : 'bg-slate-100'}`}>
-          <Icon className={`w-4 h-4 ${danger ? 'text-red-500' : 'text-slate-500'}`} />
+        <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${danger ? 'bg-red-100' : 'bg-ivory-100'}`}>
+          <Icon className={`w-4 h-4 ${danger ? 'text-red-500' : 'text-charcoal-500'}`} />
         </div>
         <div>
-          <p className={`text-sm font-semibold ${danger ? 'text-red-600' : 'text-slate-800'}`}>{label}</p>
-          {description && <p className="text-[11px] text-slate-400 mt-0.5">{description}</p>}
+          <p className={`text-sm font-semibold ${danger ? 'text-red-600' : 'text-charcoal-800'}`}>{label}</p>
+          {description && <p className="text-[11px] text-charcoal-400 mt-0.5">{description}</p>}
         </div>
       </div>
       {children}
@@ -65,11 +65,11 @@ function ProfileAvatar({ user }) {
   const initials = [user?.first_name?.[0], user?.last_name?.[0]].filter(Boolean).join('').toUpperCase() || 'U';
   return (
     <div className="relative inline-block">
-      <div className="w-24 h-24 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 text-white font-extrabold text-3xl flex items-center justify-center shadow-xl shadow-emerald-500/20">
+      <div className="w-24 h-24 rounded-card bg-gradient-to-tr from-forest-700 to-teal-400 text-white font-bold text-3xl flex items-center justify-center shadow-xl shadow-emerald-500/20">
         {initials}
       </div>
-      <button className="absolute -bottom-1 -right-1 w-7 h-7 bg-white border-2 border-emerald-500 rounded-xl flex items-center justify-center shadow hover:bg-emerald-50 transition-colors">
-        <Camera className="w-3.5 h-3.5 text-emerald-600" />
+      <button className="absolute -bottom-1 -right-1 w-7 h-7 bg-white border-2 border-forest-600 rounded-xl flex items-center justify-center shadow hover:bg-forest-50 transition-colors">
+        <Camera className="w-3.5 h-3.5 text-forest-700" />
       </button>
     </div>
   );
@@ -102,11 +102,11 @@ function EditProfileForm({ user, onCancel, onSave }) {
 
   const Field = ({ id, label, name, placeholder, type = 'text' }) => (
     <div>
-      <label htmlFor={id} className="block text-[10px] font-extrabold text-slate-500 uppercase tracking-widest mb-1.5">{label}</label>
+      <label htmlFor={id} className="block text-[10px] font-bold text-charcoal-500 uppercase tracking-widest mb-1.5">{label}</label>
       <input
         id={id} type={type} placeholder={placeholder} value={form[name]}
         onChange={e => setForm(f => ({ ...f, [name]: e.target.value }))}
-        className="w-full py-2.5 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all"
+        className="w-full py-2.5 px-3.5 bg-ivory-50 border border-sand rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-forest-600 focus:bg-white transition-all"
       />
     </div>
   );
@@ -124,12 +124,12 @@ function EditProfileForm({ user, onCancel, onSave }) {
       </div>
       <div className="flex items-center gap-3 pt-2">
         <button type="submit" disabled={saving}
-          className="flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl transition-all shadow-md shadow-emerald-600/20 disabled:opacity-60">
+          className="flex items-center gap-2 px-5 py-2.5 bg-forest-800 hover:bg-forest-700 text-white text-sm font-bold rounded-xl transition-all shadow-sm disabled:opacity-60">
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           {saving ? 'Saving...' : 'Save Changes'}
         </button>
         <button type="button" onClick={onCancel}
-          className="flex items-center gap-2 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold rounded-xl transition-colors">
+          className="flex items-center gap-2 px-4 py-2.5 bg-ivory-100 hover:bg-ivory-200 text-charcoal-700 text-sm font-semibold rounded-xl transition-colors">
           <X className="w-4 h-4" /> Cancel
         </button>
       </div>
@@ -172,33 +172,33 @@ function KycDocumentRow({ doc, uploadedDoc, onUpload }) {
 
   return (
     <div className={`rounded-xl border transition-all ${
-      status === 'VERIFIED' ? 'border-emerald-200 bg-emerald-50/40' :
+      status === 'VERIFIED' ? 'border-forest-200 bg-forest-50/40' :
       status === 'PENDING'  ? 'border-amber-200 bg-amber-50/30' :
       status === 'REJECTED' ? 'border-red-200 bg-red-50/30' :
-                              'border-slate-200 bg-slate-50'
+                              'border-sand bg-ivory-50'
     }`}>
       <div className="flex items-center gap-3 p-3.5">
         {/* Icon */}
         <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0 ${
-          status === 'VERIFIED' ? 'bg-emerald-100' : status ? 'bg-amber-100' : 'bg-slate-200'
+          status === 'VERIFIED' ? 'bg-forest-100' : status ? 'bg-amber-100' : 'bg-ivory-200'
         }`}>
-          {status === 'VERIFIED' ? <CheckCircle2 className="w-5 h-5 text-emerald-600" /> : doc.icon}
+          {status === 'VERIFIED' ? <CheckCircle2 className="w-5 h-5 text-forest-700" /> : doc.icon}
         </div>
 
         {/* Label */}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <p className="text-sm font-bold text-slate-800">{doc.label}</p>
-            {doc.mandatory && <span className="text-[9px] font-extrabold text-red-500 uppercase tracking-wider">Required</span>}
+            <p className="text-sm font-bold text-charcoal-800">{doc.label}</p>
+            {doc.mandatory && <span className="text-[9px] font-bold text-red-500 uppercase tracking-wider">Required</span>}
           </div>
-          <p className="text-[10px] text-slate-400 mt-0.5">{doc.desc}</p>
+          <p className="text-[10px] text-charcoal-400 mt-0.5">{doc.desc}</p>
           {badge && (
-            <span className={`inline-block mt-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${badge.color}`}>
+            <span className={`inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full border ${badge.color}`}>
               {badge.label}
             </span>
           )}
           {uploadedDoc?.uploaded_at && (
-            <p className="text-[9px] text-slate-400 mt-1">Uploaded {formatDate(uploadedDoc.uploaded_at)}</p>
+            <p className="text-[9px] text-charcoal-400 mt-1">Uploaded {formatDate(uploadedDoc.uploaded_at)}</p>
           )}
         </div>
 
@@ -206,19 +206,19 @@ function KycDocumentRow({ doc, uploadedDoc, onUpload }) {
         <div className="flex items-center gap-2 shrink-0">
           {uploadedDoc?.document_url && (
             <a href={sanitizeUrl(uploadedDoc.document_url)} target="_blank" rel="noopener noreferrer"
-              className="w-8 h-8 flex items-center justify-center bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors"
+              className="w-8 h-8 flex items-center justify-center bg-white border border-sand rounded-lg hover:bg-ivory-50 transition-colors"
               title="View uploaded document">
-              <Eye className="w-3.5 h-3.5 text-slate-500" />
+              <Eye className="w-3.5 h-3.5 text-charcoal-500" />
             </a>
           )}
           {status !== 'VERIFIED' && (
             <button
               onClick={() => inputRef.current?.click()}
               disabled={uploading}
-              className={`flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-extrabold rounded-lg transition-all ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-bold rounded-lg transition-all ${
                 status === 'PENDING'
                   ? 'bg-amber-100 text-amber-700 border border-amber-200 hover:bg-amber-200'
-                  : 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm'
+                  : 'bg-forest-800 text-white hover:bg-forest-800 shadow-sm'
               } disabled:opacity-60`}
             >
               {uploading
@@ -242,7 +242,7 @@ function KycDocumentRow({ doc, uploadedDoc, onUpload }) {
           onDragLeave={() => setDragOver(false)}
           onDrop={onDrop}
           className={`mx-3 mb-3 border-2 border-dashed rounded-xl py-3 text-center text-[10px] font-bold transition-all cursor-pointer ${
-            dragOver ? 'border-emerald-400 bg-emerald-50 text-emerald-600' : 'border-slate-200 text-slate-400'
+            dragOver ? 'border-forest-500 bg-forest-50 text-forest-700' : 'border-sand text-charcoal-400'
           }`}
           onClick={() => inputRef.current?.click()}
         >
@@ -277,7 +277,7 @@ export default function ProfilePage() {
 
   const verificationLevel = user?.is_verified ? 'Fully Verified' : 'Basic Verification';
   const verificationColor = user?.is_verified
-    ? 'text-emerald-700 bg-emerald-100 border-emerald-200'
+    ? 'text-forest-800 bg-forest-100 border-forest-200'
     : 'text-amber-700 bg-amber-100 border-amber-200';
 
   // Map uploaded docs by type key for quick lookup
@@ -286,13 +286,13 @@ export default function ProfilePage() {
   const verifiedCount = kycDocs.filter(d => d.verification_status?.toUpperCase() === 'VERIFIED').length;
 
   return (
-    <div className="bg-slate-50 min-h-screen">
+    <div className="bg-ivory-50 min-h-screen">
 
       {/* ── Header Banner ──────────────────────────────────────────── */}
       <div className="bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 text-white">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-          <div className="flex items-center gap-2 text-xs text-slate-400 mb-5">
-            <Link to="/" className="hover:text-emerald-400 transition-colors">Home</Link>
+          <div className="flex items-center gap-2 text-xs text-charcoal-400 mb-5">
+            <Link to="/" className="hover:text-forest-400 transition-colors">Home</Link>
             <ChevronRight className="w-3 h-3" />
             <span className="text-white font-semibold">My Profile</span>
           </div>
@@ -300,29 +300,29 @@ export default function ProfilePage() {
           <div className="flex items-center gap-5 flex-wrap">
             <ProfileAvatar user={user} />
             <div className="flex-1">
-              <h1 className="text-2xl sm:text-3xl font-extrabold">{user?.first_name} {user?.last_name}</h1>
+              <h1 className="text-2xl sm:text-3xl font-bold">{user?.first_name} {user?.last_name}</h1>
               <div className="flex items-center gap-2 mt-1 flex-wrap">
                 {user?.phone && (
-                  <span className="flex items-center gap-1 text-xs text-slate-400">
+                  <span className="flex items-center gap-1 text-xs text-charcoal-400">
                     <Phone className="w-3 h-3" /> +91 {user.phone}
                   </span>
                 )}
                 {user?.district && (
-                  <span className="flex items-center gap-1 text-xs text-slate-400">
+                  <span className="flex items-center gap-1 text-xs text-charcoal-400">
                     <MapPin className="w-3 h-3" /> {user.district}{user?.state ? `, ${user.state}` : ''}
                   </span>
                 )}
               </div>
               <div className="flex items-center gap-2 mt-3 flex-wrap">
-                <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider border ${verificationColor}`}>
+                <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border ${verificationColor}`}>
                   <BadgeCheck className="w-3 h-3" /> {verificationLevel}
                 </span>
                 {user?.role && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/10 text-slate-300 border border-white/10 uppercase tracking-wider">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/10 text-charcoal-400 border border-white/10 uppercase tracking-wider">
                     <User className="w-3 h-3" /> {user.role}
                   </span>
                 )}
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/20">
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-forest-500/20 text-forest-400 border border-forest-600/20">
                   <Zap className="w-3 h-3" /> Active Farmer
                 </span>
               </div>
@@ -346,13 +346,13 @@ export default function ProfilePage() {
           <div className="lg:col-span-2 space-y-5">
 
             {/* Personal Information */}
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-              <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50">
-                <h2 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-                  <User className="w-4 h-4 text-emerald-600" /> Personal Information
+            <div className="bg-white rounded-card border border-sand shadow-sm overflow-hidden">
+              <div className="flex items-center justify-between px-6 py-4 border-b border-sand-light bg-ivory-50">
+                <h2 className="text-sm font-bold text-charcoal-900 flex items-center gap-2">
+                  <User className="w-4 h-4 text-forest-700" /> Personal Information
                 </h2>
                 {!editing && (
-                  <button onClick={() => setEditing(true)} className="text-xs font-bold text-emerald-600 hover:text-emerald-700 flex items-center gap-1 transition-colors">
+                  <button onClick={() => setEditing(true)} className="text-xs font-bold text-forest-700 hover:text-forest-800 flex items-center gap-1 transition-colors">
                     <Edit3 className="w-3 h-3" /> Edit
                   </button>
                 )}
@@ -375,25 +375,25 @@ export default function ProfilePage() {
             </div>
 
             {/* KYC & Document Upload */}
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-              <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50">
-                <h2 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-emerald-600" /> KYC & Document Verification
+            <div className="bg-white rounded-card border border-sand shadow-sm overflow-hidden">
+              <div className="flex items-center justify-between px-6 py-4 border-b border-sand-light bg-ivory-50">
+                <h2 className="text-sm font-bold text-charcoal-900 flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 text-forest-700" /> KYC & Document Verification
                 </h2>
-                <span className="text-[10px] font-extrabold px-2 py-1 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200">
+                <span className="text-[10px] font-bold px-2 py-1 rounded-full bg-forest-100 text-forest-800 border border-forest-200">
                   {verifiedCount} / {KYC_DOCS.length} verified
                 </span>
               </div>
 
               <div className="p-4 space-y-3">
                 {/* Phone — always verified */}
-                <div className="flex items-center gap-3 p-3.5 bg-emerald-50 rounded-xl border border-emerald-200">
-                  <div className="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center text-xl">📱</div>
+                <div className="flex items-center gap-3 p-3.5 bg-forest-50 rounded-xl border border-forest-200">
+                  <div className="w-10 h-10 bg-forest-100 rounded-xl flex items-center justify-center text-xl">📱</div>
                   <div className="flex-1">
-                    <p className="text-sm font-bold text-slate-800">Phone Number</p>
-                    <p className="text-[10px] text-slate-400">OTP Verified</p>
+                    <p className="text-sm font-bold text-charcoal-800">Phone Number</p>
+                    <p className="text-[10px] text-charcoal-400">OTP Verified</p>
                   </div>
-                  <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full border text-emerald-700 bg-emerald-100 border-emerald-200">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border text-forest-800 bg-forest-100 border-forest-200">
                     Verified ✓
                   </span>
                 </div>
@@ -421,15 +421,15 @@ export default function ProfilePage() {
             </div>
 
             {/* Quick Links */}
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-              <div className="px-6 py-4 border-b border-slate-100 bg-slate-50">
-                <h2 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-                  <Zap className="w-4 h-4 text-emerald-600" /> Quick Actions
+            <div className="bg-white rounded-card border border-sand shadow-sm overflow-hidden">
+              <div className="px-6 py-4 border-b border-sand-light bg-ivory-50">
+                <h2 className="text-sm font-bold text-charcoal-900 flex items-center gap-2">
+                  <Zap className="w-4 h-4 text-forest-700" /> Quick Actions
                 </h2>
               </div>
               <div className="p-4 grid grid-cols-2 gap-3">
                 {[
-                  { to: '/my-bookings', icon: Calendar,   label: 'My Bookings',     color: 'text-emerald-600 bg-emerald-50 border-emerald-100' },
+                  { to: '/my-bookings', icon: Calendar,   label: 'My Bookings',     color: 'text-forest-700 bg-forest-50 border-forest-100' },
                   { to: '/equipment',   icon: Tractor,    label: 'Browse Equipment', color: 'text-teal-600 bg-teal-50 border-teal-100' },
                   { to: '/my-orders',   icon: FileText,   label: 'My Orders',        color: 'text-violet-600 bg-violet-50 border-violet-100' },
                   { to: '/mandi',       icon: TrendingUp, label: 'Mandi Prices',     color: 'text-blue-600 bg-blue-50 border-blue-100' },
@@ -448,14 +448,14 @@ export default function ProfilePage() {
           <div className="space-y-5">
 
             {/* Account Status Card */}
-            <div className="bg-gradient-to-br from-emerald-600 to-teal-600 rounded-2xl p-5 text-white shadow-lg shadow-emerald-600/20">
+            <div className="bg-gradient-to-br from-forest-800 to-forest-800 rounded-card p-5 text-white shadow-sm">
               <div className="flex items-center gap-3 mb-4">
                 <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
                   <Award className="w-5 h-5 text-white" />
                 </div>
                 <div>
-                  <p className="text-xs text-emerald-200 font-bold uppercase tracking-wider">Account Level</p>
-                  <p className="text-base font-extrabold">{user?.is_verified ? 'Verified Farmer' : 'Basic Farmer'}</p>
+                  <p className="text-xs text-forest-200 font-bold uppercase tracking-wider">Account Level</p>
+                  <p className="text-base font-bold">{user?.is_verified ? 'Verified Farmer' : 'Basic Farmer'}</p>
                 </div>
               </div>
               <div className="space-y-2">
@@ -467,16 +467,16 @@ export default function ProfilePage() {
                 ].map((f, i) => (
                   <div key={i} className="flex items-center gap-2 text-xs">
                     <div className={`w-4 h-4 rounded-full flex items-center justify-center ${f.done ? 'bg-white' : 'bg-white/20'}`}>
-                      {f.done ? <CheckCircle2 className="w-3 h-3 text-emerald-600" /> : <X className="w-2.5 h-2.5 text-white/50" />}
+                      {f.done ? <CheckCircle2 className="w-3 h-3 text-forest-700" /> : <X className="w-2.5 h-2.5 text-white/50" />}
                     </div>
-                    <span className={f.done ? 'text-white' : 'text-emerald-300'}>{f.label}</span>
+                    <span className={f.done ? 'text-white' : 'text-forest-400'}>{f.label}</span>
                   </div>
                 ))}
               </div>
               {!user?.is_verified && (
                 <button
                   onClick={() => document.getElementById('kyc-section')?.scrollIntoView({ behavior: 'smooth' })}
-                  className="w-full mt-4 py-2 bg-white text-emerald-700 text-xs font-extrabold rounded-xl hover:bg-emerald-50 transition-colors shadow"
+                  className="w-full mt-4 py-2 bg-white text-forest-800 text-xs font-bold rounded-xl hover:bg-forest-50 transition-colors shadow"
                 >
                   Complete KYC →
                 </button>
@@ -484,18 +484,18 @@ export default function ProfilePage() {
             </div>
 
             {/* KYC Progress */}
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-              <h3 className="text-sm font-extrabold text-slate-900 mb-3 flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-emerald-600" /> KYC Progress
+            <div className="bg-white rounded-card border border-sand shadow-sm p-5">
+              <h3 className="text-sm font-bold text-charcoal-900 mb-3 flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-forest-700" /> KYC Progress
               </h3>
               <div className="mb-3">
                 <div className="flex items-center justify-between text-xs mb-1">
-                  <span className="text-slate-500 font-medium">Documents verified</span>
-                  <span className="font-extrabold text-emerald-700">{verifiedCount + 1}/{KYC_DOCS.length + 1}</span>
+                  <span className="text-charcoal-500 font-medium">Documents verified</span>
+                  <span className="font-bold text-forest-800">{verifiedCount + 1}/{KYC_DOCS.length + 1}</span>
                 </div>
-                <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div className="h-2 bg-ivory-100 rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-500"
+                    className="h-full bg-gradient-to-r from-forest-700 to-teal-400 rounded-full transition-all duration-500"
                     style={{ width: `${((verifiedCount + 1) / (KYC_DOCS.length + 1)) * 100}%` }}
                   />
                 </div>
@@ -505,11 +505,11 @@ export default function ProfilePage() {
                   label: d.label,
                   status: uploadedByType[d.key]?.verification_status?.toUpperCase() || 'NOT_UPLOADED',
                 }))].map((item, i) => {
-                  const badge = VERIFY_BADGE[item.status] || { label: 'Not uploaded', color: 'text-slate-500 bg-slate-100 border-slate-200' };
+                  const badge = VERIFY_BADGE[item.status] || { label: 'Not uploaded', color: 'text-charcoal-500 bg-ivory-100 border-sand' };
                   return (
                     <div key={i} className="flex items-center justify-between text-xs">
-                      <span className="text-slate-600 font-medium">{item.label}</span>
-                      <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${badge.color}`}>
+                      <span className="text-charcoal-600 font-medium">{item.label}</span>
+                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${badge.color}`}>
                         {badge.label}
                       </span>
                     </div>
@@ -519,24 +519,24 @@ export default function ProfilePage() {
             </div>
 
             {/* Settings Panel */}
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-              <div className="px-5 py-4 border-b border-slate-100 bg-slate-50">
-                <h2 className="text-sm font-extrabold text-slate-900">Settings</h2>
+            <div className="bg-white rounded-card border border-sand shadow-sm overflow-hidden">
+              <div className="px-5 py-4 border-b border-sand-light bg-ivory-50">
+                <h2 className="text-sm font-bold text-charcoal-900">Settings</h2>
               </div>
               <div className="px-5">
                 <SettingsRow icon={Bell} label="Notifications" description="Booking updates & price alerts">
                   <button
                     onClick={() => setNotifications(n => !n)}
-                    className={`relative w-11 h-6 rounded-full transition-colors ${notifications ? 'bg-emerald-500' : 'bg-slate-300'}`}
+                    className={`relative w-11 h-6 rounded-full transition-colors ${notifications ? 'bg-forest-500' : 'bg-slate-300'}`}
                   >
                     <span className={`absolute top-0.5 w-5 h-5 bg-white rounded-full shadow transition-all ${notifications ? 'left-[22px]' : 'left-0.5'}`} />
                   </button>
                 </SettingsRow>
                 <SettingsRow icon={Lock} label="Change Password" description="Update your login password">
-                  <ChevronRight className="w-4 h-4 text-slate-400" />
+                  <ChevronRight className="w-4 h-4 text-charcoal-400" />
                 </SettingsRow>
                 <SettingsRow icon={Phone} label="Change Phone" description="Update registered mobile number">
-                  <ChevronRight className="w-4 h-4 text-slate-400" />
+                  <ChevronRight className="w-4 h-4 text-charcoal-400" />
                 </SettingsRow>
                 <SettingsRow icon={LogOut} label="Log Out" description="Sign out of your account" danger>
                   <button id="profile-logout-btn" onClick={handleLogout}
@@ -548,18 +548,18 @@ export default function ProfilePage() {
             </div>
 
             {/* Helpline */}
-            <div className="bg-slate-900 rounded-2xl p-5 text-white">
+            <div className="bg-slate-900 rounded-card p-5 text-white">
               <div className="flex items-center gap-2 mb-3">
-                <div className="w-8 h-8 rounded-lg bg-emerald-500/20 flex items-center justify-center">
-                  <Phone className="w-4 h-4 text-emerald-400" />
+                <div className="w-8 h-8 rounded-lg bg-forest-500/20 flex items-center justify-center">
+                  <Phone className="w-4 h-4 text-forest-400" />
                 </div>
                 <p className="text-sm font-bold">Need Help?</p>
               </div>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <p className="text-xs text-charcoal-400 leading-relaxed">
                 Call our Kisan Helpline — available 24/7 for booking support, KYC guidance and equipment queries.
               </p>
               <a href="tel:18003000-2434"
-                className="flex items-center justify-center gap-2 mt-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-extrabold rounded-xl transition-colors">
+                className="flex items-center justify-center gap-2 mt-4 py-2.5 bg-forest-800 hover:bg-forest-700 text-white text-sm font-bold rounded-xl transition-colors">
                 <Phone className="w-4 h-4" /> 1800-3000-2434
               </a>
             </div>
