@@ -58,8 +58,8 @@ function PageLoadingFallback() {
   return (
     <div className="min-h-[60vh] flex items-center justify-center p-8" role="status" aria-live="polite">
       <div className="flex flex-col items-center gap-3">
-        <div className="w-10 h-10 rounded-2xl border-4 border-emerald-200 border-t-emerald-600 animate-spin" />
-        <span className="text-xs font-semibold text-slate-500">Loading page...</span>
+        <div className="w-10 h-10 rounded-xl border-4 border-forest-100 border-t-forest-800 animate-spin" />
+        <span className="text-sm font-medium text-charcoal-500">Loading…</span>
       </div>
     </div>
   );
@@ -74,11 +74,11 @@ export default function App() {
 
   return (
     <Router>
-      <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 overflow-x-hidden">
+      <div className="min-h-screen flex flex-col bg-ivory-50 text-charcoal-900 overflow-x-hidden">
         {/* WCAG AA Skip to Main Content link */}
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:bg-emerald-600 focus:text-white focus:rounded-xl focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-emerald-400 text-xs font-bold"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:bg-forest-800 focus:text-white focus:rounded-btn focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-forest-600 text-sm font-semibold"
         >
           Skip to main content
         </a>

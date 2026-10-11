@@ -29,22 +29,19 @@ function TrustBadgesComponent() {
   ], [t]);
 
   return (
-    <section className="py-12 bg-white border-t border-b border-slate-200/90">
+    <section className="py-14 bg-white border-t border-b border-sand">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 divide-y md:divide-y-0 lg:divide-x divide-slate-200/90 border border-slate-200/90 rounded-2xl bg-slate-50/50">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
           {badges.map((badge, idx) => {
             const Icon = badge.icon;
             return (
-              <div
-                key={idx}
-                className="p-6 flex items-start gap-4 transition-colors hover:bg-white"
-              >
-                <div className="w-11 h-11 rounded-lg bg-emerald-900/10 text-emerald-800 flex items-center justify-center shrink-0 border border-emerald-800/15">
+              <div key={idx} className="flex items-start gap-4">
+                <div className="w-11 h-11 rounded-card bg-forest-50 text-forest-800 flex items-center justify-center shrink-0 border border-forest-100">
                   <Icon className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900 font-heading tracking-tight">{badge.title}</h3>
-                  <p className="text-xs text-slate-600 mt-1 leading-relaxed font-normal">{badge.description}</p>
+                  <h3 className="text-sm font-semibold text-charcoal-900 font-heading">{badge.title}</h3>
+                  <p className="text-sm text-charcoal-500 mt-1 leading-relaxed">{badge.description}</p>
                 </div>
               </div>
             );

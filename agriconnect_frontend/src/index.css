@@ -2,108 +2,105 @@
 
 @layer base {
   :root {
+    /* ─── Typography ─── */
     --font-heading: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+    /* ─── Easing ─── */
     --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
     --ease-smooth: cubic-bezier(0.32, 0.72, 0, 1);
 
-    /* ─── AgriConnect Premium Design System Tokens ─── */
-    /* Forest Greens */
+    /* ─── AgriConnect Design System ─── */
+
+    /* Forest Greens — Primary brand */
     --forest-950: #0a1b12;
     --forest-900: #112a1d;
-    --forest-800: #18412d;
-    --forest-700: #1f543a;
+    --forest-800: #163E2B;
+    --forest-700: #1F543A;
     --forest-600: #29684a;
     --forest-500: #3b8a64;
-    --forest-100: #e3efe7;
-    --forest-50:  #f0f7f3;
+    --forest-400: #52a87e;
+    --forest-300: #7ac4a0;
+    --forest-200: #a8dbc2;
+    --forest-100: #d4ede1;
+    --forest-50:  #eef7f2;
 
-    /* Warm Ivory & Earth Surfaces */
+    /* Warm Ivory — Background surfaces */
     --ivory-50:   #fdfbf7;
     --ivory-100:  #f7f3eb;
     --ivory-200:  #eee7db;
 
-    /* Soil Charcoals */
+    /* Charcoal — Text hierarchy */
     --charcoal-900: #191d1a;
     --charcoal-800: #272f2a;
+    --charcoal-700: #374039;
     --charcoal-600: #49544c;
+    --charcoal-500: #5e6b62;
     --charcoal-400: #738076;
 
-    /* Sand Organic Borders */
+    /* Sand — Borders */
     --border-sand:       #e5dfd5;
     --border-sand-light: #f0ece3;
 
-    /* Harvest Gold & Accent Alerts */
+    /* Harvest Gold — Sparse accent */
     --harvest-gold:       #c68a2e;
     --harvest-gold-hover: #b37924;
     --harvest-soft:       #fcf4e8;
+
+    /* Terracotta — Errors & warnings */
     --terracotta:         #b84a39;
+    --terracotta-soft:    #fdf2f0;
   }
 
   body {
     font-family: var(--font-sans);
     letter-spacing: -0.012em;
-    @apply bg-slate-50 text-slate-900 antialiased min-h-screen selection:bg-emerald-700 selection:text-white;
+    background-color: var(--ivory-50);
+    color: var(--charcoal-900);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-height: 100vh;
   }
 
-  /* Standardized modern agritech sans for all headings */
-  h1, h2, h3, h4, h5, h6, .font-heading, .font-display, .font-serif-brand {
+  ::selection {
+    background-color: var(--forest-800);
+    color: #ffffff;
+  }
+
+  /* Headings use Plus Jakarta Sans */
+  h1, h2, h3, h4, h5, h6, .font-heading {
     font-family: var(--font-heading);
     letter-spacing: -0.025em;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   }
 }
 
-/* ─── AgriConnect Scoped Premium Tokens ─── */
-.bg-ivory {
-  background-color: var(--ivory-50);
-}
-.bg-ivory-card {
-  background-color: #ffffff;
-}
-.bg-ivory-muted {
-  background-color: var(--ivory-100);
-}
-.border-sand {
-  border-color: var(--border-sand);
-}
-.border-sand-light {
-  border-color: var(--border-sand-light);
-}
-.text-charcoal-primary {
-  color: var(--charcoal-900);
-}
-.text-charcoal-muted {
-  color: var(--charcoal-600);
-}
-.text-forest-brand {
-  color: var(--forest-800);
-}
-.bg-forest-primary {
-  background-color: var(--forest-800);
-}
-.bg-forest-primary:hover {
-  background-color: var(--forest-700);
-}
-.bg-forest-dark {
-  background-color: var(--forest-900);
-}
-.bg-forest-rich {
-  background-color: var(--forest-700);
-}
-.bg-harvest-gold {
-  background-color: var(--harvest-gold);
-}
-.bg-harvest-gold:hover {
-  background-color: var(--harvest-gold-hover);
-}
-.text-harvest-gold {
-  color: var(--harvest-gold);
-}
+/* ─── AgriConnect Utility Classes ─── */
+
+/* Backgrounds */
+.bg-ivory         { background-color: var(--ivory-50); }
+.bg-ivory-card    { background-color: #ffffff; }
+.bg-ivory-muted   { background-color: var(--ivory-100); }
+.bg-forest-800    { background-color: var(--forest-800); }
+.bg-forest-900    { background-color: var(--forest-900); }
+.bg-forest-950    { background-color: var(--forest-950); }
+
+/* Text */
+.text-charcoal    { color: var(--charcoal-900); }
+.text-charcoal-secondary { color: var(--charcoal-600); }
+.text-charcoal-muted     { color: var(--charcoal-400); }
+.text-forest      { color: var(--forest-800); }
+.text-harvest     { color: var(--harvest-gold); }
+
+/* Borders */
+.border-sand       { border-color: var(--border-sand); }
+.border-sand-light { border-color: var(--border-sand-light); }
+
+/* Badges */
 .badge-forest {
-  background-color: var(--forest-100);
+  background-color: var(--forest-50);
   color: var(--forest-800);
-  border: 1px solid rgba(24, 65, 45, 0.22);
+  border: 1px solid var(--forest-200);
 }
 .badge-harvest {
   background-color: var(--harvest-soft);
@@ -111,94 +108,33 @@
   border: 1px solid rgba(198, 138, 46, 0.28);
 }
 .badge-terracotta {
-  background-color: #fdf2f0;
+  background-color: var(--terracotta-soft);
   color: var(--terracotta);
   border: 1px solid rgba(184, 74, 57, 0.25);
 }
 
-/* ─── Enterprise Architectural Surfaces ─── */
-.glass-panel {
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(226, 232, 240, 0.9);
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.04);
-}
-
-.glass-panel-dark {
-  background: rgba(10, 25, 18, 0.92);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(16, 185, 129, 0.12);
-  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.3);
-}
-
-.glass-pill {
-  background: rgba(255, 255, 255, 0.8);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(226, 232, 240, 0.8);
-}
-
-/* Crisp double-bezel with crisp structural borders, zero neon blur */
-.double-bezel {
-  padding: 0.25rem;
-  border-radius: 1rem;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-}
-
-.double-bezel-inner {
-  border-radius: calc(1rem - 0.25rem);
-  background: #ffffff;
-  border: 1px solid #edf2f7;
-}
-
-.double-bezel-dark {
-  padding: 0.25rem;
-  border-radius: 1rem;
-  background: #0f1e16;
-  border: 1px solid #1c3628;
-}
-
-.double-bezel-dark-inner {
-  border-radius: calc(1rem - 0.25rem);
-  background: #07150e;
-  border: 1px solid rgba(255, 255, 255, 0.05);
-}
-
-/* Enterprise Hairline Dividers & Metric Grids */
-.metric-divider-x {
-  border-right: 1px solid #e2e8f0;
-}
-
-.metric-divider-dark {
-  border-right: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-/* Custom Scrollbar */
+/* ─── Custom Scrollbar ─── */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #f8fafc;
+  background: var(--ivory-100);
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: var(--charcoal-400);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #10b981;
+  background: var(--forest-700);
 }
 
-/* Smooth Interactive States */
+/* ─── Interactive States ─── */
 button, a {
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 0.2s var(--ease-spring);
 }
 
 :focus-visible {
-  outline: 2px solid #10b981;
+  outline: 2px solid var(--forest-600);
   outline-offset: 2px;
 }
-
