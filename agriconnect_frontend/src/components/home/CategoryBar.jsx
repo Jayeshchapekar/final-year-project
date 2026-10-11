@@ -16,35 +16,34 @@ function CategoryBarComponent() {
   ], [t]);
 
   return (
-    <section className="py-8 bg-white border-b border-slate-200/80">
+    <section className="py-8 bg-[#fdfbf7] border-b border-[#e5dfd5]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between mb-5">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <h2 className="text-base sm:text-lg font-bold text-slate-900 font-heading">
+          <div className="flex items-center gap-2.5">
+            <span className="w-2 h-2 rounded-full bg-[#18412d] animate-pulse" />
+            <h2 className="text-base sm:text-lg font-bold text-[#191d1a] font-heading tracking-tight">
               {t('browseTopCategories')}
             </h2>
           </div>
-          <a href="/marketplace" className="text-xs font-semibold text-emerald-600 hover:text-emerald-700 flex items-center gap-1 group">
+          <a href="/marketplace" className="text-xs font-bold text-[#18412d] hover:text-[#2d6a4f] flex items-center gap-1 group transition-colors">
             {t('viewAllCategories')}
             <span className="inline-block transition-transform group-hover:translate-x-0.5">→</span>
           </a>
         </div>
 
-        <div className="grid grid-cols-4 sm:grid-cols-7 gap-3 sm:gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 sm:gap-4">
           {categories.map((item) => {
             const Icon = item.icon;
             return (
               <a
                 key={item.id}
                 href={item.href}
-                className="group flex flex-col items-center text-center p-3 rounded-2xl hover:bg-slate-50/80 border border-transparent hover:border-slate-200/60 transition-all duration-300 active:scale-95"
+                className="group flex flex-col items-center text-center p-3.5 rounded-xl bg-white hover:bg-[#f7f3eb] border border-[#e5dfd5] hover:border-[#18412d]/40 shadow-[0_1px_3px_rgba(25,29,26,0.04)] hover:shadow-xs transition-all duration-200"
               >
-                <div className={`w-14 h-14 sm:w-16 sm:h-16 rounded-2xl ${item.color} text-white flex items-center justify-center shadow-md shadow-slate-300/40 group-hover:scale-105 group-hover:shadow-lg transition-all duration-300 relative`}>
-                  <div className="absolute inset-0 rounded-2xl bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity" />
-                  <Icon className="w-7 h-7" />
+                <div className="w-12 h-12 rounded-xl bg-[#e3efe7] group-hover:bg-[#18412d] text-[#18412d] group-hover:text-white flex items-center justify-center transition-all duration-200 mb-2.5 shadow-2xs">
+                  <Icon className="w-5 h-5 transition-transform group-hover:scale-110" />
                 </div>
-                <span className="text-xs font-semibold text-slate-700 group-hover:text-emerald-700 mt-2.5 line-clamp-2 leading-tight">
+                <span className="text-xs font-bold text-[#272f2a] group-hover:text-[#18412d] font-heading leading-snug">
                   {item.name}
                 </span>
               </a>

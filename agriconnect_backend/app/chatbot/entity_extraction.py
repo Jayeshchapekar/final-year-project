@@ -11,9 +11,17 @@ match what's actually in equipment_categories / services tables.
 """
 
 import re
-import dateparser
-import dateparser.search
-from datetime import datetime
+from datetime import datetime, timedelta
+try:
+    import dateparser
+    import dateparser.search
+except Exception:
+    dateparser = None
+
+try:
+    from dateutil import parser as dateutil_parser
+except Exception:
+    dateutil_parser = None
 
 
 # ---------- 1. Load known equipment categories & services from DB ----------
@@ -110,15 +118,34 @@ def extract_date(text: str) -> str | None:
     for hi_word, en_word in hindi_date_words.items():
         text_for_parsing = re.sub(rf"\b{hi_word}\b", en_word, text_for_parsing)
 
-    settings = {
-        "PREFER_DATES_FROM": "future",
-        "RELATIVE_BASE": datetime.now()
-    }
-    result = dateparser.search.search_dates(text_for_parsing, settings=settings)
+    if dateparser:
+        try:
+            settings = {
+                "PREFER_DATES_FROM": "future",
+                "RELATIVE_BASE": datetime.now()
+            }
+            result = dateparser.search.search_dates(text_for_parsing, settings=settings)
+            if result:
+                # search_dates returns list of (matched_text, datetime_obj)
+                return result[0][1].strftime("%Y-%m-%d")
+        except Exception:
+            pass
 
-    if result:
-        # search_dates returns list of (matched_text, datetime_obj)
-        return result[0][1].strftime("%Y-%m-%d")
+    now = datetime.now()
+    if "tomorrow" in text_for_parsing:
+        return (now + timedelta(days=1)).strftime("%Y-%m-%d")
+    if "day after tomorrow" in text_for_parsing:
+        return (now + timedelta(days=2)).strftime("%Y-%m-%d")
+    if "today" in text_for_parsing:
+        return now.strftime("%Y-%m-%d")
+
+    if dateutil_parser:
+        try:
+            dt = dateutil_parser.parse(text_for_parsing, fuzzy=True, default=now)
+            return dt.strftime("%Y-%m-%d")
+        except Exception:
+            pass
+
     return None
 
 

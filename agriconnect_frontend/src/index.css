@@ -2,87 +2,178 @@
 
 @layer base {
   :root {
-    --font-display: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-heading: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
     --ease-smooth: cubic-bezier(0.32, 0.72, 0, 1);
+
+    /* ─── AgriConnect Premium Design System Tokens ─── */
+    /* Forest Greens */
+    --forest-950: #0a1b12;
+    --forest-900: #112a1d;
+    --forest-800: #18412d;
+    --forest-700: #1f543a;
+    --forest-600: #29684a;
+    --forest-500: #3b8a64;
+    --forest-100: #e3efe7;
+    --forest-50:  #f0f7f3;
+
+    /* Warm Ivory & Earth Surfaces */
+    --ivory-50:   #fdfbf7;
+    --ivory-100:  #f7f3eb;
+    --ivory-200:  #eee7db;
+
+    /* Soil Charcoals */
+    --charcoal-900: #191d1a;
+    --charcoal-800: #272f2a;
+    --charcoal-600: #49544c;
+    --charcoal-400: #738076;
+
+    /* Sand Organic Borders */
+    --border-sand:       #e5dfd5;
+    --border-sand-light: #f0ece3;
+
+    /* Harvest Gold & Accent Alerts */
+    --harvest-gold:       #c68a2e;
+    --harvest-gold-hover: #b37924;
+    --harvest-soft:       #fcf4e8;
+    --terracotta:         #b84a39;
   }
 
   body {
     font-family: var(--font-sans);
-    letter-spacing: -0.01em;
-    @apply bg-slate-50 text-slate-900 antialiased min-h-screen selection:bg-emerald-500 selection:text-white;
+    letter-spacing: -0.012em;
+    @apply bg-slate-50 text-slate-900 antialiased min-h-screen selection:bg-emerald-700 selection:text-white;
   }
 
-  h1, h2, h3, .font-heading {
-    font-family: var(--font-display);
+  /* Standardized modern agritech sans for all headings */
+  h1, h2, h3, h4, h5, h6, .font-heading, .font-display, .font-serif-brand {
+    font-family: var(--font-heading);
     letter-spacing: -0.025em;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   }
 }
 
-/* ─── Premium Glassmorphism & Double-Bezel Surfaces ─── */
+/* ─── AgriConnect Scoped Premium Tokens ─── */
+.bg-ivory {
+  background-color: var(--ivory-50);
+}
+.bg-ivory-card {
+  background-color: #ffffff;
+}
+.bg-ivory-muted {
+  background-color: var(--ivory-100);
+}
+.border-sand {
+  border-color: var(--border-sand);
+}
+.border-sand-light {
+  border-color: var(--border-sand-light);
+}
+.text-charcoal-primary {
+  color: var(--charcoal-900);
+}
+.text-charcoal-muted {
+  color: var(--charcoal-600);
+}
+.text-forest-brand {
+  color: var(--forest-800);
+}
+.bg-forest-primary {
+  background-color: var(--forest-800);
+}
+.bg-forest-primary:hover {
+  background-color: var(--forest-700);
+}
+.bg-forest-dark {
+  background-color: var(--forest-900);
+}
+.bg-forest-rich {
+  background-color: var(--forest-700);
+}
+.bg-harvest-gold {
+  background-color: var(--harvest-gold);
+}
+.bg-harvest-gold:hover {
+  background-color: var(--harvest-gold-hover);
+}
+.text-harvest-gold {
+  color: var(--harvest-gold);
+}
+.badge-forest {
+  background-color: var(--forest-100);
+  color: var(--forest-800);
+  border: 1px solid rgba(24, 65, 45, 0.22);
+}
+.badge-harvest {
+  background-color: var(--harvest-soft);
+  color: #9c6818;
+  border: 1px solid rgba(198, 138, 46, 0.28);
+}
+.badge-terracotta {
+  background-color: #fdf2f0;
+  color: var(--terracotta);
+  border: 1px solid rgba(184, 74, 57, 0.25);
+}
+
+/* ─── Enterprise Architectural Surfaces ─── */
 .glass-panel {
-  background: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.8);
-  box-shadow: 0 4px 24px -1px rgba(0, 0, 0, 0.04), inset 0 1px 1px 0 rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.04);
 }
 
 .glass-panel-dark {
-  background: rgba(10, 15, 29, 0.82);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.4), inset 0 1px 1px 0 rgba(255, 255, 255, 0.12);
+  background: rgba(10, 25, 18, 0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(16, 185, 129, 0.12);
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.3);
 }
 
 .glass-pill {
-  background: rgba(255, 255, 255, 0.65);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(226, 232, 240, 0.8);
 }
 
-/* Double-Bezel Nested Architecture */
+/* Crisp double-bezel with crisp structural borders, zero neon blur */
 .double-bezel {
-  padding: 0.375rem;
-  border-radius: 1.5rem;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(241, 245, 249, 0.6));
-  border: 1px solid rgba(226, 232, 240, 0.9);
-  box-shadow: 0 8px 30px -4px rgba(0, 0, 0, 0.04);
+  padding: 0.25rem;
+  border-radius: 1rem;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
 }
 
 .double-bezel-inner {
-  border-radius: calc(1.5rem - 0.375rem);
+  border-radius: calc(1rem - 0.25rem);
   background: #ffffff;
-  border: 1px solid rgba(241, 245, 249, 0.8);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9);
+  border: 1px solid #edf2f7;
 }
 
 .double-bezel-dark {
-  padding: 0.375rem;
-  border-radius: 1.5rem;
-  background: linear-gradient(135deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.9));
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 12px 36px -4px rgba(0, 0, 0, 0.5);
+  padding: 0.25rem;
+  border-radius: 1rem;
+  background: #0f1e16;
+  border: 1px solid #1c3628;
 }
 
 .double-bezel-dark-inner {
-  border-radius: calc(1.5rem - 0.375rem);
-  background: rgba(15, 23, 42, 0.95);
+  border-radius: calc(1rem - 0.25rem);
+  background: #07150e;
   border: 1px solid rgba(255, 255, 255, 0.05);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
 }
 
-/* Glow & Ambient Mesh */
-.ambient-glow-emerald {
-  box-shadow: 0 0 50px -10px rgba(16, 185, 129, 0.25);
+/* Enterprise Hairline Dividers & Metric Grids */
+.metric-divider-x {
+  border-right: 1px solid #e2e8f0;
 }
 
-.ambient-glow-amber {
-  box-shadow: 0 0 50px -10px rgba(245, 158, 11, 0.25);
+.metric-divider-dark {
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 /* Custom Scrollbar */

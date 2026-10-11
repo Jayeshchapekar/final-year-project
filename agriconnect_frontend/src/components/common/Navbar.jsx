@@ -88,14 +88,14 @@ export default function Navbar() {
 
         {/* Brand Logo */}
         <Link to="/" className="flex items-center gap-2.5 shrink-0 group">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white shadow-md shadow-emerald-500/20 group-hover:scale-105 transition-transform">
-            <Tractor className="w-6 h-6" />
+          <div className="w-10 h-10 rounded-xl bg-[#072418] border border-emerald-700/50 flex items-center justify-center text-emerald-400 shadow-2xs group-hover:bg-emerald-800 group-hover:text-white transition-all">
+            <Tractor className="w-5 h-5" />
           </div>
           <div>
-            <span className="text-xl font-extrabold bg-gradient-to-r from-emerald-800 to-teal-700 bg-clip-text text-transparent">
+            <span className="text-xl font-bold text-slate-900 tracking-tight font-serif-brand block leading-none">
               AgriConnect
             </span>
-            <span className="block text-[10px] uppercase tracking-widest text-emerald-600 font-semibold -mt-1">
+            <span className="block text-[10px] uppercase tracking-widest text-emerald-800 font-bold mt-0.5">
               {t('tagline')}
             </span>
           </div>

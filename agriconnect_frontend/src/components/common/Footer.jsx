@@ -12,12 +12,12 @@ function FooterComponent() {
           {/* Column 1: Brand & Helpline */}
           <div className="space-y-4">
             <Link to="/" className="flex items-center gap-2.5 group">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white shadow-md shadow-emerald-600/30 group-hover:scale-105 transition-transform">
+              <div className="w-9 h-9 rounded-xl bg-[#072418] border border-emerald-700/50 flex items-center justify-center text-emerald-400 group-hover:bg-emerald-800 group-hover:text-white transition-all">
                 <Tractor className="w-5 h-5" />
               </div>
               <div>
-                <span className="text-lg font-extrabold text-white tracking-wide">AgriConnect</span>
-                <span className="block text-[9px] uppercase tracking-widest text-emerald-400 font-bold -mt-0.5">Smart Farming</span>
+                <span className="text-lg font-bold text-white tracking-tight font-serif-brand block leading-none">AgriConnect</span>
+                <span className="block text-[9px] uppercase tracking-widest text-emerald-400 font-bold mt-0.5">Smart Farming</span>
               </div>
             </Link>
             <p className="text-slate-400 leading-relaxed text-xs">

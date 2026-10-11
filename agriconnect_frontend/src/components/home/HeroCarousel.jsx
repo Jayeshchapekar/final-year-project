@@ -57,80 +57,109 @@ function HeroCarouselComponent() {
   const slide = slides[currentSlide];
 
   return (
-    <div className="relative overflow-hidden bg-slate-950 text-white shadow-2xl border-b border-slate-800">
-      {/* Background Radial Glow */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute -top-40 -left-40 w-96 h-96 bg-emerald-500/15 rounded-full blur-[100px]" />
-        <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-teal-500/10 rounded-full blur-[100px]" />
-      </div>
+    <div className="relative overflow-hidden bg-[#0a1b12] text-white border-b border-[#18412d]/80">
+      {/* Authentic Agricultural Field Photography Backdrop */}
+      <div 
+        className="absolute inset-0 pointer-events-none bg-cover bg-center opacity-30 mix-blend-luminosity scale-105 transition-transform duration-1000"
+        style={{
+          backgroundImage: "url('/images/hero_field.webp')",
+        }}
+      />
+      {/* Dark Forest Calibrated Gradient Overlay for WCAG Contrast */}
+      <div className="absolute inset-0 pointer-events-none bg-gradient-to-r from-[#0a1b12]/95 via-[#112a1d]/85 to-[#0a1b12]/95" />
 
-      <div className={`bg-gradient-to-r ${slide.bgGradient} transition-all duration-700 py-14 md:py-20 relative z-10`}>
+      <div className="transition-all duration-700 py-16 md:py-24 relative z-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             
             {/* Text Content */}
-            <div className="lg:col-span-8 space-y-6">
-              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-white/10 backdrop-blur-md text-emerald-300 text-xs font-semibold tracking-wide rounded-full border border-white/15 shadow-sm">
+            <div className="lg:col-span-7 space-y-7">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-emerald-950/80 text-emerald-300 text-xs font-semibold tracking-wide rounded-full border border-emerald-700/40">
                 <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
-                {slide.badge}
-              </span>
+                <span>{slide.badge}</span>
+              </div>
 
-              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] font-heading">
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.08] text-white">
                 {slide.title}
               </h1>
 
-              <p className="text-slate-300 text-sm sm:text-base lg:text-lg max-w-2xl leading-relaxed font-normal">
+              <p className="text-slate-300 text-base sm:text-lg max-w-2xl leading-relaxed font-normal">
                 {slide.description}
               </p>
 
               <div className="flex flex-wrap items-center gap-4 pt-2">
-                {/* Primary Button-in-Button CTA */}
+                {/* Primary Button-in-Button CTA with solid enterprise brand styling */}
                 <Link
                   to={slide.ctaLink}
-                  className="group inline-flex items-center gap-3 pl-6 pr-2 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm rounded-full shadow-lg shadow-emerald-500/25 transition-all hover:scale-[1.02] active:scale-[0.98]"
+                  className="group inline-flex items-center gap-3 pl-6 pr-2.5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm rounded-lg border border-emerald-500/40 shadow-sm transition-all hover:translate-y-[-1px] active:translate-y-0"
                 >
                   <span>{slide.ctaText}</span>
-                  <span className="w-8 h-8 rounded-full bg-slate-950/10 group-hover:bg-slate-950/20 flex items-center justify-center transition-all group-hover:translate-x-0.5">
+                  <span className="w-7 h-7 rounded-md bg-emerald-800/80 group-hover:bg-emerald-700 flex items-center justify-center transition-transform group-hover:translate-x-0.5">
                     <span className="text-xs">↗</span>
                   </span>
                 </Link>
 
-                {/* Secondary Ghost Glass CTA */}
+                {/* Secondary Crisp Enterprise CTA */}
                 <Link
                   to={slide.secondaryLink}
-                  className="px-6 py-3.5 bg-white/10 hover:bg-white/15 text-white font-semibold text-sm rounded-full border border-white/20 backdrop-blur-md transition-all hover:border-white/30 active:scale-[0.98]"
+                  className="px-6 py-3 bg-slate-900/80 hover:bg-slate-800 text-slate-200 font-semibold text-sm rounded-lg border border-slate-700/80 transition-all active:scale-[0.98]"
                 >
                   {slide.secondaryCta}
                 </Link>
               </div>
 
-              {/* Trust Callout */}
-              <div className="flex flex-wrap items-center gap-6 pt-4 text-xs text-slate-400 border-t border-white/10 mt-6">
+              {/* Trust Callout with Dual-Tone SVG Icons */}
+              <div className="flex flex-wrap items-center gap-6 pt-5 text-xs text-slate-300 border-t border-slate-800/90 mt-6">
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 text-emerald-400" />
                   <span>{t('escrowProtected')}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <PhoneCall className="w-4 h-4 text-amber-400" />
-                  <span>{t('missedCallSupport')}: <strong className="text-slate-200">1800-3000-2434</strong></span>
+                  <PhoneCall className="w-4 h-4 text-emerald-400" />
+                  <span>{t('missedCallSupport')}: <strong className="text-white font-semibold">1800-3000-2434</strong></span>
                 </div>
               </div>
             </div>
 
-            {/* Graphic Illustration Double-Bezel Card */}
-            <div className="lg:col-span-4 hidden lg:flex justify-center">
-              <div className="double-bezel-dark w-full max-w-sm">
-                <div className="double-bezel-dark-inner p-7 text-center">
-                  <div className="w-20 h-20 bg-gradient-to-tr from-emerald-500 to-teal-400 rounded-2xl mx-auto flex items-center justify-center text-slate-950 shadow-xl shadow-emerald-500/30 mb-5 group-hover:scale-105 transition-transform">
-                    <Tractor className="w-10 h-10" />
+            {/* Graphic Illustration Enterprise Telemetry Console */}
+            <div className="lg:col-span-5 hidden lg:flex justify-end">
+              <div className="w-full max-w-md bg-[#0a1b12] border border-emerald-900/60 rounded-2xl p-6 shadow-xl relative overflow-hidden">
+                <div className="flex items-center justify-between pb-4 border-b border-emerald-900/50">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-emerald-900/50 border border-emerald-700/40 text-emerald-400 flex items-center justify-center">
+                      <Tractor className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <div className="text-xs font-bold text-white font-heading uppercase tracking-wider">{t('assuranceTitle')}</div>
+                      <div className="text-[11px] text-emerald-400/90 font-medium">Pan-India Fleet Active</div>
+                    </div>
                   </div>
-                  <h3 className="text-lg font-bold text-white font-heading">{t('assuranceTitle')}</h3>
-                  <p className="text-slate-400 text-xs mt-1.5 leading-relaxed">
-                    {t('assuranceDesc')}
-                  </p>
-                  <div className="mt-5 py-2 px-3 bg-emerald-950/90 rounded-xl border border-emerald-500/30 text-emerald-400 font-bold text-xs tracking-wide">
-                    {t('assuranceBadge')}
+                  <span className="text-[10px] font-bold px-2.5 py-1 bg-emerald-950 text-emerald-300 rounded-md border border-emerald-700/40">
+                    Live Telemetry
+                  </span>
+                </div>
+
+                <div className="mt-5 space-y-3">
+                  <div className="p-3 bg-slate-950/60 rounded-xl border border-emerald-950 flex items-center justify-between">
+                    <span className="text-xs text-slate-400">Available Tractors &amp; Harvesters</span>
+                    <span className="text-sm font-extrabold text-white font-heading">3,400+ Units</span>
                   </div>
+                  <div className="p-3 bg-slate-950/60 rounded-xl border border-emerald-950 flex items-center justify-between">
+                    <span className="text-xs text-slate-400">Payment Protection</span>
+                    <span className="text-xs font-bold text-emerald-400 bg-emerald-950/80 px-2 py-0.5 rounded border border-emerald-800/40">100% Escrow</span>
+                  </div>
+                  <div className="p-3 bg-slate-950/60 rounded-xl border border-emerald-950 flex items-center justify-between">
+                    <span className="text-xs text-slate-400">Verified Machine Operators</span>
+                    <span className="text-sm font-extrabold text-white font-heading">GPS &amp; KYC Checked</span>
+                  </div>
+                </div>
+
+                <p className="text-slate-400 text-xs mt-4 leading-relaxed">
+                  {t('assuranceDesc')}
+                </p>
+
+                <div className="mt-5 py-2.5 px-3 bg-emerald-950/90 rounded-lg border border-emerald-700/40 text-emerald-300 font-bold text-xs tracking-wide text-center">
+                  {t('assuranceBadge')}
                 </div>
               </div>
             </div>
