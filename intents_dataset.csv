@@ -1,0 +1,1087 @@
+text,intent
+fertilizer konsa best hai,fallback
+price kya hai rotavator ka 15 august ko ke liye,check_price
+booking radd karni hai BKG312223,cancel_booking
+kya BKG458821 accept hua,check_booking_status
+mujhe BKG884521 ka status batao,check_booking_status
+cultivator ka daily rate kya hai,check_price
+cancel my cultivator reservation,cancel_booking
+kitna paisa lagega tractor ke liye,check_price
+what is the price of cultivator,check_price
+i need a cultivator for spraying,book_equipment
+mera harvester booking approve hua kya,check_booking_status
+laser land leveler free hai kya abhi,check_availability
+tell me the rate for water tank,check_price
+please remove booking BKG712345,cancel_booking
+good evening,greeting
+mujhe apki zarurat hai,greeting
+BKG884521 rejected hua kya,check_booking_status
+sprayer booking status kya hai BKG000001,check_booking_status
+cultivator booking cancel karni hai is weekend,cancel_booking
+baler transportation ka price batao,check_price
+i want to cancel booking BKG000001,cancel_booking
+kya laser land leveler free hai 2 din baad,check_availability
+i want to rent a power tiller,book_equipment
+laser land leveler booking cancel karni hai parso,cancel_booking
+i am feeling sad today,fallback
+mujhe seed drill rent pe lena hai,book_equipment
+booking radd karni hai BKG458821,cancel_booking
+mera mood kharab hai,fallback
+operator ke saath laser land leveler ka price kya hoga,check_price
+aaj traffic kaisa hai,fallback
+seed drill milega kya 15 august ko,check_availability
+seed drill rent kitna hai,check_price
+booking BKG556743 complete hui kya,check_booking_status
+power tiller booking cancel karni hai aaj,cancel_booking
+tell me the rate for spraying,check_price
+availability batao rotavator ki,check_availability
+booking progress kya hai BKG901234,check_booking_status
+mutual fund mein invest karu kya,fallback
+booking BKG884521 ka status kya hai,check_booking_status
+football match ka score batao,fallback
+mujhe joke sunao,fallback
+mujhe cricket score chahiye,fallback
+sprayer booking cancel karni hai 15 august ko,cancel_booking
+seed drill kitne ka padega,check_price
+harvester milega kya kal,check_availability
+laser land leveler cultivator ka price batao,check_price
+seed drill book karna hai,book_equipment
+chalo baat karte hain,greeting
+baler booking cancel karni hai aaj,cancel_booking
+mujhe BKG778234 ka status batao,check_booking_status
+whats the capital of india,fallback
+power tiller booking cancel karni hai is mahine,cancel_booking
+share market ka kya haal hai,fallback
+baler chahiye water tank ke liye,book_equipment
+please book baler for is mahine,book_equipment
+kya owner ne booking accept kiya BKG000001,check_booking_status
+price kya hai thresher ka next friday ke liye,check_price
+is rotavator available for 2 din baad,check_availability
+kal baler milega kya,check_availability
+sprayer chahiye 15 august ko ke liye water tank ke liye,book_equipment
+how much does thresher cost,check_price
+cultivator booking cancel karni hai aaj,cancel_booking
+rotavator ka rate kya hai,check_price
+kya rotavator free hai 15 august ko,check_availability
+lol nice,fallback
+how much does laser land leveler cost,check_price
+check if tractor is free agle hafte,check_availability
+mujhe laser land leveler rent pe lena hai,book_equipment
+availability batao seed drill ki,check_availability
+power tiller booking cancel karni hai 2 din baad,cancel_booking
+book power tiller for aaj,book_equipment
+kya chal raha hai,greeting
+is rotavator ready to use,check_availability
+i want to cancel booking BKG901234,cancel_booking
+mujhe apni cultivator booking dikhao,check_booking_status
+ek tractor book kar do,book_equipment
+thresher chahiye parso ke liye ploughing ke liye,book_equipment
+mujhe BKG556743 ka status batao,check_booking_status
+top 10 movies batao,fallback
+booking BKG901234 kab tak confirm hogi,check_booking_status
+booking track karna hai BKG000001,check_booking_status
+konsa sprayer available hai,check_availability
+booking BKG309876 cancel kar do,cancel_booking
+barish hogi kya kal,fallback
+is thresher available for is weekend,check_availability
+mujhe passport banwana hai,fallback
+booking BKG312223 ka status kya hai,check_booking_status
+seed drill ka daily rate kya hai,check_price
+BKG778234 rejected hua kya,check_booking_status
+tractor booking cancel karni hai 2 din baad,cancel_booking
+gst kya hota hai,fallback
+seed drill booking cancel karni hai next friday,cancel_booking
+sprayer booking cancel karni hai parso,cancel_booking
+booking BKG458821 ka status kya hai,check_booking_status
+pranam,greeting
+mujhe gaadi service karani hai,fallback
+how much does power tiller cost,check_price
+kya seed drill book ho sakta hai agle hafte,check_availability
+i need a thresher for cultivator,book_equipment
+hotel book karna hai,fallback
+is the tractor available now,check_availability
+mujhe aaj laser land leveler chahiye,book_equipment
+cultivator ka status kya hai,check_availability
+tractor rent kitna hai,check_price
+thresher chahiye 15 august ko ke liye ploughing ke liye,book_equipment
+thresher ka rate per acre kya hai,check_price
+price kya hai rotavator ka next monday ke liye,check_price
+rotavator milega kya is mahine,check_availability
+mujhe kal ka mausam batao,fallback
+kitna paisa lagega rotavator ke liye,check_price
+rotavator booking status kya hai BKG000001,check_booking_status
+bot help karo,greeting
+mujhe seed drill chahiye,book_equipment
+harvester kitne ka padega,check_price
+baler booking cancel karni hai is mahine,cancel_booking
+mujhe apni thresher booking dikhao,check_booking_status
+mujhe machine learning sikhni hai,fallback
+power tiller arrange karo mere khet ke liye,book_equipment
+mera baler order status batao,check_booking_status
+thresher chahiye agle hafte ke liye water tank ke liye,book_equipment
+tell me the rate for transportation,check_price
+weather kaisa hai aaj,fallback
+kya sprayer book ho sakta hai 15 august ko,check_availability
+cancel my harvester reservation,cancel_booking
+cancel booking BKG458821,cancel_booking
+thresher ki availability check karo,check_availability
+tell me about your family,fallback
+kya tum gaana ga sakte ho,fallback
+sprayer ka daily rate kya hai,check_price
+mujhe bank account kholna hai,fallback
+laser land leveler book karna hai,book_equipment
+cultivator chahiye agle hafte ke liye seed sowing ke liye,book_equipment
+please remove booking BKG000001,cancel_booking
+operator ke saath power tiller ka price kya hoga,check_price
+price kya hai baler ka next friday ke liye,check_price
+tractor ka status kya hai,check_availability
+kya meri thresher booking process ho rahi hai,check_booking_status
+kal ka news kya hai,fallback
+good morning,greeting
+help chahiye,greeting
+sprayer rent kitna hai,check_price
+namaste dost,greeting
+mera ghar kahan hai,fallback
+hello mujhe assist karo,greeting
+check status of booking BKG458821,check_booking_status
+laser land leveler milega kya aaj,check_availability
+sprayer booking cancel karni hai next monday,cancel_booking
+sprayer ka status kya hai,check_availability
+book a rotavator for is mahine,book_equipment
+transportation ka charge kitna hai,check_price
+cancel booking BKG901234,cancel_booking
+cancel my thresher reservation,cancel_booking
+tum kitni bhasha jaante ho,fallback
+kal chutti hai kya,fallback
+harvester arrange karo mere khet ke liye,book_equipment
+BKG901234 rejected hua kya,check_booking_status
+is sprayer available for 2 din baad,check_availability
+kya meri tractor booking process ho rahi hai,check_booking_status
+thik hai,fallback
+spraying ka rate kya hai,check_price
+mera phone kharab ho gaya hai,fallback
+baler booking cancel karni hai is weekend,cancel_booking
+mujhe kuch puchna hai,greeting
+laser land leveler booking cancel karni hai is weekend,cancel_booking
+power tiller booking cancel karni hai kal,cancel_booking
+i want to cancel booking BKG309876,cancel_booking
+kya power tiller free hai 2 din baad,check_availability
+price kya hai laser land leveler ka 2 din baad ke liye,check_price
+mujhe loan chahiye,fallback
+status update chahiye BKG458821 ka,check_booking_status
+price kya hai rotavator ka parso ke liye,check_price
+tractor available hai ya nahi,check_availability
+dentist ka number do,fallback
+sprayer book karna hai,book_equipment
+mujhe insurance chahiye,fallback
+konsa baler available hai,check_availability
+mujhe BKG312223 ka status batao,check_booking_status
+can you book tractor for me,book_equipment
+mujhe harvester book karna hai 15 august ko,book_equipment
+cultivator kitne ka padega,check_price
+mujhe english practice karni hai,fallback
+check if sprayer is free next monday,check_availability
+rotavator booking cancel karni hai is mahine,cancel_booking
+how much does sprayer cost,check_price
+spraying ka charge kitna hai,check_price
+transportation ke liye kitna charge hai,check_price
+i want to book a power tiller,book_equipment
+cultivator chahiye next friday ke liye cultivator ke liye,book_equipment
+BKG309876 ka current status kya hai,check_booking_status
+is weekend seed drill milega kya,check_availability
+mujhe coding sikhni hai,fallback
+rotavator booking cancel karni hai parso,cancel_booking
+price kya hai baler ka is weekend ke liye,check_price
+power tiller ka daily rate kya hai,check_price
+booking progress kya hai BKG312223,check_booking_status
+is weekend wali booking cancel kar do,cancel_booking
+2 din baad sprayer milega kya,check_availability
+book power tiller for 2 din baad,book_equipment
+can you book seed drill for me,book_equipment
+rotavator booking cancel karni hai kal,cancel_booking
+is laser land leveler ready to use,check_availability
+harvester lena hai agle hafte,book_equipment
+tractor book karna hai,book_equipment
+booking BKG309876 confirm hui kya,check_booking_status
+hi assistant,greeting
+harvester maintenance mein hai kya,check_availability
+is my booking BKG000001 confirmed,check_booking_status
+kya main aapse baat kar sakta hoon,greeting
+status update chahiye BKG309876 ka,check_booking_status
+seed drill booking cancel karni hai aaj,cancel_booking
+hi mujhe kuch chahiye,greeting
+tractor ka daily rate kya hai,check_price
+rotavator ka status kya hai,check_availability
+harvester free hai kya abhi,check_availability
+kitna paisa lagega baler ke liye,check_price
+kya rotavator book ho sakta hai is mahine,check_availability
+namaste bhaiya,greeting
+best laptop konsa lu,fallback
+BKG556743 ka current status kya hai,check_booking_status
+rotavator lena hai aaj,book_equipment
+booking BKG884521 kab tak confirm hogi,check_booking_status
+power tiller lena hai next monday,book_equipment
+rotavator booking cancel karni hai agle hafte,cancel_booking
+kya owner ne booking accept kiya BKG312223,check_booking_status
+booking BKG312223 complete hui kya,check_booking_status
+kya power tiller free hai agle hafte,check_availability
+kya owner ne booking accept kiya BKG884521,check_booking_status
+organic farming kaise karu,fallback
+check if sprayer is free agle hafte,check_availability
+power tiller chahiye harvesting ke liye,book_equipment
+booking BKG556743 kab tak confirm hogi,check_booking_status
+kya tum insaan ho,fallback
+kya kar sakte ho tum,greeting
+please remove booking BKG312223,cancel_booking
+seed drill booking cancel karni hai is weekend,cancel_booking
+check status of booking BKG884521,check_booking_status
+seed drill rotavator ka price batao,check_price
+BKG221190 ka current status kya hai,check_booking_status
+cultivator available hai kya,check_availability
+job kaise dhundhu,fallback
+tractor free hai kya abhi,check_availability
+cultivator booking cancel karni hai agle hafte,cancel_booking
+i want to rent a thresher,book_equipment
+best restaurant kaunsa hai yahan,fallback
+kitna paisa lagega thresher ke liye,check_price
+mujhe is mahine wali booking ka status chahiye,check_booking_status
+booking BKG221190 complete hui kya,check_booking_status
+tractor cultivator ka price batao,check_price
+thresher booking cancel karni hai is weekend,cancel_booking
+how much does baler cost,check_price
+cultivator rotavator ka price batao,check_price
+power tiller ka rate per acre kya hai,check_price
+namaste aaj kaisa din hai,greeting
+baler ka daily rate kya hai,check_price
+i need a seed drill for seed sowing,book_equipment
+booking BKG778234 ka status kya hai,check_booking_status
+is my booking BKG309876 confirmed,check_booking_status
+booking BKG556743 cancel kar do,cancel_booking
+sprayer milega kya next friday,check_availability
+can you book power tiller for me,book_equipment
+mujhe rotavator rent pe lena hai,book_equipment
+mujhe ye booking cancel karni hai,cancel_booking
+what is my booking status,check_booking_status
+laser land leveler booking cancel karni hai aaj,cancel_booking
+i need a rotavator for water tank,book_equipment
+income tax return kaise file karu,fallback
+thresher booking cancel karni hai aaj,cancel_booking
+mujhe car kharidni hai,fallback
+mujhe harvester booking cancel karna hai,cancel_booking
+harvester booking cancel karni hai parso,cancel_booking
+booking BKG556743 ka status kya hai,check_booking_status
+booking track karna hai BKG458821,check_booking_status
+i need a sprayer for rotavator,book_equipment
+mai sprayer book karna chahta hoon,book_equipment
+i need a rotavator for spraying,book_equipment
+tractor booking cancel karni hai aaj,cancel_booking
+kal ka lottery result batao,fallback
+booking BKG458821 cancel kar do,cancel_booking
+price kya hai cultivator ka parso ke liye,check_price
+BKG712345 approved hua kya,check_booking_status
+harvester ploughing ka price batao,check_price
+booking BKG458821 complete hui kya,check_booking_status
+check if power tiller is free parso,check_availability
+is mahine wali booking cancel kar do,cancel_booking
+booking BKG712345 cancel kar do,cancel_booking
+is thresher ready to use,check_availability
+harvester available hai kya,check_availability
+is the rotavator available now,check_availability
+power tiller kitne ka padega,check_price
+hey there,greeting
+kya baler book ho sakta hai is mahine,check_availability
+cricket world cup kab hai,fallback
+mujhe travel plan karna hai,fallback
+sprayer milega kya is mahine,check_availability
+mujhe tractor rent pe lena hai,book_equipment
+booking track karna hai BKG309876,check_booking_status
+mujhe train ticket book karni hai,fallback
+hi bot,greeting
+kya thresher free hai next monday,check_availability
+mujhe aaj wali booking ka status chahiye,check_booking_status
+mujhe rotavator booking cancel karna hai,cancel_booking
+booking BKG884521 cancel kar do,cancel_booking
+sprayer ka price kya hai,check_price
+check if tractor is free 2 din baad,check_availability
+konsa seed drill available hai,check_availability
+check status of booking BKG901234,check_booking_status
+is my booking BKG458821 confirmed,check_booking_status
+mujhe shayari sunao,fallback
+mujhe fashion tips chahiye,fallback
+power tiller chahiye transportation ke liye,book_equipment
+namaskar,greeting
+mera order kaha tak pahuncha,check_booking_status
+sprayer lena hai parso,book_equipment
+mujhe power tiller booking cancel karna hai,cancel_booking
+thresher book karna hai,book_equipment
+kya baler book ho sakta hai aaj,check_availability
+best university kaunsi hai,fallback
+thresher ka daily rate kya hai,check_price
+booking radd karni hai BKG556743,cancel_booking
+mujhe is weekend tractor chahiye,book_equipment
+aaj ka temperature kya hai,fallback
+15 august ko wali booking cancel kar do,cancel_booking
+namaste bataiye,greeting
+kya cultivator book ho sakta hai aaj,check_availability
+thresher chahiye 2 din baad ke liye seed sowing ke liye,book_equipment
+harvester milega kya agle hafte,check_availability
+i want to cancel booking BKG884521,cancel_booking
+water tank ka rate kya hai,check_price
+rotavator ka rate per acre kya hai,check_price
+harvester ki availability check karo,check_availability
+harvester rent kitna hai,check_price
+kya haal hai,greeting
+mujhe apni rotavator booking dikhao,check_booking_status
+booking BKG556743 confirm hui kya,check_booking_status
+mai cultivator book karna chahta hoon,book_equipment
+baler booking cancel karni hai next friday,cancel_booking
+BKG221190 rejected hua kya,check_booking_status
+booking progress kya hai BKG309876,check_booking_status
+booking BKG221190 confirm hui kya,check_booking_status
+mujhe seed drill booking cancel karna hai,cancel_booking
+kisan credit card kaise banaye,fallback
+thresher rotavator ka price batao,check_price
+availability batao tractor ki,check_availability
+power tiller booking cancel karni hai 15 august ko,cancel_booking
+tractor ka rate per acre kya hai,check_price
+mujhe gym join karni hai,fallback
+booking BKG000001 cancel kar do,cancel_booking
+konsa cultivator available hai,check_availability
+cancel booking BKG884521,cancel_booking
+visa kaise apply karu,fallback
+mera recent booking dikhao,check_booking_status
+hey there kaise ho,greeting
+please book sprayer for is mahine,book_equipment
+please remove booking BKG309876,cancel_booking
+is my booking BKG712345 confirmed,check_booking_status
+check status of booking BKG312223,check_booking_status
+salaam alaikum,greeting
+sprayer arrange karo mere khet ke liye,book_equipment
+please remove booking BKG221190,cancel_booking
+politics ke baare mein kya sochte ho,fallback
+book a tractor for aaj,book_equipment
+tractor kitne ka padega,check_price
+cancel my rotavator reservation,cancel_booking
+next friday ke liye laser land leveler book kar do,book_equipment
+harvester ka price kya hai,check_price
+what is the price of sprayer,check_price
+availability batao harvester ki,check_availability
+mujhe apni power tiller booking dikhao,check_booking_status
+kya harvester free hai kal,check_availability
+mai laser land leveler book karna chahta hoon,book_equipment
+how much does rotavator cost,check_price
+seed drill booking cancel karni hai is mahine,cancel_booking
+is baler available for is weekend,check_availability
+chalo shuru karte hain,greeting
+harvester available hai ya nahi,check_availability
+how much does tractor cost,check_price
+power tiller booking cancel karni hai parso,cancel_booking
+baler chahiye spraying ke liye,book_equipment
+BKG000001 ka current status kya hai,check_booking_status
+rotavator ka price kya hai,check_price
+seed drill transportation ka price batao,check_price
+cultivator ka charge kitna hai,check_price
+mujhe water tank ke liye cultivator chahiye next friday,book_equipment
+cultivator spraying ka price batao,check_price
+mera booking status kya hai,check_booking_status
+power tiller available hai kya,check_availability
+book baler for 15 august ko,book_equipment
+what is the price of seed drill,check_price
+rotavator ke liye kitna charge hai,check_price
+booking BKG884521 confirm hui kya,check_booking_status
+seed drill ki availability check karo,check_availability
+laser land leveler ka daily rate kya hai,check_price
+i want to rent a cultivator,book_equipment
+harvester booking cancel karni hai next monday,cancel_booking
+kya owner ne booking accept kiya BKG712345,check_booking_status
+price kya hai sprayer ka next friday ke liye,check_price
+i want to cancel booking BKG458821,cancel_booking
+mujhe seed sowing ke liye thresher chahiye 15 august ko,book_equipment
+is baler available for next monday,check_availability
+booking BKG778234 kab tak confirm hogi,check_booking_status
+pan card kaise banaye,fallback
+tum kya khate ho,fallback
+booking BKG309876 ka status kya hai,check_booking_status
+mitti ki jaanch kaise karu,fallback
+konsa rotavator available hai,check_availability
+main apni booking cancel karna chahta hoon,cancel_booking
+random message,fallback
+aaj ke liye power tiller book kar do,book_equipment
+tumhara favorite color kya hai,fallback
+kya laser land leveler free hai is weekend,check_availability
+BKG221190 approved hua kya,check_booking_status
+power tiller free hai kya abhi,check_availability
+please remove booking BKG556743,cancel_booking
+harvester spraying ka price batao,check_price
+operator ke saath sprayer ka price kya hoga,check_price
+kya harvester book ho sakta hai next monday,check_availability
+mujhe tractor booking cancel karna hai,cancel_booking
+kya meri baler booking process ho rahi hai,check_booking_status
+booking BKG312223 kab tak confirm hogi,check_booking_status
+thresher milega kya is weekend,check_availability
+booking radd karni hai BKG712345,cancel_booking
+rotavator booking cancel karni hai next friday,cancel_booking
+rotavator ki availability check karo,check_availability
+baler chahiye harvesting ke liye,book_equipment
+price kya hai thresher ka is mahine ke liye,check_price
+seed drill available hai ya nahi,check_availability
+check status of booking BKG221190,check_booking_status
+can you book baler for me,book_equipment
+laser land leveler ka price kya hai,check_price
+ek power tiller book kar do,book_equipment
+is mahine power tiller milega kya,check_availability
+mujhe aaj baler chahiye,book_equipment
+harvester booking cancel karni hai 15 august ko,cancel_booking
+what is the price of rotavator,check_price
+tractor booking cancel karni hai agle hafte,cancel_booking
+kya cultivator free hai 2 din baad,check_availability
+parso wali booking cancel kar do,cancel_booking
+is my booking BKG901234 confirmed,check_booking_status
+laser land leveler kitne ka padega,check_price
+15 august ko thresher milega kya,check_availability
+hey bot,greeting
+agle hafte wali booking cancel kar do,cancel_booking
+rotavator book karna hai,book_equipment
+harvester booking status kya hai BKG778234,check_booking_status
+kaise madad kar sakte ho,greeting
+BKG778234 approved hua kya,check_booking_status
+mujhe harvester chahiye,book_equipment
+thresher chahiye harvesting ke liye,book_equipment
+is baler available for agle hafte,check_availability
+cancel booking BKG712345,cancel_booking
+is rotavator available for 15 august ko,check_availability
+aapka office kahan hai,fallback
+laser land leveler water tank ka price batao,check_price
+i want to book a rotavator,book_equipment
+rotavator booking cancel karni hai aaj,cancel_booking
+sprayer rotavator ka price batao,check_price
+BKG000001 rejected hua kya,check_booking_status
+harvesting ka charge kitna hai,check_price
+rotavator available hai ya nahi,check_availability
+book sprayer for next monday,book_equipment
+thresher booking status kya hai BKG556743,check_booking_status
+kya rotavator book ho sakta hai 2 din baad,check_availability
+rotavator ka charge kitna hai,check_price
+kitna paisa lagega laser land leveler ke liye,check_price
+aaj ka petrol price kya hai,fallback
+what time is it now,fallback
+booking track karna hai BKG312223,check_booking_status
+mujhe painting sikhni hai,fallback
+cultivator lena hai is weekend,book_equipment
+baler ka status kya hai,check_availability
+cancel booking BKG556743,cancel_booking
+thresher milega kya is mahine,check_availability
+ploughing ka charge kitna hai,check_price
+mujhe apni tractor booking dikhao,check_booking_status
+baler kitne ka padega,check_price
+fd ka interest rate kya hai,fallback
+check if power tiller is free kal,check_availability
+is seed drill ready to use,check_availability
+2 din baad wali booking cancel kar do,cancel_booking
+kya harvester free hai agle hafte,check_availability
+price kya hai sprayer ka is weekend ke liye,check_price
+kya power tiller book ho sakta hai parso,check_availability
+kya baler book ho sakta hai agle hafte,check_availability
+is harvester available for 2 din baad,check_availability
+mujhe game khelna hai,fallback
+i want to cancel booking BKG712345,cancel_booking
+cultivator ka rate per acre kya hai,check_price
+harvesting ke liye kitna charge hai,check_price
+ek laser land leveler book kar do,book_equipment
+availability batao power tiller ki,check_availability
+mujhe recipe batao khane ki,fallback
+price kya hai rotavator ka kal ke liye,check_price
+booking track karna hai BKG556743,check_booking_status
+laser land leveler chahiye agle hafte ke liye harvesting ke liye,book_equipment
+rotavator rent kitna hai,check_price
+cultivator ki availability check karo,check_availability
+mera seed drill order status batao,check_booking_status
+baler arrange karo mere khet ke liye,book_equipment
+konsa tractor available hai,check_availability
+price kya hai power tiller ka 15 august ko ke liye,check_price
+cancel booking BKG221190,cancel_booking
+hi there how are you,greeting
+thresher booking cancel karni hai is mahine,cancel_booking
+this makes no sense,fallback
+baler available hai ya nahi,check_availability
+BKG556743 rejected hua kya,check_booking_status
+kya tum khana khate ho,fallback
+kal ke liye thresher book kar do,book_equipment
+heyy,greeting
+cancel my power tiller reservation,cancel_booking
+baler cultivator ka price batao,check_price
+next monday ke liye seed drill book kar do,book_equipment
+harvester booking cancel karni hai is mahine,cancel_booking
+kitna paisa lagega harvester ke liye,check_price
+tractor booking cancel karni hai is weekend,cancel_booking
+mujhe transportation ke liye harvester chahiye next monday,book_equipment
+aaj gold rate kya hai,fallback
+i want to cancel booking BKG312223,cancel_booking
+what is the price of baler,check_price
+what is your name,fallback
+hey,greeting
+tractor spraying ka price batao,check_price
+mera laser land leveler booking approve hua kya,check_booking_status
+book a tractor for 15 august ko,book_equipment
+tell me something interesting,fallback
+seed drill booking cancel karni hai kal,cancel_booking
+kya sprayer free hai agle hafte,check_availability
+mujhe kal power tiller chahiye,book_equipment
+thresher booking cancel karni hai parso,cancel_booking
+laser land leveler booking cancel karni hai next friday,cancel_booking
+kya meri power tiller booking process ho rahi hai,check_booking_status
+good morning bhai,greeting
+laser land leveler milega kya next monday,check_availability
+mausam kaisa rahega kal,fallback
+power tiller booking status kya hai BKG901234,check_booking_status
+kya tum sach mein samajhte ho,fallback
+can you book thresher for me,book_equipment
+BKG884521 ka current status kya hai,check_booking_status
+mujhe agle hafte baler chahiye,book_equipment
+kya meri rotavator booking process ho rahi hai,check_booking_status
+booking BKG000001 ka status kya hai,check_booking_status
+please remove booking BKG458821,cancel_booking
+baler available hai kya,check_availability
+cultivator booking cancel karni hai 2 din baad,cancel_booking
+booking track karna hai BKG712345,check_booking_status
+thresher ka status kya hai,check_availability
+booking radd karni hai BKG884521,cancel_booking
+please book harvester for kal,book_equipment
+tum kya kar sakte ho,greeting
+baler milega kya 2 din baad,check_availability
+i want to rent a tractor,book_equipment
+mera seed drill booking approve hua kya,check_booking_status
+kya harvester free hai is mahine,check_availability
+seed drill milega kya parso,check_availability
+mujhe help chahiye,greeting
+aap madad kar sakte ho kya,greeting
+i want to cancel booking BKG778234,cancel_booking
+thresher lena hai is weekend,book_equipment
+cancel my baler reservation,cancel_booking
+booking progress kya hai BKG884521,check_booking_status
+tum kis company ne banaya,fallback
+mujhe python sikhna hai,fallback
+mujhe rotavator ke liye thresher chahiye is mahine,book_equipment
+best mobile phone konsa hai,fallback
+baler free hai kya abhi,check_availability
+availability batao laser land leveler ki,check_availability
+availability batao thresher ki,check_availability
+price kya hai power tiller ka kal ke liye,check_price
+rotavator arrange karo mere khet ke liye,book_equipment
+water tank ka charge kitna hai,check_price
+power tiller rotavator ka price batao,check_price
+mujhe baler chahiye,book_equipment
+thresher rent kitna hai,check_price
+next monday wali booking cancel kar do,cancel_booking
+please book cultivator for is mahine,book_equipment
+laser land leveler booking cancel karni hai 15 august ko,cancel_booking
+status update chahiye BKG778234 ka,check_booking_status
+cultivator booking cancel karni hai next monday,cancel_booking
+next friday power tiller milega kya,check_availability
+kal wali booking cancel kar do,cancel_booking
+ration card kya hai,fallback
+rotavator booking cancel karni hai 2 din baad,cancel_booking
+price kya hai baler ka next monday ke liye,check_price
+booking ka status check karo,check_booking_status
+harvester rotavator ka price batao,check_price
+is my booking BKG556743 confirmed,check_booking_status
+good morning sir,greeting
+price kya hai seed drill ka aaj ke liye,check_price
+thresher booking cancel karni hai 2 din baad,cancel_booking
+mera sprayer order status batao,check_booking_status
+please remove booking BKG778234,cancel_booking
+ek baler book kar do,book_equipment
+booking BKG712345 complete hui kya,check_booking_status
+kya BKG778234 accept hua,check_booking_status
+seed drill available hai kya,check_availability
+what is the price of tractor,check_price
+kya BKG309876 accept hua,check_booking_status
+is tractor available for 2 din baad,check_availability
+power tiller ka price kya hai,check_price
+flight ka status batao,fallback
+i want to book a baler,book_equipment
+tractor booking cancel karni hai next friday,cancel_booking
+laser land leveler ka rate per acre kya hai,check_price
+power tiller booking cancel karni hai is weekend,cancel_booking
+kya owner ne booking accept kiya BKG309876,check_booking_status
+please remove booking BKG901234,cancel_booking
+2 din baad ke liye tractor book kar do,book_equipment
+what is the price of harvester,check_price
+booking BKG901234 cancel kar do,cancel_booking
+how much does seed drill cost,check_price
+book a seed drill for kal,book_equipment
+seed drill ka rate per acre kya hai,check_price
+cultivator water tank ka price batao,check_price
+mujhe parso sprayer chahiye,book_equipment
+mera laser land leveler order status batao,check_booking_status
+mujhe baler rent pe lena hai,book_equipment
+namaste sir,greeting
+price kya hai rotavator ka next friday ke liye,check_price
+is cultivator ready to use,check_availability
+is the cultivator available now,check_availability
+mujhe BKG458821 ka status batao,check_booking_status
+please remove booking BKG884521,cancel_booking
+cultivator maintenance mein hai kya,check_availability
+harvester lena hai 15 august ko,book_equipment
+is harvester ready to use,check_availability
+book laser land leveler for aaj,book_equipment
+mujhe is weekend cultivator chahiye,book_equipment
+namaste kaise ho aap,greeting
+mujhe seed sowing ke liye harvester chahiye 2 din baad,book_equipment
+mujhe university ka form bharna hai,fallback
+status update chahiye BKG556743 ka,check_booking_status
+seed drill chahiye agle hafte ke liye water tank ke liye,book_equipment
+booking BKG312223 cancel kar do,cancel_booking
+good evening sir,greeting
+booking radd karni hai BKG221190,cancel_booking
+i need a sprayer for water tank,book_equipment
+kya BKG556743 accept hua,check_booking_status
+tell me the rate for rotavator,check_price
+best web series konsi hai,fallback
+rotavator ka daily rate kya hai,check_price
+what is the price of thresher,check_price
+mujhe crypto ke baare mein batao,fallback
+rotavator booking cancel karni hai next monday,cancel_booking
+15 august ko baler milega kya,check_availability
+laser land leveler rent kitna hai,check_price
+is tractor available for 15 august ko,check_availability
+rotavator booking cancel karni hai is weekend,cancel_booking
+mujhe next friday wali booking ka status chahiye,check_booking_status
+transportation ka rate kya hai,check_price
+tractor chahiye next monday ke liye cultivator ke liye,book_equipment
+rotavator milega kya agle hafte,check_availability
+price kya hai baler ka 15 august ko ke liye,check_price
+kya BKG712345 accept hua,check_booking_status
+resume kaise banau,fallback
+i need a cultivator for cultivator,book_equipment
+fasal bima yojana ke baare mein batao,fallback
+kya harvester book ho sakta hai agle hafte,check_availability
+kaise ho,greeting
+check if harvester is free aaj,check_availability
+price kya hai seed drill ka next monday ke liye,check_price
+booking BKG309876 complete hui kya,check_booking_status
+namaste ji,greeting
+kya BKG221190 accept hua,check_booking_status
+booking BKG458821 kab tak confirm hogi,check_booking_status
+seed sowing ka rate kya hai,check_price
+seed drill booking cancel karni hai next monday,cancel_booking
+mujhe investment tips do,fallback
+next friday ke liye harvester book kar do,book_equipment
+sprayer booking cancel karni hai is weekend,cancel_booking
+cultivator lena hai is mahine,book_equipment
+thresher available hai ya nahi,check_availability
+tumhara naam kya hai,fallback
+booking cancel karni hai,cancel_booking
+power tiller cultivator ka price batao,check_price
+book cultivator for next monday,book_equipment
+i need a seed drill for ploughing,book_equipment
+mujhe power tiller rent pe lena hai,book_equipment
+book laser land leveler for is mahine,book_equipment
+is thresher available for is mahine,check_availability
+sprayer milega kya aaj,check_availability
+kitna paisa lagega seed drill ke liye,check_price
+operator ke saath rotavator ka price kya hoga,check_price
+seed drill booking status kya hai BKG712345,check_booking_status
+haha thanks bro,fallback
+tractor booking status kya hai BKG901234,check_booking_status
+book power tiller for next friday,book_equipment
+is sprayer available for next friday,check_availability
+thresher cultivator ka price batao,check_price
+ek harvester book kar do,book_equipment
+power tiller transportation ka price batao,check_price
+BKG778234 ka current status kya hai,check_booking_status
+i need a power tiller for water tank,book_equipment
+BKG884521 approved hua kya,check_booking_status
+cancel booking BKG000001,cancel_booking
+book a seed drill for is weekend,book_equipment
+mujhe laser land leveler chahiye,book_equipment
+hi kya haal chaal,greeting
+tum kitne saal ke ho,fallback
+2 din baad power tiller milega kya,check_availability
+booking BKG221190 cancel kar do,cancel_booking
+who is the prime minister,fallback
+mujhe harvester book karna hai parso,book_equipment
+mera thresher booking approve hua kya,check_booking_status
+BKG556743 approved hua kya,check_booking_status
+power tiller ki availability check karo,check_availability
+voter id kaise banaye,fallback
+can you book laser land leveler for me,book_equipment
+mujhe BKG221190 ka status batao,check_booking_status
+cancel my seed drill reservation,cancel_booking
+is the harvester available now,check_availability
+is my booking BKG884521 confirmed,check_booking_status
+rotavator kitne ka padega,check_price
+mujhe rotavator ke liye harvester chahiye 15 august ko,book_equipment
+is the thresher available now,check_availability
+kya cultivator free hai is mahine,check_availability
+seed drill harvesting ka price batao,check_price
+mujhe cultivator book karna hai 15 august ko,book_equipment
+kya laser land leveler free hai parso,check_availability
+rotavator available hai kya,check_availability
+price kya hai tractor ka 2 din baad ke liye,check_price
+harvester ka status kya hai,check_availability
+mujhe bore ho raha hai,fallback
+ek rotavator book kar do,book_equipment
+mujhe seed drill book karna hai parso,book_equipment
+laser land leveler booking cancel karni hai agle hafte,cancel_booking
+harvester booking cancel karni hai agle hafte,cancel_booking
+mujhe thresher chahiye,book_equipment
+cancel my tractor reservation,cancel_booking
+15 august ko ke liye tractor book kar do,book_equipment
+cultivator milega kya aaj,check_availability
+mujhe ek achi movie suggest karo,fallback
+mujhe harvester rent pe lena hai,book_equipment
+cultivator rent kitna hai,check_price
+cultivator ka rate kya hai,check_price
+water tank ke liye kitna charge hai,check_price
+baler booking cancel karni hai parso,cancel_booking
+mujhe next monday power tiller chahiye,book_equipment
+please book rotavator for aaj,book_equipment
+seed drill milega kya aaj,check_availability
+thresher transportation ka price batao,check_price
+cancel booking BKG309876,cancel_booking
+booking BKG000001 confirm hui kya,check_booking_status
+best doctor kaunsa hai yahan,fallback
+is sprayer ready to use,check_availability
+mujhe baler booking cancel karna hai,cancel_booking
+mujhe kal exam hai kya karu,fallback
+mujhe 15 august ko wali booking ka status chahiye,check_booking_status
+availability batao sprayer ki,check_availability
+harvester booking cancel karni hai next friday,cancel_booking
+i want to book a seed drill,book_equipment
+mujhe apni laser land leveler booking dikhao,check_booking_status
+thresher booking cancel karni hai 15 august ko,cancel_booking
+is baler ready to use,check_availability
+kitna paisa lagega power tiller ke liye,check_price
+operator ke saath cultivator ka price kya hoga,check_price
+konsa harvester available hai,check_availability
+harvester booking cancel karni hai kal,cancel_booking
+mujhe agle hafte tractor chahiye,book_equipment
+java aur python mein kya farak hai,fallback
+cultivator ke liye kitna charge hai,check_price
+what is the price of power tiller,check_price
+ram ram,greeting
+tractor ka price kya hai,check_price
+mujhe dance sikhna hai,fallback
+i need a thresher for rotavator,book_equipment
+namaste,greeting
+aaj ka horoscope batao,fallback
+laser land leveler booking cancel karni hai is mahine,cancel_booking
+mujhe BKG309876 ka status batao,check_booking_status
+baler spraying ka price batao,check_price
+hey good morning,greeting
+aaj wali booking cancel kar do,cancel_booking
+please book seed drill for is weekend,book_equipment
+kya BKG312223 accept hua,check_booking_status
+booking BKG712345 kab tak confirm hogi,check_booking_status
+how much does cultivator cost,check_price
+operator ke saath baler ka price kya hoga,check_price
+good afternoon,greeting
+mujhe kuch samajh nahi aaya,fallback
+silver ka rate batao,fallback
+hello kaise madad karoge,greeting
+operator ke saath thresher ka price kya hoga,check_price
+kaisa hai tu,greeting
+laser land leveler arrange karo mere khet ke liye,book_equipment
+check if baler is free next monday,check_availability
+booking BKG221190 kab tak confirm hogi,check_booking_status
+rotavator booking cancel karni hai 15 august ko,cancel_booking
+seed drill ka price kya hai,check_price
+is the baler available now,check_availability
+i want to cancel booking BKG556743,cancel_booking
+sprayer booking cancel karni hai aaj,cancel_booking
+is the laser land leveler available now,check_availability
+harvester cultivator ka price batao,check_price
+mujhe motivational quote batao,fallback
+baler lena hai 2 din baad,book_equipment
+status update chahiye BKG000001 ka,check_booking_status
+mera booking accept hua kya,check_booking_status
+kya seed drill book ho sakta hai 2 din baad,check_availability
+mera harvester order status batao,check_booking_status
+tractor available hai kya,check_availability
+i need a rotavator for seed sowing,book_equipment
+BKG000001 approved hua kya,check_booking_status
+BKG712345 rejected hua kya,check_booking_status
+kya harvester book ho sakta hai parso,check_availability
+status update chahiye BKG221190 ka,check_booking_status
+i need a seed drill for water tank,book_equipment
+mai seed drill book karna chahta hoon,book_equipment
+check if seed drill is free next friday,check_availability
+baler booking cancel karni hai 15 august ko,cancel_booking
+hello ji,greeting
+booking progress kya hai BKG000001,check_booking_status
+baler rent kitna hai,check_price
+can you book sprayer for me,book_equipment
+what is the price of laser land leveler,check_price
+booking BKG778234 cancel kar do,cancel_booking
+laser land leveler booking cancel karni hai kal,cancel_booking
+i want to book a cultivator,book_equipment
+kya tractor free hai parso,check_availability
+baler milega kya aaj,check_availability
+cultivator book karna hai,book_equipment
+seed drill lena hai 2 din baad,book_equipment
+BKG901234 approved hua kya,check_booking_status
+booking history chahiye,check_booking_status
+check if thresher is free next monday,check_availability
+harvester chahiye is mahine ke liye water tank ke liye,book_equipment
+cancel my laser land leveler reservation,cancel_booking
+thresher booking cancel karni hai next monday,cancel_booking
+is the sprayer available now,check_availability
+kya sprayer free hai parso,check_availability
+kal holiday hai kya,fallback
+check status of booking BKG556743,check_booking_status
+kya power tiller free hai is mahine,check_availability
+tumhe kaun banaya,fallback
+interview tips do,fallback
+baler chahiye cultivator ke liye,book_equipment
+pm kisan yojana kya hai,fallback
+tractor booking cancel karni hai next monday,cancel_booking
+tum kya kaam karte ho,greeting
+mujhe netflix pe kya dekhna chahiye,fallback
+hello friend,greeting
+BKG458821 rejected hua kya,check_booking_status
+price kya hai sprayer ka agle hafte ke liye,check_price
+mujhe yoga sikhna hai,fallback
+BKG458821 approved hua kya,check_booking_status
+laser land leveler booking cancel karni hai next monday,cancel_booking
+tractor booking cancel karni hai 15 august ko,cancel_booking
+tell me the rate for seed sowing,check_price
+mujhe agle hafte cultivator chahiye,book_equipment
+booking BKG000001 kab tak confirm hogi,check_booking_status
+BKG312223 approved hua kya,check_booking_status
+harvester ka daily rate kya hai,check_price
+ek thresher book kar do,book_equipment
+seed drill ka status kya hai,check_availability
+movie recommend karo,fallback
+baler ka price kya hai,check_price
+please cancel my booking,cancel_booking
+kya tum sunte ho mujhe,fallback
+ploughing ka rate kya hai,check_price
+thresher booking cancel karni hai agle hafte,cancel_booking
+mujhe spraying ke liye seed drill chahiye parso,book_equipment
+mujhe song ka naam batao,fallback
+aap kaun ho,greeting
+mujhe rotavator book karna hai is weekend,book_equipment
+kya baler free hai agle hafte,check_availability
+booking BKG901234 confirm hui kya,check_booking_status
+status update chahiye BKG712345 ka,check_booking_status
+tell me the rate for ploughing,check_price
+check if power tiller is free 2 din baad,check_availability
+can you tell me a story,fallback
+mujhe english sikhao,fallback
+kya mera booking confirm hua,check_booking_status
+mujhe tax bharni hai,fallback
+booking radd karni hai BKG901234,cancel_booking
+is seed drill available for next friday,check_availability
+aaj kya khaya tune,fallback
+harvester booking cancel karni hai aaj,cancel_booking
+kya cultivator free hai 15 august ko,check_availability
+kya rotavator book ho sakta hai next monday,check_availability
+aaj ke liye thresher book kar do,book_equipment
+tractor maintenance mein hai kya,check_availability
+book thresher for parso,book_equipment
+are you a robot,fallback
+thanks,fallback
+baler booking cancel karni hai 2 din baad,cancel_booking
+seed drill booking cancel karni hai agle hafte,cancel_booking
+price kya hai harvester ka is weekend ke liye,check_price
+hello,greeting
+book sprayer for aaj,book_equipment
+book baler for parso,book_equipment
+mujhe is mahine thresher chahiye,book_equipment
+price kya hai seed drill ka 2 din baad ke liye,check_price
+kya meri laser land leveler booking process ho rahi hai,check_booking_status
+mujhe cultivator booking cancel karna hai,cancel_booking
+booking radd karni hai BKG778234,cancel_booking
+is tractor ready to use,check_availability
+seed sowing ke liye kitna charge hai,check_price
+check if laser land leveler is free 2 din baad,check_availability
+mai power tiller book karna chahta hoon,book_equipment
+tum sach bolte ho kya,fallback
+seed drill arrange karo mere khet ke liye,book_equipment
+rotavator chahiye harvesting ke liye,book_equipment
+hii,greeting
+hi good morning,greeting
+kya main shuru karu,greeting
+i want to cancel booking BKG221190,cancel_booking
+is power tiller ready to use,check_availability
+seed drill booking cancel karni hai 2 din baad,cancel_booking
+baler maintenance mein hai kya,check_availability
+namaste mujhe help chahiye,greeting
+tell me the rate for harvesting,check_price
+booking BKG778234 confirm hui kya,check_booking_status
+mujhe cricket team ke baare mein batao,fallback
+mujhe stock market ke baare mein batao,fallback
+mujhe harvesting ke liye baler chahiye 15 august ko,book_equipment
+booking progress kya hai BKG458821,check_booking_status
+mujhe water tank ke liye cultivator chahiye 15 august ko,book_equipment
+kya tumhe neend aati hai,fallback
+laser land leveler booking cancel karni hai 2 din baad,cancel_booking
+mera pet bimar hai kya karu,fallback
+book cultivator for aaj,book_equipment
+thresher kitne ka padega,check_price
+BKG309876 rejected hua kya,check_booking_status
+operator ke saath harvester ka price kya hoga,check_price
+what can you do besides booking,fallback
+kya sprayer book ho sakta hai 2 din baad,check_availability
+tractor booking cancel karni hai parso,cancel_booking
+sprayer ki availability check karo,check_availability
+mujhe subsidy chahiye kisano ke liye,fallback
+i want to book a thresher,book_equipment
+mera thresher order status batao,check_booking_status
+mera cultivator booking approve hua kya,check_booking_status
+can you book cultivator for me,book_equipment
+sprayer transportation ka price batao,check_price
+price kya hai tractor ka is weekend ke liye,check_price
+mujhe thresher booking cancel karna hai,cancel_booking
+ploughing ke liye kitna charge hai,check_price
+chaliye shuru karte hain,greeting
+mujhe rotavator book karna hai aaj,book_equipment
+please book thresher for parso,book_equipment
+cultivator free hai kya abhi,check_availability
+salaam,greeting
+sprayer chahiye kal ke liye spraying ke liye,book_equipment
+mera cultivator order status batao,check_booking_status
+laser land leveler booking status kya hai BKG901234,check_booking_status
+mai baler book karna chahta hoon,book_equipment
+mujhe laser land leveler booking cancel karna hai,cancel_booking
+kal harvester milega kya,check_availability
+power tiller booking cancel karni hai agle hafte,cancel_booking
+kya owner ne booking accept kiya BKG458821,check_booking_status
+harvesting ka rate kya hai,check_price
+i need a power tiller for seed sowing,book_equipment
+beej kahan se lu accha,fallback
+konsa power tiller available hai,check_availability
+cancel my sprayer reservation,cancel_booking
+hello good afternoon,greeting
+thresher maintenance mein hai kya,check_availability
+aaj konsa din hai,fallback
+mujhe thresher rent pe lena hai,book_equipment
+BKG312223 ka current status kya hai,check_booking_status
+aadhar card update karna hai,fallback
+artificial intelligence kya hota hai,fallback
+mujhe sprayer booking cancel karna hai,cancel_booking
+baler ki availability check karo,check_availability
+baler booking status kya hai BKG712345,check_booking_status
+check if sprayer is free aaj,check_availability
+mujhe sprayer book karna hai agle hafte,book_equipment
+baler ka rate per acre kya hai,check_price
+seed sowing ka charge kitna hai,check_price
+baler book karna hai,book_equipment
+price kya hai tractor ka is mahine ke liye,check_price
+kya power tiller book ho sakta hai 2 din baad,check_availability
+check status of booking BKG000001,check_booking_status
+harvester harvesting ka price batao,check_price
+price kya hai seed drill ka agle hafte ke liye,check_price
+kitna paisa lagega cultivator ke liye,check_price
+i want to rent a harvester,book_equipment
+cancel booking BKG312223,cancel_booking
+2 din baad cultivator milega kya,check_availability
+ok bye,fallback
+kal ki flight book karni hai,fallback
+cultivator booking cancel karni hai parso,cancel_booking
+sprayer kitne ka padega,check_price
+book a power tiller for 15 august ko,book_equipment
+tractor ki availability check karo,check_availability
+kya harvester free hai 2 din baad,check_availability
+power tiller lena hai kal,book_equipment
+kya owner ne booking accept kiya BKG221190,check_booking_status
+ek sprayer book kar do,book_equipment
+good evening ji,greeting
+price kya hai power tiller ka is mahine ke liye,check_price
+is weekend baler milega kya,check_availability
+sprayer booking cancel karni hai is mahine,cancel_booking
+status update chahiye BKG312223 ka,check_booking_status
+kaise ho aap sab,greeting
+cancel booking BKG778234,cancel_booking
+hey buddy,greeting
+price kya hai harvester ka kal ke liye,check_price
+aaj power tiller milega kya,check_availability
+booking radd karni hai BKG309876,cancel_booking
+kya seed drill free hai next monday,check_availability
+power tiller maintenance mein hai kya,check_availability
+mujhe driving license chahiye,fallback
+mujhe health tips do,fallback
+BKG309876 approved hua kya,check_booking_status
+availability batao cultivator ki,check_availability
+kitna paisa lagega sprayer ke liye,check_price
+mera power tiller booking approve hua kya,check_booking_status
+tum kaun ho actually,fallback
+seed drill free hai kya abhi,check_availability
+hello sir,greeting
+kya laser land leveler book ho sakta hai is mahine,check_availability
+cultivator booking cancel karni hai is mahine,cancel_booking
+agle hafte baler milega kya,check_availability
+booking progress kya hai BKG221190,check_booking_status
+booking BKG000001 complete hui kya,check_booking_status
+thresher free hai kya abhi,check_availability
+sprayer ka rate per acre kya hai,check_price
+harvester ka rate per acre kya hai,check_price
+baler booking cancel karni hai agle hafte,cancel_booking
+mai tractor book karna chahta hoon,book_equipment
+tractor seed sowing ka price batao,check_price
+kya BKG884521 accept hua,check_booking_status
+tum kitne smart ho,fallback
+kya owner ne booking accept kiya BKG778234,check_booking_status
+sprayer booking cancel karni hai 2 din baad,cancel_booking
+i want to book a harvester,book_equipment
+seed drill booking cancel karni hai parso,cancel_booking
+konsa laser land leveler available hai,check_availability
+check status of booking BKG712345,check_booking_status
+cultivator ka price kya hai,check_price
+seed drill ploughing ka price batao,check_price
+tum kaun ho,greeting
+harvester booking cancel karni hai is weekend,cancel_booking
+bitcoin price kya hai,fallback
+kya meri harvester booking process ho rahi hai,check_booking_status
+startup kaise shuru karu,fallback
+please book sprayer for agle hafte,book_equipment
+spraying ke liye kitna charge hai,check_price
+price kya hai seed drill ka 15 august ko ke liye,check_price
+next friday wali booking cancel kar do,cancel_booking
+booking radd karni hai BKG000001,cancel_booking
+power tiller available hai ya nahi,check_availability
+mujhe spraying ke liye cultivator chahiye 2 din baad,book_equipment
+mera power tiller order status batao,check_booking_status
+power tiller rent kitna hai,check_price
+i want to rent a rotavator,book_equipment
+cultivator chahiye spraying ke liye,book_equipment
+chatgpt kya hai,fallback
+mujhe laser land leveler book karna hai parso,book_equipment
+mujhe BKG901234 ka status batao,check_booking_status
+price kya hai thresher ka kal ke liye,check_price
+mujhe gaana sunao,fallback
+sprayer available hai ya nahi,check_availability
+is the power tiller available now,check_availability
+mujhe business idea do,fallback
+power tiller milega kya agle hafte,check_availability
+cricket match kab hai,fallback
+kya BKG901234 accept hua,check_booking_status
+operator ke saath tractor ka price kya hoga,check_price
+availability batao baler ki,check_availability
+harvester booking status kya hai BKG884521,check_booking_status
+thresher booking cancel karni hai next friday,cancel_booking
+tell me the rate for cultivator,check_price
+tractor booking cancel karni hai is mahine,cancel_booking
+xyz abc test,fallback
+sprayer maintenance mein hai kya,check_availability
+price kya hai baler ka agle hafte ke liye,check_price
+mujhe apni baler booking dikhao,check_booking_status
+seed drill booking status kya hai BKG556743,check_booking_status
+booking BKG884521 complete hui kya,check_booking_status
+mujhe scholarship chahiye,fallback
+mujhe transportation ke liye sprayer chahiye next monday,book_equipment
+price kya hai thresher ka parso ke liye,check_price
+petrol ka rate kya hai aaj,fallback
+tractor chahiye next monday ke liye seed sowing ke liye,book_equipment
+book baler for is weekend,book_equipment
+mujhe BKG712345 ka status batao,check_booking_status
+hi,greeting
+mujhe parso power tiller chahiye,book_equipment
+thank you,fallback
+tractor arrange karo mere khet ke liye,book_equipment
+cultivator arrange karo mere khet ke liye,book_equipment
+how much does harvester cost,check_price
+kya cultivator book ho sakta hai 2 din baad,check_availability
+thresher arrange karo mere khet ke liye,book_equipment
+shuru karte hain,greeting
